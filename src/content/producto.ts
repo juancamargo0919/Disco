@@ -1,26 +1,80 @@
-// Contenido de la landing. En la Capa 1, Claude cambia este archivo con la información de tu FICHA.md.
-// Puedes pedirle cambios con tus palabras: "cambia el título", "agrega un paso", "usa colores más alegres".
+// Contenido de la landing de Disco, sacado de FICHA.md.
+// Puedes pedirle cambios a Claude con tus palabras (pasando por /coding-agent).
 
 export const producto = {
-  nombre: "Tu producto",
+  nombre: "Disco",
+  slogan: "Tu idea merece crecer",
   // Frase del proyecto: ¿Qué es? → ¿Para quién? → ¿Qué soluciona?
-  titulo: "Aquí va lo que hace tu producto, en una frase",
+  titulo: "Haz crecer tu emprendimiento con tips hechos para ti",
   subtitulo:
-    "Para quién es y qué problema le soluciona. En la Capa 1 Claude lo escribe con la información de tu ficha.",
-  botonPrincipal: "Pruébalo",
+    "Disco es la app para emprendedores que no saben por dónde empezar. Cuéntanos de tu negocio y qué necesitas, y te damos tips personalizados con IA.",
+  botonPrincipal: "Empieza",
   pasos: [
-    { titulo: "Paso 1", texto: "Qué hace la persona primero." },
-    { titulo: "Paso 2", texto: "Qué pasa después." },
-    { titulo: "Paso 3", texto: "Qué consigue al final." },
+    {
+      titulo: "Cuéntanos de tu emprendimiento",
+      texto: "Qué vendes y qué necesitas: vender más, redes sociales, precios…",
+    },
+    {
+      titulo: "Recibe tus tips",
+      texto: "Disco te muestra consejos pensados para tu negocio, no consejos sueltos.",
+    },
+    {
+      titulo: "Guarda tus favoritos",
+      texto: "Marca con ⭐ los tips que más te sirven y vuelve a ellos cuando quieras.",
+    },
   ],
   beneficios: [
-    { titulo: "Beneficio 1", texto: "Por qué alguien lo usaría." },
-    { titulo: "Beneficio 2", texto: "Qué lo hace diferente." },
-    { titulo: "Beneficio 3", texto: "Qué gana quien lo usa." },
+    {
+      titulo: "Hecho para tu caso",
+      texto: "Nada de consejos genéricos de internet: cada tip parte de lo que nos cuentas.",
+    },
+    {
+      titulo: "Claro y rápido",
+      texto: "Tips cortos y concretos que puedes aplicar hoy mismo.",
+    },
+    {
+      titulo: "Siempre a la mano",
+      texto: "Tus tips favoritos quedan guardados en tu cuenta, desde el celular o el computador.",
+    },
   ],
-  // Colores de tu marca. La base es neutra a propósito: en la Capa 1 se cambian por los tuyos.
+  // El socio de marketing: el agente de voz con IA (llega en la Capa 5).
+  agente: {
+    titulo: "Tu socio de marketing con IA",
+    texto:
+      "Háblale con tu voz y te ayuda a sacar tu emprendimiento adelante.",
+    funciones: [
+      { icono: "💡", titulo: "Tips", texto: "Ideas para hacer crecer tu negocio." },
+      { icono: "✨", titulo: "Slogan", texto: "Te ayuda a crear una frase que la gente recuerde." },
+      { icono: "📱", titulo: "Textos para redes", texto: "Publicaciones y anuncios listos para usar." },
+      { icono: "🎨", titulo: "Ideas de logo", texto: "Qué dibujo, qué colores y qué estilo usar." },
+    ],
+    pronto: "Muy pronto: Disco creará tu logo y tus imágenes de publicidad.",
+  },
+  preguntas: [
+    {
+      pregunta: "¿Qué es Disco?",
+      respuesta:
+        "Una app que le da tips personalizados a emprendedores que están empezando, con ayuda de la IA.",
+    },
+    {
+      pregunta: "¿Cómo consigo mis tips?",
+      respuesta:
+        "Entras, nos cuentas de qué es tu emprendimiento y qué necesitas, y Disco te muestra tus tips.",
+    },
+    {
+      pregunta: "¿Cómo guardo un tip?",
+      respuesta: "Tócale la ⭐ y queda en tus favoritos para verlo cuando quieras.",
+    },
+    {
+      pregunta: "¿Qué hace el socio de marketing?",
+      respuesta:
+        "Es un asistente de IA al que le hablas con tu voz: te da tips, te ayuda con tu slogan, tus textos para redes y tus ideas de logo.",
+    },
+  ],
+  // Colores de la marca Disco.
   colores: {
-    principal: "#111827",
-    secundario: "#6B7280",
+    principal: "#FFC93C", // amarillo
+    secundario: "#2F80ED", // azul
+    oscuro: "#0B1F4D", // azul oscuro para textos
   },
 };
