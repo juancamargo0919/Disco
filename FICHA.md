@@ -26,11 +26,11 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 
 ## Marca
 - Nombre: Disco
-- Colores: principal #6C3CE1 (morado) · secundario #FFC93C (amarillo)
+- Colores: principal #6C3CE1 (morado) · secundario #2F80ED (azul)
 - Estilo: moderno, juvenil y motivador
 
 ## Ruta por capas
-- Capa 1 · Landing: página de Disco con la frase, cómo funciona y botón "Empieza", con la marca morado/amarillo.
+- Capa 1 · Landing: página de Disco con la frase, cómo funciona y botón "Empieza", con la marca morado/azul.
 - Capa 2 · Cuentas: login con Google para entrar a la app.
 - Capa 3 · Datos: guardar el emprendimiento y los tips favoritos de cada usuario.
 - Capa 4 · Métricas: medir entradas, formularios completados y tips guardados.
