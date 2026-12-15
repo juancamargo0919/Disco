@@ -22,7 +22,7 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 - **Cuentas (WorkOS):** la gente entra con su cuenta de Google.
 - **Datos (Supabase):** se guarda el emprendimiento de cada usuario y sus tips favoritos; cada uno ve solo lo suyo.
 - **Métricas (PostHog):** cuántos entran, cuántos completan el formulario y cuántos guardan un tip.
-- **Agente de voz (ElevenLabs):** asistente tipo servicio al cliente que responde dudas sobre Disco.
+- **Agente de voz (ElevenLabs):** el "socio de marketing" del emprendedor: le habla con la voz, le da tips para su emprendimiento, le ayuda a escribir su slogan y los textos de sus publicaciones y anuncios para redes, le da ideas para su logo (dibujo, colores, estilo) y responde dudas sobre Disco.
 
 ## Marca
 - Nombre: Disco
@@ -34,16 +34,18 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 - Capa 2 · Cuentas: login con Google para entrar a la app.
 - Capa 3 · Datos: guardar el emprendimiento y los tips favoritos de cada usuario.
 - Capa 4 · Métricas: medir entradas, formularios completados y tips guardados.
-- Capa 5 · Agente de voz: asistente que responde las preguntas frecuentes de Disco.
+- Capa 5 · Agente de voz: socio de marketing por voz (tips, slogan, textos para redes, ideas de logo y dudas sobre Disco).
 
 ## Qué sigue (fuera del MVP)
-- Chat con el agente de IA dentro de la app.
+- Que Disco cree el logo y las imágenes de publicidad por el emprendedor (necesita una herramienta nueva; consultar con un facilitador).
+- Videos y publicación directa en redes.
+- Chat escrito con el agente de IA dentro de la app.
 - Comunidad de emprendedores.
 - Retos semanales para hacer crecer el negocio.
 
 ## Preguntas que responde el agente de voz
-1. ¿Qué es Disco?
-2. ¿Cómo consigo mis tips?
-3. ¿Es gratis?
-4. ¿Cómo guardo un tip?
-5. ¿Dónde veo mis favoritos?
+1. ¿Qué tips me das para hacer crecer mi emprendimiento?
+2. ¿Me ayudas a crear un slogan?
+3. ¿Qué publico en mis redes esta semana?
+4. ¿Qué idea de logo me recomiendas?
+5. ¿Qué es Disco y cómo guardo mis tips?
