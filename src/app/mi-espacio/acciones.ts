@@ -1,0 +1,50 @@
+"use server";
+
+import { withAuth } from "@workos-inc/authkit-nextjs";
+import { supabaseServidor } from "@/lib/supabase";
+import { ideasLogo, necesidades, textosRedes, tips } from "@/content/ejemplo";
+
+import type { Emprendimiento, TipoGuardado } from "@/lib/datos";
+
+// Guarda (o actualiza) el emprendimiento de quien inició sesión.
+export async function guardarEmprendimiento(datos: Emprendimiento) {
+  const { user } = await withAuth({ ensureSignedIn: true });
+  const nombre = datos.nombre.trim().slice(0, 100);
+  const tipo = datos.tipo.trim().slice(0, 100);
+  if (!nombre || !tipo || !necesidades.some((n) => n.id === datos.necesidad)) {
+    throw new Error("Datos del emprendimiento incompletos.");
+  }
+  const { error } = await supabaseServidor()
+    .from("emprendimientos")
+    .upsert({ user_id: user.id, nombre, tipo, necesidad: datos.necesidad }, { onConflict: "user_id" });
+  if (error) throw error;
+}
+
+const catalogo: Record<TipoGuardado, { id: string }[]> = {
+  tip: tips,
+  logo: ideasLogo,
+  texto: textosRedes,
+};
+
+// Pone o quita la ⭐ de un tip, idea de logo o texto. Devuelve si quedó guardado.
+export async function alternarGuardado(itemId: string, tipo: TipoGuardado) {
+  const { user } = await withAuth({ ensureSignedIn: true });
+  if (!catalogo[tipo]?.some((item) => item.id === itemId)) {
+    throw new Error("Ese elemento no existe.");
+  }
+  const supabase = supabaseServidor();
+  const { data: borrados, error } = await supabase
+    .from("guardados")
+    .delete()
+    .eq("user_id", user.id)
+    .eq("item_id", itemId)
+    .select("id");
+  if (error) throw error;
+  if (borrados && borrados.length > 0) return false;
+
+  const { error: errorInsertar } = await supabase
+    .from("guardados")
+    .upsert({ user_id: user.id, item_id: itemId, tipo }, { onConflict: "user_id,item_id", ignoreDuplicates: true });
+  if (errorInsertar) throw errorInsertar;
+  return true;
+}

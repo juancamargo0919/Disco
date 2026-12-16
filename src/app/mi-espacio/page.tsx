@@ -1,6 +1,7 @@
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { producto } from "@/content/producto";
 import { MiEspacio } from "@/components/mi-espacio";
+import { leerMisDatos } from "@/lib/datos";
 
 // Página privada: el espacio de trabajo de cada emprendedor.
 // Depende de la sesión de cada persona, así que se arma en cada visita.
@@ -10,6 +11,7 @@ export default async function MiEspacioPage() {
   const { user } = await withAuth({ ensureSignedIn: true });
   const { principal, secundario, oscuro } = producto.colores;
   const nombre = user.firstName || "emprendedor";
+  const misDatos = await leerMisDatos(user.id);
 
   return (
     <div className="flex min-h-screen flex-col" style={{ color: oscuro }}>
@@ -41,7 +43,10 @@ export default async function MiEspacioPage() {
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-        <MiEspacio />
+        <MiEspacio
+          emprendimientoInicial={misDatos.emprendimiento}
+          guardadosIniciales={misDatos.guardados}
+        />
       </main>
 
       <footer className="mx-auto flex w-full max-w-5xl items-center justify-between border-t border-border px-6 py-8 text-sm text-muted">

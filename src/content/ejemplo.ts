@@ -1,5 +1,5 @@
-// Datos de ejemplo para "Mi espacio".
-// En la Capa 3 se cambian por datos reales guardados en Supabase.
+// Catálogo de contenido de "Mi espacio": tips, ideas de logo y textos.
+// Lo que cada persona guarda (su emprendimiento y sus ⭐) vive en Supabase.
 
 export type Necesidad = "vender-mas" | "redes-sociales" | "precios";
 
@@ -8,18 +8,6 @@ export const necesidades: { id: Necesidad; nombre: string }[] = [
   { id: "redes-sociales", nombre: "Redes sociales" },
   { id: "precios", nombre: "Precios" },
 ];
-
-export type Emprendimiento = {
-  nombre: string;
-  tipo: string;
-  necesidad: Necesidad;
-};
-
-export const emprendimientoEjemplo: Emprendimiento = {
-  nombre: "Postres de la Abuela",
-  tipo: "Comida",
-  necesidad: "vender-mas",
-};
 
 export type Tip = {
   id: string;

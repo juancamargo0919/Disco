@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { producto } from "@/content/producto";
+import { alternarGuardado, guardarEmprendimiento } from "@/app/mi-espacio/acciones";
+import type { Emprendimiento, TipoGuardado } from "@/lib/datos";
 import {
-  emprendimientoEjemplo,
   ideasLogo,
   necesidades,
   textosRedes,
@@ -47,18 +48,43 @@ function Tarjeta({
   );
 }
 
-export function MiEspacio() {
-  const [nombre, setNombre] = useState(emprendimientoEjemplo.nombre);
-  const [tipo, setTipo] = useState(emprendimientoEjemplo.tipo);
-  const [necesidad, setNecesidad] = useState<Necesidad>(emprendimientoEjemplo.necesidad);
-  const [enviado, setEnviado] = useState<{ nombre: string; necesidad: Necesidad } | null>(null);
-  const [guardados, setGuardados] = useState<string[]>([]);
+export function MiEspacio({
+  emprendimientoInicial,
+  guardadosIniciales,
+}: {
+  emprendimientoInicial: Emprendimiento | null;
+  guardadosIniciales: string[];
+}) {
+  const [nombre, setNombre] = useState(emprendimientoInicial?.nombre ?? "");
+  const [tipo, setTipo] = useState(emprendimientoInicial?.tipo ?? "");
+  const [necesidad, setNecesidad] = useState<Necesidad>(
+    emprendimientoInicial?.necesidad ?? "vender-mas",
+  );
+  // Si ya guardó su emprendimiento antes, mostramos sus tips de una vez.
+  const [enviado, setEnviado] = useState<{ nombre: string; necesidad: Necesidad } | null>(
+    emprendimientoInicial
+      ? { nombre: emprendimientoInicial.nombre, necesidad: emprendimientoInicial.necesidad }
+      : null,
+  );
+  const [guardados, setGuardados] = useState<string[]>(guardadosIniciales);
   const [pestana, setPestana] = useState<Pestana>("tips");
+  const [guardando, iniciarGuardado] = useTransition();
+  const [aviso, setAviso] = useState<string | null>(null);
 
-  const alternar = (id: string) =>
+  // Pone o quita la estrella: se ve al instante y se guarda en Supabase.
+  const alternar = (id: string, tipoItem: TipoGuardado) => {
+    const estaba = guardados.includes(id);
     setGuardados((actuales) =>
-      actuales.includes(id) ? actuales.filter((g) => g !== id) : [...actuales, id],
+      estaba ? actuales.filter((g) => g !== id) : [...actuales, id],
     );
+    alternarGuardado(id, tipoItem).catch(() => {
+      // Si falla, deshacemos el cambio.
+      setGuardados((actuales) =>
+        estaba ? [...actuales, id] : actuales.filter((g) => g !== id),
+      );
+      setAviso("No pudimos guardar tu estrella. Intenta de nuevo.");
+    });
+  };
 
   const tipsDeMiNecesidad = enviado ? tips.filter((t) => t.categoria === enviado.necesidad) : [];
 
@@ -84,7 +110,15 @@ export function MiEspacio() {
           className="grid gap-4 md:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
-            setEnviado({ nombre, necesidad });
+            setAviso(null);
+            iniciarGuardado(async () => {
+              try {
+                await guardarEmprendimiento({ nombre, tipo, necesidad });
+                setEnviado({ nombre: nombre.trim(), necesidad });
+              } catch {
+                setAviso("No pudimos guardar tu emprendimiento. Intenta de nuevo.");
+              }
+            });
           }}
         >
           <label className="flex flex-col gap-1 font-semibold">
@@ -93,6 +127,8 @@ export function MiEspacio() {
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               required
+              maxLength={100}
+              placeholder="Ej: Postres de la Abuela"
               className="rounded-xl border-2 px-4 py-3 font-normal outline-none focus:border-current"
               style={{ borderColor: borde }}
             />
@@ -104,6 +140,7 @@ export function MiEspacio() {
               onChange={(e) => setTipo(e.target.value)}
               required
               placeholder="Comida, ropa, accesorios…"
+              maxLength={100}
               className="rounded-xl border-2 px-4 py-3 font-normal outline-none focus:border-current"
               style={{ borderColor: borde }}
             />
@@ -134,11 +171,13 @@ export function MiEspacio() {
           <div className="md:col-span-2">
             <button
               type="submit"
+              disabled={guardando}
               className="rounded-full px-8 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.03]"
               style={{ background: principal, color: oscuro }}
             >
-              Ver mis tips →
+              {guardando ? "Guardando…" : "Ver mis tips →"}
             </button>
+            {aviso && <p className="mt-3 font-semibold text-red-600">{aviso}</p>}
           </div>
         </form>
       </section>
@@ -155,7 +194,7 @@ export function MiEspacio() {
                 titulo={t.titulo}
                 texto={t.texto}
                 guardado={guardados.includes(t.id)}
-                alTocar={() => alternar(t.id)}
+                alTocar={() => alternar(t.id, "tip")}
               />
             ))}
           </div>
@@ -168,7 +207,7 @@ export function MiEspacio() {
                 titulo={l.titulo}
                 texto={l.texto}
                 guardado={guardados.includes(l.id)}
-                alTocar={() => alternar(l.id)}
+                alTocar={() => alternar(l.id, "logo")}
               />
             ))}
           </div>
@@ -181,7 +220,7 @@ export function MiEspacio() {
                 titulo={t.titulo}
                 texto={t.texto}
                 guardado={guardados.includes(t.id)}
-                alTocar={() => alternar(t.id)}
+                alTocar={() => alternar(t.id, "texto")}
               />
             ))}
           </div>
@@ -241,7 +280,9 @@ export function MiEspacio() {
                 titulo={g.titulo}
                 texto={g.texto}
                 guardado
-                alTocar={() => alternar(g.id)}
+                alTocar={() =>
+                  alternar(g.id, pestana === "tips" ? "tip" : pestana === "logos" ? "logo" : "texto")
+                }
               />
             ))}
           </div>
