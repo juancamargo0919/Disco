@@ -1,4 +1,11 @@
+import { Suspense } from "react";
 import { producto } from "@/content/producto";
+import {
+  BotonEmpieza,
+  BotonEmpiezaConSesion,
+  BotonesCabecera,
+  BotonesSinSesion,
+} from "@/components/cuenta";
 
 export default function Home() {
   const { principal, secundario, oscuro } = producto.colores;
@@ -25,12 +32,9 @@ export default function Home() {
             </span>
             {producto.nombre}
           </span>
-          <a
-            href="#como-funciona"
-            className="rounded-full border border-white/40 px-5 py-2 text-sm font-semibold transition hover:bg-white/10"
-          >
-            Cómo funciona
-          </a>
+          <Suspense fallback={<BotonesSinSesion />}>
+            <BotonesCabecera />
+          </Suspense>
         </header>
 
         <section className="relative mx-auto flex w-full max-w-6xl flex-col items-start gap-7 px-6 pb-24 pt-14 md:pb-32 md:pt-20">
@@ -44,13 +48,9 @@ export default function Home() {
             {producto.titulo}
           </h1>
           <p className="max-w-2xl text-lg text-white/85 md:text-xl">{producto.subtitulo}</p>
-          <a
-            href="#como-funciona"
-            className="rounded-full px-9 py-4 text-lg font-extrabold shadow-xl transition hover:scale-[1.04]"
-            style={{ background: principal, color: oscuro }}
-          >
-            {producto.botonPrincipal} →
-          </a>
+          <Suspense fallback={<BotonEmpieza fondo="amarillo" />}>
+            <BotonEmpiezaConSesion fondo="amarillo" />
+          </Suspense>
         </section>
       </div>
 
@@ -147,13 +147,9 @@ export default function Home() {
           <h2 className="max-w-2xl text-3xl font-extrabold md:text-4xl">
             ¿Listo para hacer crecer tu emprendimiento?
           </h2>
-          <a
-            href="#como-funciona"
-            className="rounded-full px-9 py-4 text-lg font-extrabold text-white shadow-xl transition hover:scale-[1.04]"
-            style={{ background: secundario }}
-          >
-            {producto.botonPrincipal} →
-          </a>
+          <Suspense fallback={<BotonEmpieza fondo="azul" />}>
+            <BotonEmpiezaConSesion fondo="azul" />
+          </Suspense>
         </section>
       </main>
 
