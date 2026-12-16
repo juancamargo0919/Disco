@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { producto } from "@/content/producto";
 import { alternarGuardado, guardarEmprendimiento } from "@/app/mi-espacio/acciones";
 import type { Emprendimiento, TipoGuardado } from "@/lib/datos";
 import { contar } from "@/lib/metricas";
+import type { ConfigLogo } from "@/content/logos";
+import { CreadorLogo } from "@/components/creador-logo";
+import { LogoSvg, descargarLogo } from "@/components/logo";
 import {
   ideasLogo,
   necesidades,
@@ -16,7 +19,7 @@ import {
 const { principal, secundario, oscuro } = producto.colores;
 const borde = `${secundario}33`;
 
-type Pestana = "tips" | "logos" | "textos";
+type Pestana = "tips" | "logos" | "textos" | "milogo";
 
 // Una tarjeta con su estrella para guardar o quitar de "Mis guardados".
 function Tarjeta({
@@ -52,9 +55,11 @@ function Tarjeta({
 export function MiEspacio({
   emprendimientoInicial,
   guardadosIniciales,
+  logoInicial,
 }: {
   emprendimientoInicial: Emprendimiento | null;
   guardadosIniciales: string[];
+  logoInicial: ConfigLogo | null;
 }) {
   const [nombre, setNombre] = useState(emprendimientoInicial?.nombre ?? "");
   const [tipo, setTipo] = useState(emprendimientoInicial?.tipo ?? "");
@@ -71,6 +76,8 @@ export function MiEspacio({
   const [pestana, setPestana] = useState<Pestana>("tips");
   const [guardando, iniciarGuardado] = useTransition();
   const [aviso, setAviso] = useState<string | null>(null);
+  const [miLogo, setMiLogo] = useState<ConfigLogo | null>(logoInicial);
+  const logoRef = useRef<SVGSVGElement>(null);
 
   // Pone o quita la estrella: se ve al instante y se guarda en Supabase.
   const alternar = (id: string, tipoItem: TipoGuardado) => {
@@ -96,10 +103,11 @@ export function MiEspacio({
     textos: textosRedes.filter((t) => guardados.includes(t.id)),
   };
 
-  const pestanas: { id: Pestana; nombre: string }[] = [
-    { id: "tips", nombre: "Tips" },
-    { id: "logos", nombre: "Ideas de logo" },
-    { id: "textos", nombre: "Textos para redes" },
+  const pestanas: { id: Pestana; nombre: string; cuantos: number }[] = [
+    { id: "tips", nombre: "Tips", cuantos: guardadosPorPestana.tips.length },
+    { id: "logos", nombre: "Ideas de logo", cuantos: guardadosPorPestana.logos.length },
+    { id: "textos", nombre: "Textos para redes", cuantos: guardadosPorPestana.textos.length },
+    { id: "milogo", nombre: "Mi logo", cuantos: miLogo ? 1 : 0 },
   ];
 
   return (
@@ -185,6 +193,11 @@ export function MiEspacio({
         </form>
       </section>
 
+      {/* Creador de logos */}
+      {enviado && (
+        <CreadorLogo nombreInicial={enviado.nombre} logoGuardado={miLogo} alGuardar={setMiLogo} />
+      )}
+
       {/* Resultados */}
       {enviado && (
         <section>
@@ -266,12 +279,35 @@ export function MiEspacio({
                     : { borderColor: borde }
                 }
               >
-                {p.nombre} ({guardadosPorPestana[p.id].length})
+                {p.nombre} ({p.cuantos})
               </button>
             );
           })}
         </div>
-        {guardadosPorPestana[pestana].length === 0 ? (
+        {pestana === "milogo" ? (
+          miLogo ? (
+            <div className="flex flex-col items-center gap-4 rounded-2xl border-2 bg-white p-6 md:flex-row md:justify-between" style={{ borderColor: borde }}>
+              <LogoSvg config={miLogo} svgRef={logoRef} className="h-48 w-full max-w-md" />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!logoRef.current) return;
+                  descargarLogo(logoRef.current, miLogo.nombre)
+                    .then(() => contar("logo_descargado", { plantilla: miLogo.plantilla }))
+                    .catch(() => setAviso("No pudimos descargar tu logo. Intenta de nuevo."));
+                }}
+                className="shrink-0 rounded-full px-8 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.03]"
+                style={{ background: secundario, color: "#fff" }}
+              >
+                ⬇️ Descargar
+              </button>
+            </div>
+          ) : (
+            <p className="rounded-2xl p-6 text-muted" style={{ background: `${principal}1a` }}>
+              Todavía no tienes logo. Créalo arriba en “Crea tu logo 🎨”.
+            </p>
+          )
+        ) : guardadosPorPestana[pestana].length === 0 ? (
           <p className="rounded-2xl p-6 text-muted" style={{ background: `${principal}1a` }}>
             Todavía no tienes nada guardado aquí. Toca la ☆ en lo que te guste.
           </p>

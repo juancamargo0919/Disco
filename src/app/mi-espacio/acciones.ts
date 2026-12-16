@@ -4,6 +4,7 @@ import { withAuth } from "@workos-inc/authkit-nextjs";
 import { supabaseServidor } from "@/lib/supabase";
 import { ideasLogo, necesidades, textosRedes, tips } from "@/content/ejemplo";
 
+import { limpiarLogo, type ConfigLogo } from "@/content/logos";
 import type { Emprendimiento, TipoGuardado } from "@/lib/datos";
 
 // Guarda (o actualiza) el emprendimiento de quien inició sesión.
@@ -47,4 +48,16 @@ export async function alternarGuardado(itemId: string, tipo: TipoGuardado) {
     .upsert({ user_id: user.id, item_id: itemId, tipo }, { onConflict: "user_id,item_id", ignoreDuplicates: true });
   if (errorInsertar) throw errorInsertar;
   return true;
+}
+
+// Guarda el logo que eligió quien inició sesión. Cada persona tiene uno solo: el nuevo reemplaza al anterior.
+export async function guardarLogo(datos: ConfigLogo) {
+  const { user } = await withAuth({ ensureSignedIn: true });
+  const logo = limpiarLogo(datos);
+  if (!logo) throw new Error("Ese logo no es válido.");
+  const { error } = await supabaseServidor()
+    .from("logos")
+    .upsert({ user_id: user.id, ...logo, actualizado: new Date().toISOString() }, { onConflict: "user_id" });
+  if (error) throw error;
+  return logo;
 }
