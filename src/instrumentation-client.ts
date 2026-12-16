@@ -6,7 +6,9 @@ const clave = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
 if (clave) {
   posthog.init(clave, {
-    api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+    // Los datos pasan por el link de Disco (ver src/proxy.ts).
+    api_host: "/pulso",
+    ui_host: "https://us.posthog.com",
     defaults: "2026-08-30",
     // Privacidad: no guardamos lo que la gente escribe en los formularios.
     session_recording: { maskAllInputs: true },
