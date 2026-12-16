@@ -195,7 +195,7 @@ export function MiEspacio({
 
       {/* Creador de logos */}
       {enviado && (
-        <CreadorLogo nombreInicial={enviado.nombre} logoGuardado={miLogo} alGuardar={setMiLogo} />
+        <CreadorLogo nombreInicial={enviado.nombre} tipoEmprendimiento={tipo} logoGuardado={miLogo} alGuardar={setMiLogo} />
       )}
 
       {/* Resultados */}
