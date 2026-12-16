@@ -56,8 +56,8 @@ export const producto = {
     { icono: "🛵", titulo: "Pedidos por Rappi, Uber Eats y más", texto: "Todos tus pedidos en un solo lugar." },
     { icono: "📱", titulo: "Disco maneja tus redes", texto: "Crea videos y publicaciones por ti." },
     { icono: "📣", titulo: "Crea tu publicidad", texto: "Anuncios listos para publicar." },
-    { icono: "💡", titulo: "Ideas de productos nuevos", texto: "Para que tu emprendimiento siga creciendo." },
-    { icono: "📦", titulo: "Encuentra tu materia prima", texto: "Dónde comprar más barato y mejor." },
+    { icono: "💡", titulo: "Ideas de productos nuevos", texto: "Para que tu emprendimiento siga creciendo.", listo: true },
+    { icono: "📦", titulo: "Encuentra tu materia prima", texto: "Dónde comprar más barato y mejor.", listo: true },
   ],
   preguntas: [
     {

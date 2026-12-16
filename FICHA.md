@@ -41,8 +41,8 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 - Recibir pedidos por Rappi, Uber Eats y otras apps en un solo lugar.
 - Que Disco maneje las redes sociales y cree videos.
 - Crear publicidad lista para publicar.
-- Ideas de productos nuevos.
-- Encontrar dónde comprar la materia prima.
+- ✅ Ideas de productos nuevos (ya en Mi espacio).
+- ✅ Dónde comprar la materia prima (ya en Mi espacio).
 - Que Disco cree el logo y las imágenes de publicidad por el emprendedor (necesita una herramienta nueva; consultar con un facilitador).
 - Modelo de negocio: los tips son gratis; la creación de logos e imágenes costará $4.99.
 - Videos y publicación directa en redes.

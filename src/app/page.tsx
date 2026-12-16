@@ -124,7 +124,7 @@ export default function Home() {
         {/* Lo que viene */}
         <section className="pb-20">
           <h2 className="mb-2 text-3xl font-extrabold md:text-4xl">Lo que viene en Disco 🚀</h2>
-          <p className="mb-10 text-lg text-muted">Esto es solo el comienzo. Muy pronto vas a poder:</p>
+          <p className="mb-10 text-lg text-muted">Esto es solo el comienzo. Algunas ya las puedes usar en Mi espacio:</p>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {producto.loQueViene.map((idea) => (
               <div
@@ -134,12 +134,16 @@ export default function Home() {
               >
                 <span
                   className="absolute right-5 top-5 rounded-full px-3 py-1 text-xs font-bold"
-                  style={{ background: principal, color: oscuro }}
+                  style={
+                    "listo" in idea && idea.listo
+                      ? { background: secundario, color: "#fff" }
+                      : { background: principal, color: oscuro }
+                  }
                 >
-                  Muy pronto
+                  {"listo" in idea && idea.listo ? "¡Ya disponible!" : "Muy pronto"}
                 </span>
                 <span className="mb-3 block text-3xl">{idea.icono}</span>
-                <h3 className="mb-1 pr-20 text-lg font-bold">{idea.titulo}</h3>
+                <h3 className="mb-1 pr-28 text-lg font-bold">{idea.titulo}</h3>
                 <p className="text-muted">{idea.texto}</p>
               </div>
             ))}

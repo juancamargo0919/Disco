@@ -3,7 +3,7 @@ import type { Necesidad } from "@/content/ejemplo";
 import type { ConfigLogo } from "@/content/logos";
 
 export type Emprendimiento = { nombre: string; tipo: string; necesidad: Necesidad };
-export type TipoGuardado = "tip" | "logo" | "texto";
+export type TipoGuardado = "tip" | "logo" | "texto" | "producto" | "materia";
 
 // Lee el emprendimiento, las estrellas y el logo de una persona.
 // Solo se llama desde el servidor, con el id de la sesión de WorkOS.

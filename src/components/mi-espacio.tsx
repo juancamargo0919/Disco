@@ -5,7 +5,13 @@ import { producto } from "@/content/producto";
 import { alternarGuardado, guardarEmprendimiento } from "@/app/mi-espacio/acciones";
 import type { Emprendimiento, TipoGuardado } from "@/lib/datos";
 import { contar } from "@/lib/metricas";
-import type { ConfigLogo } from "@/content/logos";
+import { detectarCategoria, type ConfigLogo } from "@/content/logos";
+import {
+  ideasProductos,
+  materiaPrima,
+  todaLaMateriaPrima,
+  todasLasIdeasProductos,
+} from "@/content/crecer";
 import { CreadorLogo } from "@/components/creador-logo";
 import { LogoSvg, descargarLogo } from "@/components/logo";
 import {
@@ -19,7 +25,15 @@ import {
 const { principal, secundario, oscuro } = producto.colores;
 const borde = `${secundario}33`;
 
-type Pestana = "tips" | "logos" | "textos" | "milogo";
+type Pestana = "tips" | "logos" | "textos" | "productos" | "materia" | "milogo";
+
+const tipoDePestana: Record<Exclude<Pestana, "milogo">, TipoGuardado> = {
+  tips: "tip",
+  logos: "logo",
+  textos: "texto",
+  productos: "producto",
+  materia: "materia",
+};
 
 // Una tarjeta con su estrella para guardar o quitar de "Mis guardados".
 function Tarjeta({
@@ -101,12 +115,21 @@ export function MiEspacio({
     tips: tips.filter((t) => guardados.includes(t.id)),
     logos: ideasLogo.filter((l) => guardados.includes(l.id)),
     textos: textosRedes.filter((t) => guardados.includes(t.id)),
+    productos: todasLasIdeasProductos.filter((p) => guardados.includes(p.id)),
+    materia: todaLaMateriaPrima.filter((m) => guardados.includes(m.id)),
   };
+
+  // Ideas de productos y materia prima según de qué es el emprendimiento.
+  const categoria = enviado ? detectarCategoria(enviado.nombre, tipo) : "servicios";
+  const misIdeasProductos = ideasProductos[categoria] ?? ideasProductos.servicios;
+  const miMateriaPrima = materiaPrima[categoria] ?? materiaPrima.servicios;
 
   const pestanas: { id: Pestana; nombre: string; cuantos: number }[] = [
     { id: "tips", nombre: "Tips", cuantos: guardadosPorPestana.tips.length },
     { id: "logos", nombre: "Ideas de logo", cuantos: guardadosPorPestana.logos.length },
     { id: "textos", nombre: "Textos para redes", cuantos: guardadosPorPestana.textos.length },
+    { id: "productos", nombre: "Productos nuevos", cuantos: guardadosPorPestana.productos.length },
+    { id: "materia", nombre: "Materia prima", cuantos: guardadosPorPestana.materia.length },
     { id: "milogo", nombre: "Mi logo", cuantos: miLogo ? 1 : 0 },
   ];
 
@@ -240,6 +263,34 @@ export function MiEspacio({
               />
             ))}
           </div>
+
+          <h3 className="mb-1 mt-8 text-xl font-bold">💡 Ideas de productos nuevos</h3>
+          <p className="mb-4 text-muted">Cosas nuevas que puedes vender para seguir creciendo.</p>
+          <div className="grid gap-4 md:grid-cols-2">
+            {misIdeasProductos.map((p) => (
+              <Tarjeta
+                key={p.id}
+                titulo={p.titulo}
+                texto={p.texto}
+                guardado={guardados.includes(p.id)}
+                alTocar={() => alternar(p.id, "producto")}
+              />
+            ))}
+          </div>
+
+          <h3 className="mb-1 mt-8 text-xl font-bold">📦 Dónde comprar tu materia prima</h3>
+          <p className="mb-4 text-muted">Consejos para conseguir tus materiales más baratos y mejores.</p>
+          <div className="grid gap-4 md:grid-cols-3">
+            {miMateriaPrima.map((m) => (
+              <Tarjeta
+                key={m.id}
+                titulo={m.titulo}
+                texto={m.texto}
+                guardado={guardados.includes(m.id)}
+                alTocar={() => alternar(m.id, "materia")}
+              />
+            ))}
+          </div>
         </section>
       )}
 
@@ -320,7 +371,7 @@ export function MiEspacio({
                 texto={g.texto}
                 guardado
                 alTocar={() =>
-                  alternar(g.id, pestana === "tips" ? "tip" : pestana === "logos" ? "logo" : "texto")
+                  alternar(g.id, tipoDePestana[pestana])
                 }
               />
             ))}

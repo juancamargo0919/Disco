@@ -4,6 +4,7 @@ import { withAuth } from "@workos-inc/authkit-nextjs";
 import { supabaseServidor } from "@/lib/supabase";
 import { ideasLogo, necesidades, textosRedes, tips } from "@/content/ejemplo";
 
+import { todaLaMateriaPrima, todasLasIdeasProductos } from "@/content/crecer";
 import { limpiarLogo, type ConfigLogo } from "@/content/logos";
 import type { Emprendimiento, TipoGuardado } from "@/lib/datos";
 
@@ -25,6 +26,8 @@ const catalogo: Record<TipoGuardado, { id: string }[]> = {
   tip: tips,
   logo: ideasLogo,
   texto: textosRedes,
+  producto: todasLasIdeasProductos,
+  materia: todaLaMateriaPrima,
 };
 
 // Pone o quita la ⭐ de un tip, idea de logo o texto. Devuelve si quedó guardado.

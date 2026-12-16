@@ -22,7 +22,8 @@ En este orden:
 1. **La página** (5 s): "Esta es Disco. Arriba toco **Empieza** y entro con Google."
 2. **Mi espacio** (20 s): "Cuento de qué es mi emprendimiento y qué necesito: vender más, redes sociales o precios." → completa el formulario.
 3. **Los tips** (15 s): "Disco me muestra tips, ideas de logo y textos para redes hechos para mí. Toco la ⭐ y queda guardado." → guarda uno.
-4. **Mis guardados** (10 s): "Si recargo la página, sigue aquí. Cada persona ve solo lo suyo."
+4. **Crecer** (5 s): "Y además me da ideas de productos nuevos y dónde comprar mi materia prima."
+5. **Mis guardados** (10 s): "Si recargo la página, sigue aquí. Cada persona ve solo lo suyo."
 
 **Si algo falla:** muestra las capturas de respaldo y di: "Así se ve cuando funciona." 😉
 

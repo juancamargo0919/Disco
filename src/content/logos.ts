@@ -207,6 +207,18 @@ function alAzar<T>(lista: readonly T[]): T {
   return lista[Math.floor(Math.random() * lista.length)];
 }
 
+// De qué categoría es un emprendimiento (comida, moda, hogar, arte, tecnología o servicios).
+export function detectarCategoria(nombre: string, tipo: string): string {
+  const texto = sinTildes(`${tipo} ${nombre}`);
+  const palabras = texto.split(/[^a-z0-9]+/).filter(Boolean);
+  const coincide = (pista: string) => {
+    const p = sinTildes(pista);
+    if (p.includes(" ")) return texto.includes(p);
+    return palabras.some((w) => (p.length <= 3 ? w === p : w.startsWith(p)));
+  };
+  return categorias.find((c) => c.iconos.some((i) => i.pistas.some(coincide)))?.id ?? "servicios";
+}
+
 // "Créalo por mí": Disco lee de qué es el emprendimiento y escoge ícono, colores y estilo.
 // Cada vez que se toca da una propuesta un poco distinta.
 export function sugerirLogo(nombre: string, tipo: string): Omit<ConfigLogo, "plantilla"> {
