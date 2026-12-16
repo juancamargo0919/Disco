@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AgenteDeVoz } from "@/components/agente-de-voz";
 import { connection } from "next/server";
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { producto } from "@/content/producto";
@@ -63,6 +64,7 @@ export default async function MiEspacioPage() {
         </Suspense>
       </main>
 
+      <AgenteDeVoz />
       <footer className="mx-auto flex w-full max-w-5xl items-center justify-between border-t border-border px-6 py-8 text-sm text-muted">
         <span>© 2026 {producto.nombre}</span>
         <span>Hecho en NEXT</span>

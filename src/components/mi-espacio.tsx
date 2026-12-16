@@ -239,12 +239,12 @@ export function MiEspacio({
           className="mb-3 inline-block rounded-full px-3 py-1 text-xs font-bold"
           style={{ background: principal, color: oscuro }}
         >
-          Muy pronto
+          ¡Ya está aquí!
         </span>
         <h2 className="mb-2 text-2xl font-extrabold">Tu socio de marketing 🎙️</h2>
         <p className="text-white/85">
-          Aquí vas a poder hablar con tu agente de IA: te dará tips, te ayudará con tu slogan, tus
-          textos para redes y tus ideas de logo.
+          Habla con tu agente de IA: te da tips, te ayuda con tu slogan, tus textos para redes y
+          tus ideas de logo. Toca <strong>“Hablar con mi socio”</strong> abajo a la derecha.
         </p>
       </section>
 

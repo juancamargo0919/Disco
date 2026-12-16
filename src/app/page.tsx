@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AgenteDeVoz } from "@/components/agente-de-voz";
 import { producto } from "@/content/producto";
 import {
   BotonEmpieza,
@@ -96,7 +97,10 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <p className="mt-8 text-sm font-semibold text-white/70">{producto.agente.pronto}</p>
+            <p className="mt-8 text-lg font-bold" style={{ color: principal }}>
+              👉 Pruébalo ya: toca “Hablar con mi socio” abajo a la derecha.
+            </p>
+            <p className="mt-2 text-sm font-semibold text-white/70">{producto.agente.pronto}</p>
           </div>
         </section>
 
@@ -153,6 +157,7 @@ export default function Home() {
         </section>
       </main>
 
+      <AgenteDeVoz />
       <footer className="mx-auto flex w-full max-w-6xl items-center justify-between border-t border-border px-6 py-8 text-sm text-muted">
         <span>© 2026 {producto.nombre}</span>
         <span>Hecho en NEXT</span>
