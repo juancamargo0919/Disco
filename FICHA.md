@@ -38,6 +38,7 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 
 ## Qué sigue (fuera del MVP)
 - Que Disco cree el logo y las imágenes de publicidad por el emprendedor (necesita una herramienta nueva; consultar con un facilitador).
+- Modelo de negocio: los tips son gratis; la creación de logos e imágenes costará $4.99.
 - Videos y publicación directa en redes.
 - Chat escrito con el agente de IA dentro de la app.
 - Comunidad de emprendedores.
