@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { producto } from "@/content/producto";
 import { MiEspacio } from "@/components/mi-espacio";
@@ -7,11 +9,22 @@ import { leerMisDatos } from "@/lib/datos";
 // Depende de la sesión de cada persona, así que se arma en cada visita.
 export const instant = false;
 
+// Trae de Supabase el emprendimiento y las ⭐ de esta persona, en cada visita.
+async function EspacioConDatos({ userId }: { userId: string }) {
+  await connection();
+  const misDatos = await leerMisDatos(userId);
+  return (
+    <MiEspacio
+      emprendimientoInicial={misDatos.emprendimiento}
+      guardadosIniciales={misDatos.guardados}
+    />
+  );
+}
+
 export default async function MiEspacioPage() {
   const { user } = await withAuth({ ensureSignedIn: true });
   const { principal, secundario, oscuro } = producto.colores;
   const nombre = user.firstName || "emprendedor";
-  const misDatos = await leerMisDatos(user.id);
 
   return (
     <div className="flex min-h-screen flex-col" style={{ color: oscuro }}>
@@ -43,10 +56,9 @@ export default async function MiEspacioPage() {
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-        <MiEspacio
-          emprendimientoInicial={misDatos.emprendimiento}
-          guardadosIniciales={misDatos.guardados}
-        />
+        <Suspense fallback={<p className="text-muted">Cargando tu espacio…</p>}>
+          <EspacioConDatos userId={user.id} />
+        </Suspense>
       </main>
 
       <footer className="mx-auto flex w-full max-w-5xl items-center justify-between border-t border-border px-6 py-8 text-sm text-muted">
