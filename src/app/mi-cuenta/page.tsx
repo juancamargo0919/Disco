@@ -45,6 +45,13 @@ export default async function MiCuenta() {
         <div className="mx-auto w-full max-w-4xl px-6 pb-14 pt-6">
           <h1 className="text-4xl font-extrabold md:text-5xl">¡Hola, {nombre}! 👋</h1>
           <p className="mt-3 text-lg text-white/85">Bienvenido a tu cuenta de Disco.</p>
+          <a
+            href="/mi-espacio"
+            className="mt-6 inline-block rounded-full px-8 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.03]"
+            style={{ background: principal, color: oscuro }}
+          >
+            Ir a Mi espacio →
+          </a>
         </div>
       </header>
 

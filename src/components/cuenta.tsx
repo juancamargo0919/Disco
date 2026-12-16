@@ -39,8 +39,16 @@ export async function BotonesCabecera() {
   );
 }
 
-// Botón "Empieza": lleva a crear cuenta, o a su cuenta si ya entró.
-export function BotonEmpieza({ href = "/sign-up", fondo = "amarillo" }: { href?: string; fondo?: "amarillo" | "azul" }) {
+// Botón "Empieza": lleva a crear cuenta. Si ya entró, dice "Comienza" y lleva a Mi espacio.
+export function BotonEmpieza({
+  href = "/sign-up",
+  fondo = "amarillo",
+  texto = producto.botonPrincipal,
+}: {
+  href?: string;
+  fondo?: "amarillo" | "azul";
+  texto?: string;
+}) {
   const estilo =
     fondo === "amarillo"
       ? { background: principal, color: oscuro }
@@ -51,12 +59,13 @@ export function BotonEmpieza({ href = "/sign-up", fondo = "amarillo" }: { href?:
       className="rounded-full px-9 py-4 text-lg font-extrabold shadow-xl transition hover:scale-[1.04]"
       style={estilo}
     >
-      {producto.botonPrincipal} →
+      {texto} →
     </a>
   );
 }
 
 export async function BotonEmpiezaConSesion({ fondo }: { fondo?: "amarillo" | "azul" }) {
   const { user } = await withAuth();
-  return <BotonEmpieza href={user ? "/mi-cuenta" : "/sign-up"} fondo={fondo} />;
+  if (!user) return <BotonEmpieza fondo={fondo} />;
+  return <BotonEmpieza href="/mi-espacio" texto="Comienza" fondo={fondo} />;
 }
