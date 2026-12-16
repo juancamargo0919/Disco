@@ -1,5 +1,6 @@
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { producto } from "@/content/producto";
+import { BotonEmpieza } from "@/components/boton-empieza";
 
 const { principal, secundario, oscuro } = producto.colores;
 
@@ -40,29 +41,7 @@ export async function BotonesCabecera() {
 }
 
 // Botón "Empieza": lleva a crear cuenta. Si ya entró, dice "Comienza" y lleva a Mi espacio.
-export function BotonEmpieza({
-  href = "/sign-up",
-  fondo = "amarillo",
-  texto = producto.botonPrincipal,
-}: {
-  href?: string;
-  fondo?: "amarillo" | "azul";
-  texto?: string;
-}) {
-  const estilo =
-    fondo === "amarillo"
-      ? { background: principal, color: oscuro }
-      : { background: secundario, color: "#fff" };
-  return (
-    <a
-      href={href}
-      className="rounded-full px-9 py-4 text-lg font-extrabold shadow-xl transition hover:scale-[1.04]"
-      style={estilo}
-    >
-      {texto} →
-    </a>
-  );
-}
+export { BotonEmpieza };
 
 export async function BotonEmpiezaConSesion({ fondo }: { fondo?: "amarillo" | "azul" }) {
   const { user } = await withAuth();

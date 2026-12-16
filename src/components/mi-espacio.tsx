@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { producto } from "@/content/producto";
 import { alternarGuardado, guardarEmprendimiento } from "@/app/mi-espacio/acciones";
 import type { Emprendimiento, TipoGuardado } from "@/lib/datos";
+import { contar } from "@/lib/metricas";
 import {
   ideasLogo,
   necesidades,
@@ -74,6 +75,7 @@ export function MiEspacio({
   // Pone o quita la estrella: se ve al instante y se guarda en Supabase.
   const alternar = (id: string, tipoItem: TipoGuardado) => {
     const estaba = guardados.includes(id);
+    if (!estaba) contar("tip_guardado", { tipo: tipoItem, item: id });
     setGuardados((actuales) =>
       estaba ? actuales.filter((g) => g !== id) : [...actuales, id],
     );
@@ -114,6 +116,7 @@ export function MiEspacio({
             iniciarGuardado(async () => {
               try {
                 await guardarEmprendimiento({ nombre, tipo, necesidad });
+                contar("formulario_completado", { necesidad });
                 setEnviado({ nombre: nombre.trim(), necesidad });
               } catch {
                 setAviso("No pudimos guardar tu emprendimiento. Intenta de nuevo.");
