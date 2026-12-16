@@ -7,7 +7,7 @@ Las skills de cada capa actualizan este archivo. Escribe `/mi-progreso` para ver
 - [x] Capa 2 · Cuentas de usuario (WorkOS) — `/capa-2-cuentas`
 - [x] Pantalla principal (tiempo de producto) — `/coding-agent`
 - [x] Capa 3 · Datos reales (Supabase) — `/capa-3-datos`
-- [ ] Capa 4 · Métricas (PostHog) — `/capa-4-metricas`
+- [x] Capa 4 · Métricas (PostHog) — `/capa-4-metricas`
 - [ ] Capa 5 · Agente de voz (ElevenLabs) — `/capa-5-voz`
 - [ ] Pitch — `/pitch`
 
