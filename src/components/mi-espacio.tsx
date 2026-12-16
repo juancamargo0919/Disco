@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { producto } from "@/content/producto";
 import { alternarGuardado, guardarEmprendimiento } from "@/app/mi-espacio/acciones";
 import type { Emprendimiento, TipoGuardado } from "@/lib/datos";
@@ -24,6 +25,9 @@ import {
 
 const { principal, secundario, oscuro } = producto.colores;
 const borde = `${secundario}33`;
+
+// Las 4 pantallas de Mi espacio, que se cambian con el menú.
+export type Seccion = "tips" | "logo" | "crecer" | "guardados";
 
 type Pestana = "tips" | "logos" | "textos" | "productos" | "materia" | "milogo";
 
@@ -66,7 +70,24 @@ function Tarjeta({
   );
 }
 
+// Aviso cuando todavía no ha contado de su emprendimiento.
+function FaltaEmprendimiento({ que }: { que: string }) {
+  return (
+    <div className="rounded-3xl p-8 text-center" style={{ background: `${principal}26` }}>
+      <p className="mb-4 text-lg font-semibold">Primero cuéntanos de tu emprendimiento para {que}.</p>
+      <Link
+        href="/mi-espacio"
+        className="inline-block rounded-full px-8 py-3 font-extrabold"
+        style={{ background: secundario, color: "#fff" }}
+      >
+        Ir a Mis tips →
+      </Link>
+    </div>
+  );
+}
+
 export function MiEspacio({
+  seccion,
   emprendimientoInicial,
   guardadosIniciales,
   logoInicial,
@@ -74,6 +95,7 @@ export function MiEspacio({
   emprendimientoInicial: Emprendimiento | null;
   guardadosIniciales: string[];
   logoInicial: ConfigLogo | null;
+  seccion: Seccion;
 }) {
   const [nombre, setNombre] = useState(emprendimientoInicial?.nombre ?? "");
   const [tipo, setTipo] = useState(emprendimientoInicial?.tipo ?? "");
@@ -135,7 +157,9 @@ export function MiEspacio({
 
   return (
     <div className="flex flex-col gap-10">
+      {aviso && seccion !== "tips" && <p className="font-semibold text-red-600">{aviso}</p>}
       {/* Formulario */}
+      {seccion === "tips" && (
       <section className="rounded-3xl border-2 p-6 md:p-8" style={{ borderColor: borde }}>
         <h2 className="mb-1 text-2xl font-extrabold">Cuéntanos de tu emprendimiento</h2>
         <p className="mb-6 text-muted">Te damos tips pensados para tu negocio.</p>
@@ -215,14 +239,18 @@ export function MiEspacio({
           </div>
         </form>
       </section>
-
-      {/* Creador de logos */}
-      {enviado && (
-        <CreadorLogo nombreInicial={enviado.nombre} tipoEmprendimiento={tipo} logoGuardado={miLogo} alGuardar={setMiLogo} />
       )}
 
+      {/* Creador de logos */}
+      {seccion === "logo" &&
+        (enviado ? (
+          <CreadorLogo nombreInicial={enviado.nombre} tipoEmprendimiento={tipo} logoGuardado={miLogo} alGuardar={setMiLogo} />
+        ) : (
+          <FaltaEmprendimiento que="crear tu logo" />
+        ))}
+
       {/* Resultados */}
-      {enviado && (
+      {seccion === "tips" && enviado && (
         <section>
           <h2 className="mb-1 text-2xl font-extrabold">Tips para {enviado.nombre} 💡</h2>
           <p className="mb-5 text-muted">Toca la ☆ para guardar los que más te sirvan.</p>
@@ -263,8 +291,14 @@ export function MiEspacio({
               />
             ))}
           </div>
+        </section>
+      )}
 
-          <h3 className="mb-1 mt-8 text-xl font-bold">💡 Ideas de productos nuevos</h3>
+      {/* Crecer */}
+      {seccion === "crecer" && !enviado && <FaltaEmprendimiento que="darte ideas para crecer" />}
+      {seccion === "crecer" && enviado && (
+        <section>
+          <h2 className="mb-1 text-2xl font-extrabold">💡 Ideas de productos nuevos</h2>
           <p className="mb-4 text-muted">Cosas nuevas que puedes vender para seguir creciendo.</p>
           <div className="grid gap-4 md:grid-cols-2">
             {misIdeasProductos.map((p) => (
@@ -278,7 +312,7 @@ export function MiEspacio({
             ))}
           </div>
 
-          <h3 className="mb-1 mt-8 text-xl font-bold">📦 Dónde comprar tu materia prima</h3>
+          <h2 className="mb-1 mt-10 text-2xl font-extrabold">📦 Dónde comprar tu materia prima</h2>
           <p className="mb-4 text-muted">Consejos para conseguir tus materiales más baratos y mejores.</p>
           <div className="grid gap-4 md:grid-cols-3">
             {miMateriaPrima.map((m) => (
@@ -295,6 +329,7 @@ export function MiEspacio({
       )}
 
       {/* Socio de marketing */}
+      {seccion === "tips" && (
       <section
         className="rounded-3xl p-6 text-white md:p-8"
         style={{ background: `linear-gradient(135deg, ${secundario}, ${oscuro})` }}
@@ -312,7 +347,10 @@ export function MiEspacio({
         </p>
       </section>
 
+      )}
+
       {/* Mis guardados */}
+      {seccion === "guardados" && (
       <section>
         <h2 className="mb-4 text-2xl font-extrabold">Mis guardados ⭐</h2>
         <div className="mb-5 flex flex-wrap gap-2">
@@ -378,6 +416,7 @@ export function MiEspacio({
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }

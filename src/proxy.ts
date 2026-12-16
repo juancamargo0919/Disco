@@ -29,5 +29,5 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ["/", "/mi-cuenta", "/mi-espacio", "/pulso/:path*"],
+  matcher: ["/", "/mi-cuenta", "/mi-espacio", "/mi-espacio/:path*", "/pulso/:path*"],
 };
