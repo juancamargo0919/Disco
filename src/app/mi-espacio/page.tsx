@@ -22,6 +22,8 @@ async function EspacioConDatos({ userId }: { userId: string }) {
 }
 
 export default async function MiEspacioPage() {
+  // Esta página es distinta para cada persona: se arma solo cuando alguien la abre.
+  await connection();
   const { user } = await withAuth({ ensureSignedIn: true });
   const { principal, secundario, oscuro } = producto.colores;
   const nombre = user.firstName || "emprendedor";
