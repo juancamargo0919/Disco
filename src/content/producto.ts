@@ -48,8 +48,17 @@ export const producto = {
       { icono: "📱", titulo: "Textos para redes", texto: "Publicaciones y anuncios listos para usar." },
       { icono: "🎨", titulo: "Ideas de logo", texto: "Qué dibujo, qué colores y qué estilo usar." },
     ],
-    pronto: "Muy pronto: Disco creará tu logo y tus imágenes de publicidad.",
+    pronto: "Muy pronto: logos dibujados con IA y tus imágenes de publicidad.",
   },
+  // Las ideas que vienen después del MVP.
+  loQueViene: [
+    { icono: "🛒", titulo: "Vende en internet", texto: "Te ayudamos a montar tu tienda online." },
+    { icono: "🛵", titulo: "Pedidos por Rappi, Uber Eats y más", texto: "Todos tus pedidos en un solo lugar." },
+    { icono: "📱", titulo: "Disco maneja tus redes", texto: "Crea videos y publicaciones por ti." },
+    { icono: "📣", titulo: "Crea tu publicidad", texto: "Anuncios listos para publicar." },
+    { icono: "💡", titulo: "Ideas de productos nuevos", texto: "Para que tu emprendimiento siga creciendo." },
+    { icono: "📦", titulo: "Encuentra tu materia prima", texto: "Dónde comprar más barato y mejor." },
+  ],
   preguntas: [
     {
       pregunta: "¿Qué es Disco?",

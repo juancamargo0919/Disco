@@ -121,6 +121,31 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Lo que viene */}
+        <section className="pb-20">
+          <h2 className="mb-2 text-3xl font-extrabold md:text-4xl">Lo que viene en Disco 🚀</h2>
+          <p className="mb-10 text-lg text-muted">Esto es solo el comienzo. Muy pronto vas a poder:</p>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {producto.loQueViene.map((idea) => (
+              <div
+                key={idea.titulo}
+                className="relative rounded-3xl border-2 p-6"
+                style={{ borderColor: `${secundario}33` }}
+              >
+                <span
+                  className="absolute right-5 top-5 rounded-full px-3 py-1 text-xs font-bold"
+                  style={{ background: principal, color: oscuro }}
+                >
+                  Muy pronto
+                </span>
+                <span className="mb-3 block text-3xl">{idea.icono}</span>
+                <h3 className="mb-1 pr-20 text-lg font-bold">{idea.titulo}</h3>
+                <p className="text-muted">{idea.texto}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* Preguntas frecuentes */}
         <section className="pb-20">
           <h2 className="mb-8 text-3xl font-extrabold md:text-4xl">Preguntas frecuentes</h2>

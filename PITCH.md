@@ -37,7 +37,7 @@ En este orden:
 
 - "Esto es solo el comienzo."
 - "Muy pronto, Disco va a **crear tu logo y tus imágenes de publicidad** por ti, por solo **$4.99**."
-- "Y queremos una **comunidad de emprendedores** con **retos semanales** para crecer juntos."
+- "Y vienen más cosas: **vender en internet**, recibir pedidos por **Rappi y Uber Eats**, y que Disco **maneje tus redes** por ti."
 - Cierre: "Disco: **tu idea merece crecer**. ¡Gracias!" 🚀
 
 ---
