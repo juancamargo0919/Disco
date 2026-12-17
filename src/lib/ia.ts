@@ -18,22 +18,30 @@ export type RespuestaIA =
 // Le pregunta a la IA gratis. La llave secreta solo se usa aquí, en el servidor.
 export async function preguntarIA(
   mensajes: Mensaje[],
-  opciones: { temperatura?: number; limiteMs?: number; porIntentoMs?: number; primero?: string } = {},
+  opciones: {
+    temperatura?: number;
+    limiteMs?: number;
+    porIntentoMs?: number;
+    // Otra lista de cerebros para este pedido, y cuántas palabras como máximo.
+    cerebros?: string[];
+    maxTokens?: number;
+    sinPensar?: boolean;
+  } = {},
 ): Promise<RespuestaIA> {
   const clave = process.env.OPENROUTER_API_KEY;
   if (!clave) return { ok: false, motivo: "sin-clave" };
 
   const cuerpo = {
     // Espacio de sobra: algunos modelos "piensan" antes de responder y si no les alcanza, responden vacío.
-    max_tokens: 1500,
-    reasoning: { effort: "low", exclude: true },
+    max_tokens: opciones.maxTokens ?? 1500,
+    reasoning: opciones.sinPensar ? { enabled: false } : { effort: "low", exclude: true },
     temperature: opciones.temperatura ?? 0.6,
     messages: mensajes,
   };
   const limite = opciones.limiteMs ?? 40000;
   const inicio = Date.now();
   // Dos vueltas: los modelos gratis se saturan unos segundos y luego vuelven a responder.
-  const orden = opciones.primero ? [opciones.primero, ...CEREBROS.filter((c) => c !== opciones.primero)] : CEREBROS;
+  const orden = opciones.cerebros ?? CEREBROS;
   const intentos = [...orden, ...orden];
   for (const [i, modelo] of intentos.entries()) {
     if (i === orden.length) await new Promise((listo) => setTimeout(listo, 1500));

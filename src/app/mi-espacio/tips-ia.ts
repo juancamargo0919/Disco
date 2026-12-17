@@ -17,10 +17,10 @@ export async function crearTipsConIA(yaVistos: string[] = []): Promise<TipIA[] |
 
   const sistema = [
     "Eres el experto en marketing de Disco, una app para emprendedores jóvenes de Colombia (13 a 17 años).",
-    "Escribe 6 tips nuevos, concretos y fáciles de hacer esta semana, en español de Colombia, cercanos y motivadores.",
+    "Escribe 4 tips nuevos, concretos y fáciles de hacer esta semana, en español de Colombia, cercanos y motivadores.",
     "Cada tip debe ser específico para el emprendimiento (usa sus productos), con un número o ejemplo real (precios en pesos colombianos, cantidades, días).",
     "No pidas datos personales, no prometas ventas ni des consejos de préstamos o inversiones.",
-    'Responde SOLO con un arreglo JSON, sin texto antes ni después, así: [{"titulo":"máximo 6 palabras con un emoji al inicio","texto":"máximo 2 frases"}]',
+    'Responde SOLO con un arreglo JSON, sin texto antes ni después, así: [{"titulo":"máximo 5 palabras con un emoji al inicio","texto":"1 o 2 frases cortas"}]',
   ].join("\n");
   const pedido = [
     `Emprendimiento: "${emprendimiento.nombre}", es de ${emprendimiento.tipo}.`,
@@ -33,7 +33,21 @@ export async function crearTipsConIA(yaVistos: string[] = []): Promise<TipIA[] |
       { role: "system", content: sistema },
       { role: "user", content: pedido },
     ],
-    { temperatura: 0.9, limiteMs: 55000, porIntentoMs: 25000, primero: "openrouter/free" },
+    {
+      temperatura: 0.9,
+      limiteMs: 55000,
+      porIntentoMs: 20000,
+      // Respuesta corta y sin "pensar", para que llegue rápido aunque la IA gratis esté llena.
+      maxTokens: 700,
+      sinPensar: true,
+      cerebros: [
+        "openrouter/free",
+        "scaledown/toolcall-fast:free",
+        "google/gemma-4-31b-it:free",
+        "z-ai/glm-5.3:free",
+        "liquid/lfm-3-1.7b:free",
+      ],
+    },
   );
   if (!r.ok) return null;
 
