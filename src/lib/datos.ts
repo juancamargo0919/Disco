@@ -4,13 +4,40 @@ import type { ConfigLogo } from "@/content/logos";
 import type { ConfigWeb } from "@/content/web";
 
 export type Emprendimiento = { nombre: string; tipo: string; necesidad: Necesidad };
+// El plan de una persona. esPro es verdadero mientras su prueba o su plan no haya vencido.
+export type MiPlan = { tipo: "prueba" | "pro" | null; esPro: boolean; diasRestantes: number; vence: string | null };
+
+const unDia = 24 * 60 * 60 * 1000;
+
+export function calcularPlan(fila: { tipo: string; vence: string } | null): MiPlan {
+  if (!fila) return { tipo: null, esPro: false, diasRestantes: 0, vence: null };
+  const faltan = new Date(fila.vence).getTime() - Date.now();
+  return {
+    tipo: fila.tipo as "prueba" | "pro",
+    esPro: faltan > 0,
+    diasRestantes: Math.max(0, Math.ceil(faltan / unDia)),
+    vence: fila.vence,
+  };
+}
+
+// Lee el plan de una persona (solo desde el servidor).
+export async function leerPlan(userId: string): Promise<MiPlan> {
+  const { data, error } = await supabaseServidor()
+    .from("planes")
+    .select("tipo, vence")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return calcularPlan(data);
+}
+
 export type TipoGuardado = "tip" | "logo" | "texto" | "producto" | "materia";
 
 // Lee el emprendimiento, las estrellas y el logo de una persona.
 // Solo se llama desde el servidor, con el id de la sesión de WorkOS.
 export async function leerMisDatos(userId: string) {
   const supabase = supabaseServidor();
-  const [emp, guard, logo, web] = await Promise.all([
+  const [emp, guard, logo, web, plan] = await Promise.all([
     supabase
       .from("emprendimientos")
       .select("nombre, tipo, necesidad")
@@ -23,16 +50,19 @@ export async function leerMisDatos(userId: string) {
       .eq("user_id", userId)
       .maybeSingle(),
     supabase.from("paginas").select("slug, datos").eq("user_id", userId).maybeSingle(),
+    supabase.from("planes").select("tipo, vence").eq("user_id", userId).maybeSingle(),
   ]);
   if (emp.error) throw emp.error;
   if (guard.error) throw guard.error;
   if (logo.error) throw logo.error;
   if (web.error) throw web.error;
+  if (plan.error) throw plan.error;
   return {
     emprendimiento: (emp.data as Emprendimiento | null) ?? null,
     guardados: (guard.data ?? []).map((g) => g.item_id as string),
     logo: (logo.data as ConfigLogo | null) ?? null,
     web: web.data ? { slug: web.data.slug as string, config: web.data.datos as ConfigWeb } : null,
+    plan: calcularPlan(plan.data),
   };
 }
 
@@ -43,10 +73,12 @@ export async function leerPaginaPublica(slug: string) {
   const { data, error } = await supabase.from("paginas").select("user_id, datos").eq("slug", slug).maybeSingle();
   if (error) throw error;
   if (!data) return null;
+  // Si el plan Pro de su dueño venció, la página queda pausada.
+  if (!(await leerPlan(data.user_id)).esPro) return { pausada: true as const };
   const { data: logo } = await supabase
     .from("logos")
     .select("nombre, estilo, color1, color2, icono, plantilla")
     .eq("user_id", data.user_id)
     .maybeSingle();
-  return { config: data.datos as ConfigWeb, logo: (logo as ConfigLogo | null) ?? null };
+  return { pausada: false as const, config: data.datos as ConfigWeb, logo: (logo as ConfigLogo | null) ?? null };
 }

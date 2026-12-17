@@ -7,7 +7,7 @@ import { ideasLogo, necesidades, textosRedes, tips } from "@/content/ejemplo";
 import { todaLaMateriaPrima, todasLasIdeasProductos } from "@/content/crecer";
 import { crearSlug, limpiarWeb, type ConfigWeb } from "@/content/web";
 import { limpiarLogo, type ConfigLogo } from "@/content/logos";
-import type { Emprendimiento, TipoGuardado } from "@/lib/datos";
+import { leerPlan, type Emprendimiento, type MiPlan, type TipoGuardado } from "@/lib/datos";
 
 // Guarda (o actualiza) el emprendimiento de quien inició sesión.
 export async function guardarEmprendimiento(datos: Emprendimiento) {
@@ -57,6 +57,7 @@ export async function alternarGuardado(itemId: string, tipo: TipoGuardado) {
 // Guarda el logo que eligió quien inició sesión. Cada persona tiene uno solo: el nuevo reemplaza al anterior.
 export async function guardarLogo(datos: ConfigLogo) {
   const { user } = await withAuth({ ensureSignedIn: true });
+  await exigirPro(user.id);
   const logo = limpiarLogo(datos);
   if (!logo) throw new Error("Ese logo no es válido.");
   const { error } = await supabaseServidor()
@@ -69,6 +70,7 @@ export async function guardarLogo(datos: ConfigLogo) {
 // Guarda la página web de quien inició sesión y le da un link único (por ejemplo /t/postres-luna).
 export async function guardarWeb(datos: ConfigWeb) {
   const { user } = await withAuth({ ensureSignedIn: true });
+  await exigirPro(user.id);
   const config = limpiarWeb(datos);
   if (!config) throw new Error("A tu página le falta información.");
   const supabase = supabaseServidor();
@@ -91,4 +93,22 @@ export async function guardarWeb(datos: ConfigWeb) {
     .upsert({ user_id: user.id, slug, datos: config, actualizado: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) throw error;
   return { slug, config };
+}
+
+// Las funciones de Disco Pro solo se guardan si la persona tiene el plan activo.
+async function exigirPro(userId: string) {
+  if (!(await leerPlan(userId)).esPro) throw new Error("Necesitas Disco Pro para esto.");
+}
+
+// Activa la prueba gratis de Disco Pro por 7 días. Cada persona la puede usar una sola vez.
+export async function activarPrueba(): Promise<MiPlan> {
+  const { user } = await withAuth({ ensureSignedIn: true });
+  const supabase = supabaseServidor();
+  const { data: actual, error: errorLeer } = await supabase.from("planes").select("id").eq("user_id", user.id).maybeSingle();
+  if (errorLeer) throw errorLeer;
+  if (actual) throw new Error("Ya usaste tu prueba gratis.");
+  const vence = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  const { error } = await supabase.from("planes").insert({ user_id: user.id, tipo: "prueba", vence });
+  if (error) throw error;
+  return leerPlan(user.id);
 }

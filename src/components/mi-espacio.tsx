@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { producto } from "@/content/producto";
 import { alternarGuardado, guardarEmprendimiento } from "@/app/mi-espacio/acciones";
-import type { Emprendimiento, TipoGuardado } from "@/lib/datos";
+import type { Emprendimiento, MiPlan, TipoGuardado } from "@/lib/datos";
 import { contar } from "@/lib/metricas";
 import { detectarCategoria, type ConfigLogo } from "@/content/logos";
 import {
@@ -17,6 +17,7 @@ import { CreadorLogo } from "@/components/creador-logo";
 import { CreadorImagen } from "@/components/creador-imagen";
 import { CreadorWeb } from "@/components/creador-web";
 import type { ConfigWeb } from "@/content/web";
+import { CandadoPro, PantallaPlan } from "@/components/mi-plan";
 import { LogoSvg, descargarLogo } from "@/components/logo";
 import {
   ideasLogo,
@@ -30,7 +31,7 @@ const { principal, secundario, oscuro } = producto.colores;
 const borde = `${secundario}33`;
 
 // Las 4 pantallas de Mi espacio, que se cambian con el menú.
-export type Seccion = "tips" | "logo" | "imagenes" | "web" | "crecer" | "guardados";
+export type Seccion = "tips" | "logo" | "imagenes" | "web" | "crecer" | "guardados" | "plan";
 
 type Pestana = "tips" | "logos" | "textos" | "productos" | "materia" | "milogo";
 
@@ -95,11 +96,13 @@ export function MiEspacio({
   guardadosIniciales,
   logoInicial,
   webInicial,
+  planInicial,
 }: {
   emprendimientoInicial: Emprendimiento | null;
   guardadosIniciales: string[];
   logoInicial: ConfigLogo | null;
   webInicial: { slug: string; config: ConfigWeb } | null;
+  planInicial: MiPlan;
   seccion: Seccion;
 }) {
   const [nombre, setNombre] = useState(emprendimientoInicial?.nombre ?? "");
@@ -119,6 +122,7 @@ export function MiEspacio({
   const [aviso, setAviso] = useState<string | null>(null);
   const [miLogo, setMiLogo] = useState<ConfigLogo | null>(logoInicial);
   const logoRef = useRef<SVGSVGElement>(null);
+  const [plan, setPlan] = useState<MiPlan>(planInicial);
 
   // Pone o quita la estrella: se ve al instante y se guarda en Supabase.
   const alternar = (id: string, tipoItem: TipoGuardado) => {
@@ -247,7 +251,13 @@ export function MiEspacio({
       )}
 
       {/* Creador de logos */}
-      {seccion === "logo" &&
+      {seccion === "plan" && <PantallaPlan plan={plan} alCambiar={setPlan} />}
+
+      {(seccion === "logo" || seccion === "imagenes" || seccion === "web") && !plan.esPro && (
+        <CandadoPro que={seccion === "logo" ? "Crear tu logo" : seccion === "imagenes" ? "Crear imágenes" : "Tu página web"} />
+      )}
+
+      {seccion === "logo" && plan.esPro &&
         (enviado ? (
           <CreadorLogo nombreInicial={enviado.nombre} tipoEmprendimiento={tipo} logoGuardado={miLogo} alGuardar={setMiLogo} />
         ) : (
@@ -255,7 +265,7 @@ export function MiEspacio({
         ))}
 
       {/* Creador de imágenes */}
-      {seccion === "imagenes" &&
+      {seccion === "imagenes" && plan.esPro &&
         (enviado ? (
           <CreadorImagen marcaInicial={enviado.nombre} tipoEmprendimiento={tipo} logo={miLogo} />
         ) : (
@@ -263,7 +273,7 @@ export function MiEspacio({
         ))}
 
       {/* Creador de página web */}
-      {seccion === "web" &&
+      {seccion === "web" && plan.esPro &&
         (enviado ? (
           <CreadorWeb nombreInicial={enviado.nombre} logo={miLogo} webGuardada={webInicial} />
         ) : (

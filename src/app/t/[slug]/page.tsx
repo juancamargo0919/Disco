@@ -23,6 +23,15 @@ async function Contenido({ params }: { params: Promise<{ slug: string }> }) {
       </div>
     );
   }
+  if (pagina.pausada) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 text-center">
+        <p className="text-5xl">⏸️</p>
+        <h1 className="text-2xl font-extrabold">Esta página está en pausa</h1>
+        <p className="text-muted">Vuelve pronto: el negocio la está actualizando.</p>
+      </div>
+    );
+  }
   return (
     <div className="min-h-screen">
       <PaginaWeb config={pagina.config} logo={pagina.logo} />

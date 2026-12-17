@@ -37,13 +37,16 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 - Capa 5 · Agente de voz: socio de marketing por voz (tips, slogan, textos para redes, ideas de logo y dudas sobre Disco).
 
 ## Qué sigue (fuera del MVP)
-- Vender en internet: montar una tienda online.
+- ✅ Vender en internet: página web con link propio y pedidos por WhatsApp (pantalla Mi web, la arma el socio de marketing).
 - Recibir pedidos por Rappi, Uber Eats y otras apps en un solo lugar.
 - Que Disco maneje las redes sociales y cree videos.
-- Crear publicidad lista para publicar.
+- ✅ Crear publicidad lista para publicar (pantalla Imágenes).
 - ✅ Ideas de productos nuevos (ya en Mi espacio).
 - ✅ Dónde comprar la materia prima (ya en Mi espacio).
-- Que Disco cree el logo y las imágenes de publicidad por el emprendedor (necesita una herramienta nueva; consultar con un facilitador).
+- ✅ Creador de logos e imágenes con plantillas. Que la IA los dibuje necesita el plan Pro de ElevenLabs ($99 al mes).
+- ✅ Disco Pro con prueba gratis de 7 días (pantalla Mi plan). Falta cobrar de verdad con un servicio de pagos.
+- Que el socio de marketing publique solo en el Instagram de los clientes, con su permiso (necesita aprobación de Meta).
+- Logos e imágenes más completos, con más plantillas.
 - Modelo de negocio: plan Gratis (tips, ideas para crecer y socio de marketing) y **Disco Pro a $9.99 al mes** o $79 al año (logos, imágenes de publicidad y página web). Cobrar de verdad queda para "Qué sigue" (necesita un servicio de pagos).
 - Videos y publicación directa en redes.
 - Chat escrito con el agente de IA dentro de la app.

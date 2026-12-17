@@ -38,7 +38,7 @@ En este orden:
 
 - "Esto es solo el comienzo."
 - "Los tips son **gratis**, y con **Disco Pro**, por **$9.99 al mes**, creas tu logo, tus imágenes de publicidad y hasta tu propia página web."
-- "Y vienen más cosas: **vender en internet**, recibir pedidos por **Rappi y Uber Eats**, y que Disco **maneje tus redes** por ti."
+- "Y vienen más cosas: cobrar Disco Pro con tarjeta, recibir pedidos por **Rappi y Uber Eats**, y que tu socio de marketing **publique solo en tu Instagram**, con tu permiso."
 - Cierre: "Disco: **tu idea merece crecer**. ¡Gracias!" 🚀
 
 ---
