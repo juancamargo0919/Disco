@@ -4,11 +4,13 @@ import { withAuth } from "@workos-inc/authkit-nextjs";
 import { producto } from "@/content/producto";
 import { leerMisDatos } from "@/lib/datos";
 
-// Cerebros gratis, en orden: si el primero está ocupado, OpenRouter prueba el siguiente.
+// Cerebros gratis, en orden: si el primero está ocupado, Dani prueba el siguiente.
 // Son modelos rápidos y sin "pensar en voz alta", para que Dani responda en segundos.
 const CEREBROS = [
   "google/gemma-4-31b-it:free",
   "nvidia/nemotron-3.5-lightning:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "z-ai/glm-5.3:free",
   "openrouter/free",
 ];
 
@@ -53,36 +55,44 @@ export async function preguntarADisco(historial: MensajeChat[]): Promise<string>
     content: m.texto.slice(0, 500),
   }));
 
-  try {
-    const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${clave}`,
-        "Content-Type": "application/json",
-        "X-Title": "Disco",
-      },
-      body: JSON.stringify({
-        models: CEREBROS,
-        max_tokens: 300,
-        temperature: 0.6,
-        reasoning: { enabled: false },
-        messages: [{ role: "system", content: instrucciones(emprendimiento) }, ...mensajes],
-      }),
-      // Si en 25 segundos no responde, no dejamos a la persona esperando.
-      signal: AbortSignal.timeout(25000),
-    });
-    if (r.status === 429 || r.status === 402) {
-      return "Hoy ya respondí muchas preguntas y se me acabó el cupo gratis 🙈. Vuelve más tarde o habla con Sofía abajo a la derecha.";
+  const cuerpo = {
+    max_tokens: 400,
+    temperature: 0.6,
+    messages: [{ role: "system", content: instrucciones(emprendimiento) }, ...mensajes],
+  };
+
+  // Probamos los cerebros uno por uno: si uno está ocupado o responde vacío, pasamos al siguiente.
+  const inicio = Date.now();
+  for (const modelo of CEREBROS) {
+    const quedan = 28000 - (Date.now() - inicio);
+    if (quedan < 3000) break;
+    try {
+      const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${clave}`,
+          "Content-Type": "application/json",
+          "X-Title": "Disco",
+        },
+        body: JSON.stringify({ ...cuerpo, model: modelo }),
+        signal: AbortSignal.timeout(Math.min(12000, quedan)),
+      });
+      if (!r.ok) {
+        const error = (await r.text()).slice(0, 300);
+        console.error(`[OpenRouter] ${modelo} →`, r.status, error);
+        // Cupo diario de la cuenta agotado: ningún otro cerebro va a funcionar hoy.
+        if (r.status === 402 || /per-day|per day|daily/i.test(error)) {
+          return "Hoy ya respondí muchas preguntas y se me acabó el cupo gratis 🙈. Vuelve mañana o habla con Sofía abajo a la derecha.";
+        }
+        continue;
+      }
+      const datos = await r.json();
+      const texto: string | undefined = datos?.choices?.[0]?.message?.content;
+      if (texto?.trim()) return texto.trim();
+      console.error(`[OpenRouter] ${modelo} respondió vacío`);
+    } catch (e) {
+      console.error(`[OpenRouter] ${modelo} no respondió:`, e);
     }
-    if (!r.ok) {
-      console.error("[OpenRouter] error:", r.status, (await r.text()).slice(0, 300));
-      return "Uy, no pude pensar la respuesta 😅. Intenta otra vez en un momentico.";
-    }
-    const datos = await r.json();
-    const texto: string | undefined = datos?.choices?.[0]?.message?.content;
-    return texto?.trim() || "Mmm, no se me ocurrió nada. ¿Me lo preguntas de otra forma?";
-  } catch (e) {
-    console.error("[OpenRouter] no respondió:", e);
-    return "Uy, no pude conectarme 😅. Intenta otra vez en un momentico.";
   }
+  return "Uy, todos mis cerebros gratis están ocupados ahorita 😅. Intenta otra vez en un minuto o habla con Sofía abajo a la derecha.";
 }
