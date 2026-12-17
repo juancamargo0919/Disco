@@ -332,11 +332,20 @@ export function CreadorWeb({
         {plantillasWeb.map((p) => {
           const activa = elegida === p.id;
           return (
-            <button
+            // Es un div (no un botón) porque la vista previa trae botones adentro, y un botón no puede ir dentro de otro.
+            <div
               key={p.id}
-              type="button"
+              role="button"
+              tabIndex={0}
+              aria-pressed={activa}
               onClick={() => setElegida(p.id)}
-              className="flex flex-col gap-3 rounded-2xl border-2 bg-white p-4 text-left transition hover:scale-[1.02]"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setElegida(p.id);
+                }
+              }}
+              className="flex cursor-pointer flex-col gap-3 rounded-2xl border-2 bg-white p-4 text-left transition hover:scale-[1.02]"
               style={{ borderColor: activa ? secundario : borde, borderWidth: activa ? 4 : 2 }}
             >
               <VistaPrevia config={config(p.id)} logo={logo} />
@@ -347,7 +356,7 @@ export function CreadorWeb({
                 </span>
                 <span className="text-sm text-muted">{p.detalle}</span>
               </span>
-            </button>
+            </div>
           );
         })}
       </div>
