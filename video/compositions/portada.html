@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Poppins, sans-serif; overflow: hidden; background: #FFF8E7; color: #0B1F4D; }
+    #root .t { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; letter-spacing: -0.02em; }
+    #root .pant { position:absolute; left:300px; top:200px; width:1320px; height:710px; border-radius:28px; overflow:hidden; box-shadow:0 40px 80px rgba(11,31,77,.3); }
+    #root .pant img { width:100%; display:block; }
+  </style>
+  <div id="root" data-composition-id="portada" data-width="1920" data-height="1080">
+    <div id="s-logo" style="position:absolute;top:70px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:22px">
+      <span style="width:86px;height:86px;border-radius:50%;background:#FFC93C;color:#0B1F4D;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800">D</span>
+      <span style="font-size:80px;font-weight:800;color:#0B1F4D">Disco</span></div>
+    <div id="s-pant" class="pant"><img src="assets/portada.png" alt="Portada de Disco"></div>
+    <p id="s-txt" class="t" style="top:960px;font-size:46px;color:#0B1F4D">Tips hechos para tu emprendimiento, con IA</p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s-logo", {opacity:0, scale:.6}, {opacity:1, scale:1, duration:.6, ease:"back.out(1.6)"}, 0.2);
+    tl.fromTo("#s-pant", {opacity:0, y:200}, {opacity:1, y:0, duration:.9, ease:"expo.out"}, 1.0);
+    tl.fromTo("#s-txt", {opacity:0, filter:"blur(8px)"}, {opacity:1, filter:"blur(0px)", duration:.4, ease:"power4.out"}, 2.6);
+    tl.to("#s-pant", {scale:1.05, transformOrigin:"50% 0%", duration:8, ease:"power2.inOut"}, 3.2);
+    tl.to("#root", {opacity:0, duration:.3, ease:"power3.in"}, 11.6);
+
+    window.__timelines["portada"] = tl;
+  </script>
+</template>

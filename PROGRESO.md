@@ -10,8 +10,8 @@ Las skills de cada capa actualizan este archivo. Escribe `/mi-progreso` para ver
 - [x] Capa 4 · Métricas (PostHog) — `/capa-4-metricas`
 - [x] Capa 5 · Agente de voz (ElevenLabs) — `/capa-5-voz`
 - [x] Pitch — `/pitch`
-- [ ] Capa 6 · Tu video (HyperFrames) — skill instalada, falta armar el video
-- [ ] Capa 7 · Correos (Resend) — bienvenida y avisos construidos, falta probar que llegue
+- [x] Capa 6 · Tu video (HyperFrames) — video de 60 s en video/renders/disco-video.mp4 (problema → solución, pantallas reales con datos de ejemplo)
+- [x] Capa 7 · Correos (Resend) — bienvenida al entrar (una sola vez) y avisos al dueño; enviada el 17 dic
 - [x] Capa 8 · Imágenes (Openverse) — 5 fotos con crédito en la landing
 - [ ] Capa 9 · Agente con IA gratis (OpenRouter) — falta la llave
 

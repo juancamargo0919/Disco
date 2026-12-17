@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Poppins, sans-serif; overflow: hidden; background: linear-gradient(135deg, #2F80ED, #0B1F4D); color: #fff; }
+    #root .t { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; letter-spacing: -0.02em; }
+    #root .pant { position:absolute; left:210px; top:350px; width:1500px; height:575px; border-radius:28px; overflow:hidden; background:#FFFCF4; box-shadow:0 40px 80px rgba(0,0,0,.35); }
+    #root .pant img { width:100%; display:block; }
+  </style>
+  <div id="root" data-composition-id="logos" data-width="1920" data-height="1080">
+    <h1 id="l-t" class="t" style="top:120px;font-size:76px;color:#fff">2 · Habla con Sofía 🎙️</h1>
+    <p id="l-s" class="t" style="top:235px;font-size:44px;font-weight:600;color:#FFC93C">tu socia de marketing arma 3 logos con tus 3 ideas</p>
+    <div id="l-pant" class="pant"><img src="assets/logos.png" alt="3 logos de Disco"></div>
+    <p id="l-n" class="t" style="top:930px;font-size:40px;font-weight:600;color:#ffffffcc">También tu página web, imágenes y dónde vender</p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#l-t", {opacity:0, filter:"blur(8px)"}, {opacity:1, filter:"blur(0px)", duration:.4, ease:"power4.out"}, 0.2);
+    tl.fromTo("#l-s", {opacity:0}, {opacity:1, duration:.4, ease:"power2.out"}, 0.9);
+    tl.fromTo("#l-pant", {opacity:0, scale:.85}, {opacity:1, scale:1, duration:.8, ease:"expo.out"}, 1.6);
+    tl.to("#l-pant", {scale:1.05, duration:9, ease:"power2.inOut"}, 2.4);
+    tl.fromTo("#l-n", {opacity:0}, {opacity:1, duration:.5, ease:"power2.out"}, 5.2);
+    tl.to("#root", {opacity:0, duration:.3, ease:"power3.in"}, 11.6);
+
+    window.__timelines["logos"] = tl;
+  </script>
+</template>
