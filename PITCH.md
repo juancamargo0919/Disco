@@ -25,6 +25,8 @@ Ya con la sesión abierta en **Mi espacio**, en este orden:
 3. **Crecer y Dónde vender** (10 s): "Y aquí tengo ideas de productos, dónde comprar mi materia prima y ferias para vender, con botón a Google Maps."
 4. **Mi web** (10 s): "Con Disco Pro tengo hasta mi propia página web, con pedidos por WhatsApp." → muestra tu web.
 
+5. **El dato de PostHog** (5 s, al final de la demo): "Y lo estoy midiendo: en las pruebas, **6 personas** ya entraron, vieron **más de 1.000 páginas** y guardaron **15 tips**." → si puedes, muestra la gráfica de PostHog en otra pestaña.
+
 **Si Dani se demora:** no esperes. Di "Dani está pensando…" y sigue con Crecer. Vuelve a mirarlo al final.
 
 ## 4. Sofía, la socia de marketing (20 s) ⭐ el momento wow
