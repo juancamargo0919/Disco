@@ -137,7 +137,7 @@ export function CreadorImagen({
   return (
     <section className="rounded-3xl border-2 p-6 md:p-8" style={{ borderColor: borde, background: `${principal}0d` }}>
       <h2 className="mb-1 text-2xl font-extrabold">Crea tus imágenes 🖼️</h2>
-      <p className="mb-6 text-muted">Anuncios listos para Instagram y WhatsApp. ¡Gratis y todas las que quieras!</p>
+      <p className="mb-6 text-muted">Anuncios listos para Instagram y WhatsApp.</p>
 
       <div
         className="mb-6 flex flex-col items-start gap-3 rounded-2xl p-5 text-white md:flex-row md:items-center md:justify-between"
@@ -250,7 +250,7 @@ export function CreadorImagen({
         >
           ⬇️ Descargar imagen
         </button>
-        <span className="text-sm text-muted">¡Gratis! Crea todas las imágenes que quieras ✨</span>
+        <span className="text-sm text-muted">⭐ Incluido en Disco Pro</span>
       </div>
       {mensaje && (
         <p className={`mt-3 font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>

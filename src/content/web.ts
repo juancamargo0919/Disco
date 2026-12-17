@@ -3,9 +3,9 @@
 import { estilosLogo, iconosLogo, type EstiloLogo, type IconoLogo } from "@/content/logos";
 
 export const plantillasWeb = [
-  { id: "clasica", nombre: "Clásica", detalle: "Portada grande y productos en lista" },
-  { id: "tarjetas", nombre: "Tarjetas", detalle: "Productos en tarjetas de colores" },
-  { id: "vitrina", nombre: "Vitrina", detalle: "Moderna, con fondo oscuro" },
+  { id: "clasica", nombre: "Clásica", detalle: "Portada de color y fondo blanco" },
+  { id: "tarjetas", nombre: "Divertida", detalle: "Formas redondas y colores suaves" },
+  { id: "vitrina", nombre: "Oscura", detalle: "Moderna y elegante, con fondo negro" },
 ] as const;
 
 export type PlantillaWeb = (typeof plantillasWeb)[number]["id"];
@@ -18,6 +18,9 @@ export type ConfigWeb = {
   sobre: string;
   whatsapp: string;
   instagram: string;
+  horario: string;
+  zona: string;
+  beneficios: string[];
   productos: ProductoWeb[];
   plantilla: PlantillaWeb;
   estilo: EstiloLogo;
@@ -27,6 +30,7 @@ export type ConfigWeb = {
 };
 
 export const maxProductos = 8;
+export const beneficiosPorDefecto = ["Hecho con amor", "Te atendemos rápido por WhatsApp", "Precios justos"];
 const colorValido = /^#[0-9a-fA-F]{6}$/;
 const corto = (t: unknown, n: number) => String(t ?? "").trim().slice(0, n);
 
@@ -55,6 +59,9 @@ export function limpiarWeb(c: ConfigWeb): ConfigWeb | null {
     sobre: corto(c.sobre, 300),
     whatsapp: limpiarWhatsapp(c.whatsapp),
     instagram: corto(c.instagram, 30).replace(/^@/, "").replace(/[^A-Za-z0-9._]/g, ""),
+    horario: corto(c.horario, 60),
+    zona: corto(c.zona, 60),
+    beneficios: (Array.isArray(c.beneficios) ? c.beneficios : []).map((b) => corto(b, 50)).filter(Boolean).slice(0, 3),
     productos,
     plantilla: c.plantilla,
     estilo: c.estilo,
@@ -82,3 +89,8 @@ export function crearSlug(nombre: string) {
 export function linkWhatsapp(numero: string, texto: string) {
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 }
+
+// Lo que el socio de marketing le manda a la pantalla Mi web cuando arma la página hablando.
+export const eventoArmarWeb = "disco:armar-web";
+export const guardadoArmarWeb = "disco-armar-web";
+export type PedidoWeb = Partial<Omit<ConfigWeb, "productos">> & { productos?: Partial<ProductoWeb>[] };

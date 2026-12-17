@@ -4,11 +4,15 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { producto } from "@/content/producto";
 import { guardarWeb } from "@/app/mi-espacio/acciones";
 import { contar } from "@/lib/metricas";
-import { sugerirLogo, type ConfigLogo, type EstiloLogo, type IconoLogo } from "@/content/logos";
+import type { ConfigLogo, EstiloLogo, IconoLogo } from "@/content/logos";
 import {
+  beneficiosPorDefecto,
   maxProductos,
   plantillasWeb,
+  eventoArmarWeb,
+  guardadoArmarWeb,
   type ConfigWeb,
+  type PedidoWeb,
   type PlantillaWeb,
   type ProductoWeb,
 } from "@/content/web";
@@ -18,10 +22,6 @@ import { Paso, SelectorColores, SelectorEstilo, SelectorIcono } from "@/componen
 const { principal, secundario, oscuro } = producto.colores;
 const borde = `${secundario}33`;
 
-// Lo que el socio de marketing le manda a esta pantalla cuando arma la web hablando.
-export const eventoArmarWeb = "disco:armar-web";
-export const guardadoArmarWeb = "disco-armar-web";
-export type PedidoWeb = Partial<Omit<ConfigWeb, "productos">> & { productos?: Partial<ProductoWeb>[] };
 
 // Una vista previa pequeña de la página: la dibuja a 1000 px de ancho y la encoge.
 function VistaPrevia({ config, logo }: { config: ConfigWeb; logo: ConfigLogo | null }) {
@@ -37,7 +37,7 @@ function VistaPrevia({ config, logo }: { config: ConfigWeb; logo: ConfigLogo | n
     return () => obs.disconnect();
   }, []);
   return (
-    <div ref={caja} className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-white shadow">
+    <div ref={caja} className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-white shadow">
       <div className="pointer-events-none absolute left-0 top-0 w-[1000px] origin-top-left" style={{ transform: `scale(${escala})` }} aria-hidden>
         <PaginaWeb config={config} logo={logo} vistaPrevia />
       </div>
@@ -49,12 +49,10 @@ const input = "rounded-xl border-2 bg-white px-4 py-3 font-normal outline-none f
 
 export function CreadorWeb({
   nombreInicial,
-  tipoEmprendimiento,
   logo,
   webGuardada,
 }: {
   nombreInicial: string;
-  tipoEmprendimiento: string;
   logo: ConfigLogo | null;
   webGuardada: { slug: string; config: ConfigWeb } | null;
 }) {
@@ -64,6 +62,11 @@ export function CreadorWeb({
   const [sobre, setSobre] = useState(g?.sobre ?? "");
   const [whatsapp, setWhatsapp] = useState(g?.whatsapp ?? "");
   const [instagram, setInstagram] = useState(g?.instagram ?? "");
+  const [horario, setHorario] = useState(g?.horario ?? "");
+  const [zona, setZona] = useState(g?.zona ?? "");
+  const [beneficios, setBeneficios] = useState<string[]>(
+    g?.beneficios?.length ? [...g.beneficios, "", "", ""].slice(0, 3) : ["", "", ""],
+  );
   const [productos, setProductos] = useState<ProductoWeb[]>(
     g?.productos?.length ? g.productos : [{ nombre: "", precio: "", descripcion: "" }],
   );
@@ -84,6 +87,9 @@ export function CreadorWeb({
     sobre,
     whatsapp,
     instagram,
+    horario,
+    zona,
+    beneficios: beneficios.map((b) => b.trim()).filter(Boolean),
     productos: productos.filter((p) => p.nombre.trim()),
     plantilla,
     estilo,
@@ -99,6 +105,9 @@ export function CreadorWeb({
     if (p.sobre) setSobre(p.sobre);
     if (p.whatsapp) setWhatsapp(p.whatsapp);
     if (p.instagram) setInstagram(p.instagram);
+    if (p.horario) setHorario(p.horario);
+    if (p.zona) setZona(p.zona);
+    if (p.beneficios?.length) setBeneficios([...p.beneficios.map(String), "", "", ""].slice(0, 3));
     if (p.productos?.length) {
       setProductos(
         p.productos.slice(0, maxProductos).map((x) => ({
@@ -133,21 +142,7 @@ export function CreadorWeb({
       }
     }
     return () => window.removeEventListener(eventoArmarWeb, recibir);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const crearPorMi = () => {
-    const base = nombre.trim() || nombreInicial;
-    const idea = sugerirLogo(base, tipoEmprendimiento);
-    const tipo = tipoEmprendimiento.trim().toLowerCase() || "productos";
-    aplicar({
-      frase: frase || `Los mejores ${tipo} de tu barrio, hechos con amor`,
-      sobre: sobre || `Somos ${base}, un emprendimiento joven de ${tipo}. Escríbenos por WhatsApp y te atendemos rápido.`,
-      ...(logo ? {} : { estilo: idea.estilo, color1: idea.color1, color2: idea.color2, icono: idea.icono }),
-      plantilla: plantillasWeb[Math.floor(Math.random() * plantillasWeb.length)].id,
-    });
-    setMensaje({ texto: "✨ ¡Listo! Disco te armó la web. Agrega tus productos y tu WhatsApp, y publícala.", bien: true });
-  };
 
   const cambiarProducto = (i: number, campo: keyof ProductoWeb, valor: string) =>
     setProductos((ps) => ps.map((p, j) => (j === i ? { ...p, [campo]: valor } : p)));
@@ -180,7 +175,7 @@ export function CreadorWeb({
   return (
     <section className="rounded-3xl border-2 p-6 md:p-8" style={{ borderColor: borde, background: `${principal}0d` }}>
       <h2 className="mb-1 text-2xl font-extrabold">Crea tu página web 🌐</h2>
-      <p className="mb-6 text-muted">Tu propia página con tus productos y un botón para que te pidan por WhatsApp. ¡Gratis!</p>
+      <p className="mb-6 text-muted">Tu propia página con tus productos y un botón para que te pidan por WhatsApp.</p>
 
       {link && (
         <div className="mb-6 flex flex-col gap-3 rounded-2xl border-2 bg-white p-5 md:flex-row md:items-center md:justify-between" style={{ borderColor: secundario }}>
@@ -213,19 +208,19 @@ export function CreadorWeb({
         style={{ background: `linear-gradient(135deg, ${secundario}, ${oscuro})` }}
       >
         <div>
-          <p className="text-lg font-bold">¿Quieres que te la armen?</p>
+          <p className="text-lg font-bold">🎙️ Tu socio de marketing te ayuda a armarla</p>
           <p className="text-white/85">
-            Toca el botón, o abre tu <b>socio de marketing</b> 🎙️ (abajo a la derecha) y dile cómo la quieres.
+            Abre el botón del socio (abajo a la derecha) y dile, por ejemplo: <i>“Ayúdame a crear mi página web”</i>.
+            Te hace unas preguntas y llena todo por ti. Tú eliges el diseño y la publicas.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={crearPorMi}
-          className="shrink-0 rounded-full px-7 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.04]"
+        <span
+          className="shrink-0 rounded-full px-6 py-3 text-lg font-extrabold shadow-lg"
           style={{ background: principal, color: oscuro }}
+          aria-hidden
         >
-          Créala por mí ✨
-        </button>
+          ↘ Háblale aquí
+        </span>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -252,6 +247,16 @@ export function CreadorWeb({
                 <label className="flex flex-col gap-1 font-semibold">
                   Instagram (opcional)
                   <input value={instagram} onChange={(e) => setInstagram(e.target.value)} maxLength={31} placeholder="@tunegocio" className={input} style={{ borderColor: borde }} />
+                </label>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="flex flex-col gap-1 font-semibold">
+                  Horario (opcional)
+                  <input value={horario} onChange={(e) => setHorario(e.target.value)} maxLength={60} placeholder="Ej: Lunes a sábado, 9 a.m. a 6 p.m." className={input} style={{ borderColor: borde }} />
+                </label>
+                <label className="flex flex-col gap-1 font-semibold">
+                  Zona de entregas (opcional)
+                  <input value={zona} onChange={(e) => setZona(e.target.value)} maxLength={60} placeholder="Ej: Norte de Bogotá" className={input} style={{ borderColor: borde }} />
                 </label>
               </div>
               <p className="text-sm text-muted">
@@ -294,13 +299,28 @@ export function CreadorWeb({
         </div>
 
         <div className="flex flex-col gap-4">
-          <Paso numero={3} titulo="Estilo">
+          <Paso numero={3} titulo="¿Por qué elegirte? (3 razones)">
+            <div className="flex flex-col gap-2">
+              {beneficios.map((b, i) => (
+                <input
+                  key={i}
+                  value={b}
+                  onChange={(e) => setBeneficios((bs) => bs.map((x, j) => (j === i ? e.target.value : x)))}
+                  maxLength={50}
+                  placeholder={beneficiosPorDefecto[i]}
+                  className={`${input} py-2`}
+                  style={{ borderColor: borde }}
+                />
+              ))}
+            </div>
+          </Paso>
+          <Paso numero={4} titulo="Estilo">
             <SelectorEstilo estilo={estilo} alCambiar={setEstilo} />
           </Paso>
-          <Paso numero={4} titulo="Colores">
+          <Paso numero={5} titulo="Colores">
             <SelectorColores color1={color1} color2={color2} alCambiar={(a, b) => { setColor1(a); setColor2(b); }} />
           </Paso>
-          <Paso numero={5} titulo="Ícono">
+          <Paso numero={6} titulo="Ícono">
             <SelectorIcono icono={icono} alCambiar={setIcono} />
           </Paso>
         </div>
@@ -341,7 +361,7 @@ export function CreadorWeb({
         >
           {guardando ? "Publicando…" : slug ? "Guardar cambios" : "Publicar mi web 🚀"}
         </button>
-        <span className="text-sm text-muted">¡Gratis! Puedes cambiarla cuando quieras.</span>
+        <span className="text-sm text-muted">⭐ Incluido en Disco Pro · Puedes cambiarla cuando quieras.</span>
       </div>
       {mensaje && (
         <p className={`mt-3 font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>

@@ -48,18 +48,41 @@ export const producto = {
       { icono: "📱", titulo: "Textos para redes", texto: "Publicaciones y anuncios listos para usar." },
       { icono: "🎨", titulo: "Ideas de logo", texto: "Qué dibujo, qué colores y qué estilo usar." },
     ],
-    pronto: "Y con Disco creas tu logo, tus imágenes y tu página web, ¡todo gratis!",
+    pronto: "Con Disco Pro también creas tu logo, tus imágenes y tu página web.",
   },
   // Las ideas que vienen después del MVP.
   loQueViene: [
-    { icono: "🛒", titulo: "Vende en internet", texto: "Te ayudamos a montar tu tienda online." },
+    { icono: "🛒", titulo: "Vende en internet", texto: "Tu propia página web con tus productos y pedidos por WhatsApp.", listo: true },
     { icono: "🛵", titulo: "Pedidos por Rappi, Uber Eats y más", texto: "Todos tus pedidos en un solo lugar." },
     { icono: "📱", titulo: "Disco maneja tus redes", texto: "Crea videos y publicaciones por ti." },
-    { icono: "📣", titulo: "Crea tu publicidad", texto: "Anuncios listos para publicar." },
+    { icono: "📣", titulo: "Crea tu publicidad", texto: "Anuncios listos para Instagram y WhatsApp.", listo: true },
     { icono: "💡", titulo: "Ideas de productos nuevos", texto: "Para que tu emprendimiento siga creciendo.", listo: true },
     { icono: "📦", titulo: "Encuentra tu materia prima", texto: "Dónde comprar más barato y mejor.", listo: true },
   ],
+  // Los planes de Disco.
+  planes: [
+    {
+      nombre: "Gratis",
+      precio: "$0",
+      periodo: "para siempre",
+      incluye: ["Tips personalizados", "Ideas de productos nuevos", "Dónde comprar tu materia prima", "Socio de marketing con IA"],
+      destacado: false,
+    },
+    {
+      nombre: "Disco Pro",
+      precio: "$9.99",
+      periodo: "al mes",
+      incluye: ["Todo lo del plan Gratis", "Creador de logos", "Imágenes de publicidad", "Tu página web con link propio", "Tu socio te arma la web"],
+      destacado: true,
+    },
+  ],
+  planAnual: "O paga el año completo por $79 (te sale a $6.60 al mes).",
   preguntas: [
+    {
+      pregunta: "¿Cuánto cuesta Disco?",
+      respuesta:
+        "Los tips, las ideas para crecer y el socio de marketing son gratis. Con Disco Pro, por $9.99 al mes, también creas tu logo, tus imágenes de publicidad y tu página web.",
+    },
     {
       pregunta: "¿Qué es Disco?",
       respuesta:

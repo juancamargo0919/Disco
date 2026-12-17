@@ -265,7 +265,7 @@ export function MiEspacio({
       {/* Creador de página web */}
       {seccion === "web" &&
         (enviado ? (
-          <CreadorWeb nombreInicial={enviado.nombre} tipoEmprendimiento={tipo} logo={miLogo} webGuardada={webInicial} />
+          <CreadorWeb nombreInicial={enviado.nombre} logo={miLogo} webGuardada={webInicial} />
         ) : (
           <FaltaEmprendimiento que="crear tu página web" />
         ))}

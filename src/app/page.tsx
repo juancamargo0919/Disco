@@ -121,6 +121,48 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Planes */}
+        <section id="planes" className="scroll-mt-6 pb-20">
+          <h2 className="mb-2 text-3xl font-extrabold md:text-4xl">Planes 💰</h2>
+          <p className="mb-10 text-lg text-muted">Empieza gratis y pásate a Pro cuando quieras crecer más.</p>
+          <div className="grid gap-6 md:grid-cols-2">
+            {producto.planes.map((plan) => (
+              <div
+                key={plan.nombre}
+                className="relative flex flex-col rounded-3xl border-2 p-8"
+                style={
+                  plan.destacado
+                    ? { borderColor: secundario, background: `linear-gradient(135deg, ${secundario}, ${oscuro})`, color: "#fff" }
+                    : { borderColor: `${secundario}33` }
+                }
+              >
+                {plan.destacado && (
+                  <span
+                    className="absolute right-6 top-6 rounded-full px-3 py-1 text-xs font-bold"
+                    style={{ background: principal, color: oscuro }}
+                  >
+                    El más completo
+                  </span>
+                )}
+                <h3 className="text-2xl font-extrabold">{plan.nombre}</h3>
+                <p className="mt-3">
+                  <span className="text-5xl font-extrabold">{plan.precio}</span>{" "}
+                  <span className={plan.destacado ? "text-white/80" : "text-muted"}>{plan.periodo}</span>
+                </p>
+                <ul className="mt-6 flex flex-col gap-2">
+                  {plan.incluye.map((x) => (
+                    <li key={x} className="flex gap-2">
+                      <span>✅</span>
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-center text-muted">{producto.planAnual}</p>
+        </section>
+
         {/* Lo que viene */}
         <section className="pb-20">
           <h2 className="mb-2 text-3xl font-extrabold md:text-4xl">Lo que viene en Disco 🚀</h2>

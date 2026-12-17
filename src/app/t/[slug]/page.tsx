@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { PaginaWeb } from "@/components/web";
 import { leerPaginaPublica } from "@/lib/datos";
@@ -16,9 +17,9 @@ async function Contenido({ params }: { params: Promise<{ slug: string }> }) {
         <p className="text-5xl">🔍</p>
         <h1 className="text-2xl font-extrabold">Esta página no existe</h1>
         <p className="text-muted">Revisa que el link esté bien escrito.</p>
-        <a href="/" className="font-bold underline">
-          Crea la tuya gratis con Disco
-        </a>
+        <Link href="/" className="font-bold underline">
+          Crea la tuya con Disco
+        </Link>
       </div>
     );
   }

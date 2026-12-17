@@ -60,7 +60,7 @@ export function ImagenSvg({
     "aria-label": `Anuncio de ${config.marca}: ${config.titulo}`,
   };
 
-  const Titulo = ({ cy, color, ancla = "middle", x = A / 2 }: { cy: number; color: string; ancla?: "middle" | "start"; x?: number }) => (
+  const tituloSvg = ({ cy, color, ancla = "middle", x = A / 2 }: { cy: number; color: string; ancla?: "middle" | "start"; x?: number }) => (
     <text x={x} textAnchor={ancla} fill={color} fontSize={tamTitulo} style={letra}>
       {lineasTitulo.map((l, i) => (
         <tspan key={i} x={x} y={cy + (i - (lineasTitulo.length - 1) / 2) * tamTitulo * 1.1} dominantBaseline="middle">
@@ -70,7 +70,7 @@ export function ImagenSvg({
     </text>
   );
 
-  const Llamado = ({ cy, fondo, tinta }: { cy: number; fondo: string; tinta: string }) =>
+  const llamado = ({ cy, fondo, tinta }: { cy: number; fondo: string; tinta: string }) =>
     config.llamado.trim() ? (
       <g>
         <rect x={A / 2 - 380} y={cy - 56} width={760} height={112} rx={56} fill={fondo} />
@@ -80,7 +80,7 @@ export function ImagenSvg({
       </g>
     ) : null;
 
-  const Oferta = ({ cy, color }: { cy: number; color: string }) => (
+  const oferta = ({ cy, color }: { cy: number; color: string }) => (
     <text x={A / 2} textAnchor="middle" fill={color} fontSize={54} style={{ ...letra, letterSpacing: 0, fontWeight: 600 }}>
       {lineasOferta.map((l, i) => (
         <tspan key={i} x={A / 2} y={cy + i * 66} dominantBaseline="middle">
@@ -105,7 +105,7 @@ export function ImagenSvg({
           {marca}
         </text>
         <Icono x={A / 2 - (historia ? 190 : 140)} y={y(historia ? 0.17 : 0.17)} size={historia ? 380 : 280} color={color2} strokeWidth={e.trazo} />
-        <Titulo cy={y(historia ? 0.5 : 0.56)} color={color2} />
+        {tituloSvg({ cy: y(historia ? 0.5 : 0.56), color: color2 })}
         {config.precio.trim() && (
           <g>
             <circle cx={historia ? A / 2 : A - 200} cy={y(historia ? 0.64 : 0.22)} r={historia ? 140 : 120} fill={color2} />
@@ -114,8 +114,8 @@ export function ImagenSvg({
             </text>
           </g>
         )}
-        {config.oferta.trim() && <Oferta cy={y(historia ? 0.76 : 0.72)} color={color2} />}
-        <Llamado cy={y(historia ? 0.88 : 0.87)} fondo={color2} tinta={color1} />
+        {config.oferta.trim() && oferta({ cy: y(historia ? 0.76 : 0.72), color: color2 })}
+        {llamado({ cy: y(historia ? 0.88 : 0.87), fondo: color2, tinta: color1 })}
       </svg>
     );
   }
@@ -136,13 +136,13 @@ export function ImagenSvg({
             </text>
           </g>
         )}
-        <Titulo cy={y(historia ? 0.6 : 0.64)} color={oscuro} />
+        {tituloSvg({ cy: y(historia ? 0.6 : 0.64), color: oscuro })}
         {config.precio.trim() && (
           <text x={A / 2} y={y(historia ? 0.71 : 0.8)} textAnchor="middle" dominantBaseline="middle" fill={claro === "#FFFFFF" ? oscuro : claro} stroke={oscuro} strokeWidth={claro === "#FFFFFF" ? 0 : 2} fontSize={historia ? 110 : 84} style={{ ...letra, letterSpacing: 0, fontWeight: 800 }}>
             {config.precio}
           </text>
         )}
-        {historia && <Llamado cy={y(0.82)} fondo={color1} tinta={color2} />}
+        {historia && llamado({ cy: y(0.82), fondo: color1, tinta: color2 })}
         <rect x={0} y={H - (historia ? 150 : 110)} width={A} height={historia ? 150 : 110} fill={oscuro} />
         <text x={A / 2} y={H - (historia ? 75 : 55)} textAnchor="middle" dominantBaseline="middle" fill="#FFFFFF" fontSize={tamanoQueCabe(marca, 48, 800, e.espacio)} style={letra}>
           {marca}
@@ -161,15 +161,15 @@ export function ImagenSvg({
       <text x={90} y={y(0.08)} dominantBaseline="middle" fill={color1} fontSize={tamanoQueCabe(marca, 48, 700, e.espacio)} style={letra}>
         {marca}
       </text>
-      <Titulo cy={y(historia ? 0.25 : 0.27)} color={color1} />
-      {config.oferta.trim() && <Oferta cy={y(historia ? 0.38 : 0.44)} color={color1} />}
+      {tituloSvg({ cy: y(historia ? 0.25 : 0.27), color: color1 })}
+      {config.oferta.trim() && oferta({ cy: y(historia ? 0.38 : 0.44), color: color1 })}
       <Icono x={historia ? 110 : 90} y={corte + (historia ? 80 : 30)} size={historia ? 360 : 300} color={color2} strokeWidth={e.trazo} />
       {config.precio.trim() && (
         <text x={A - 90} y={corte + (historia ? 260 : 180)} textAnchor="end" dominantBaseline="middle" fill={color2} fontSize={tamanoQueCabe(config.precio, historia ? 120 : 100, 480, 0)} style={{ ...letra, letterSpacing: 0, fontWeight: 800 }}>
           {config.precio}
         </text>
       )}
-      <Llamado cy={H - (historia ? 200 : 90)} fondo={color2} tinta={color1} />
+      {llamado({ cy: H - (historia ? 200 : 90), fondo: color2, tinta: color1 })}
     </svg>
   );
 }

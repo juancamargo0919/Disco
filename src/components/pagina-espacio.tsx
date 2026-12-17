@@ -1,8 +1,8 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { producto } from "@/content/producto";
-import { AgenteDeVoz } from "@/components/agente-de-voz";
 import { MenuEspacio } from "@/components/menu-espacio";
 import { MiEspacio, type Seccion } from "@/components/mi-espacio";
 import { leerMisDatos } from "@/lib/datos";
@@ -44,7 +44,7 @@ export async function PaginaEspacio({
         style={{ background: `linear-gradient(135deg, ${secundario}, ${oscuro})` }}
       >
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-6">
-          <a href="/" className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+          <Link href="/" className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
             <span
               className="flex h-9 w-9 items-center justify-center rounded-full text-lg"
               style={{ background: principal, color: oscuro }}
@@ -52,7 +52,7 @@ export async function PaginaEspacio({
               D
             </span>
             {producto.nombre}
-          </a>
+          </Link>
           <MenuEspacio />
         </div>
         <div className="mx-auto w-full max-w-5xl px-6 pb-12 pt-4">
@@ -67,7 +67,6 @@ export async function PaginaEspacio({
         </Suspense>
       </main>
 
-      <AgenteDeVoz />
       <footer className="mx-auto flex w-full max-w-5xl items-center justify-between border-t border-border px-6 py-8 text-sm text-muted">
         <span>© 2026 {producto.nombre}</span>
         <span>Hecho en NEXT</span>

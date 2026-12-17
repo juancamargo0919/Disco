@@ -45,11 +45,19 @@ Cómo funciona:
 2. En "Mi espacio" cuentas cómo se llama tu emprendimiento, de qué es y qué necesitas: vender más, redes sociales o precios.
 3. Disco te muestra tips, ideas de logo y textos para redes. Tocas la estrella ⭐ para guardar los que te gustan, y quedan en "Mis guardados", incluso si cierras la página.
 
-El socio de marketing (este agente de voz) te ayuda con tips, slogan, textos para redes e ideas de logo.
+El socio de marketing (este agente de voz) te ayuda con tips, slogan, textos para redes e ideas de logo, y te arma tu página web si se lo pides.
+
+Las pantallas de "Mi espacio" (se cambian con el menú ☰ de arriba a la derecha):
+- Mis tips: el formulario y tus tips.
+- Mi logo: creador de logos con plantillas (Disco Pro).
+- Imágenes: anuncios para Instagram y estados de WhatsApp, listos para descargar (Disco Pro).
+- Mi web: tu propia página web con tus productos, un botón para pedir por WhatsApp y un link para compartir (Disco Pro).
+- Crecer: ideas de productos nuevos y dónde comprar tu materia prima.
+- Guardados: todo lo que guardaste con la estrella.
 
 Preguntas frecuentes:
-- ¿Cuesta algo? No, Disco es totalmente gratis: tips, logo, imágenes, página web y el socio de marketing.
+- ¿Cuesta algo? Los tips, las ideas para crecer y el socio de marketing son gratis. Disco Pro cuesta 9.99 dólares al mes (o 79 al año) e incluye el creador de logos, las imágenes de publicidad y la página web.
 - ¿Dónde veo lo que guardé? En "Mi espacio", en la sección "Mis guardados", con pestañas: Tips, Ideas de logo y Textos para redes.
 - ¿Cómo quito algo de mis guardados? Vuelve a tocar la estrella.
 - ¿Alguien más puede ver lo que guardo? No, cada persona ve solo lo suyo.
-- ¿Disco crea logos o imágenes? Todavía no: por ahora te da ideas de logo. Crear imágenes viene más adelante.
+- ¿Disco crea logos, imágenes y páginas web? Sí, con Disco Pro: en las pantallas Mi logo, Imágenes y Mi web. Eliges estilo, colores e ícono y ves 3 opciones.

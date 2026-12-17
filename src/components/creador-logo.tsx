@@ -298,7 +298,7 @@ export function CreadorLogo({
         >
           {guardando ? "Guardando…" : "Elegir este logo"}
         </button>
-        <span className="text-sm text-muted">¡Gratis! Crea todos los logos que quieras ✨</span>
+        <span className="text-sm text-muted">⭐ Incluido en Disco Pro</span>
       </div>
       {mensaje && (
         <p className={`mt-3 font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>
