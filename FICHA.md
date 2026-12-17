@@ -44,7 +44,7 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 - ✅ Ideas de productos nuevos (ya en Mi espacio).
 - ✅ Dónde comprar la materia prima (ya en Mi espacio).
 - Que Disco cree el logo y las imágenes de publicidad por el emprendedor (necesita una herramienta nueva; consultar con un facilitador).
-- Modelo de negocio: los tips son gratis; la creación de logos e imágenes costará $4.99.
+- Modelo de negocio: Disco es 100 % gratis para los emprendedores (tips, logos, imágenes y página web).
 - Videos y publicación directa en redes.
 - Chat escrito con el agente de IA dentro de la app.
 - Comunidad de emprendedores.

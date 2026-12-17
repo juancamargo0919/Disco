@@ -48,7 +48,7 @@ Cómo funciona:
 El socio de marketing (este agente de voz) te ayuda con tips, slogan, textos para redes e ideas de logo.
 
 Preguntas frecuentes:
-- ¿Cuesta algo? Los tips y el socio de marketing son gratis. La creación de logos e imágenes, que llega muy pronto, costará 4.99 dólares.
+- ¿Cuesta algo? No, Disco es totalmente gratis: tips, logo, imágenes, página web y el socio de marketing.
 - ¿Dónde veo lo que guardé? En "Mi espacio", en la sección "Mis guardados", con pestañas: Tips, Ideas de logo y Textos para redes.
 - ¿Cómo quito algo de mis guardados? Vuelve a tocar la estrella.
 - ¿Alguien más puede ver lo que guardo? No, cada persona ve solo lo suyo.

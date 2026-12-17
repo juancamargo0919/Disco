@@ -48,7 +48,7 @@ export const producto = {
       { icono: "📱", titulo: "Textos para redes", texto: "Publicaciones y anuncios listos para usar." },
       { icono: "🎨", titulo: "Ideas de logo", texto: "Qué dibujo, qué colores y qué estilo usar." },
     ],
-    pronto: "Muy pronto: logos dibujados con IA y tus imágenes de publicidad.",
+    pronto: "Y con Disco creas tu logo, tus imágenes y tu página web, ¡todo gratis!",
   },
   // Las ideas que vienen después del MVP.
   loQueViene: [

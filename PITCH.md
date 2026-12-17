@@ -37,7 +37,7 @@ En este orden:
 ## 5. Qué sigue (20 s)
 
 - "Esto es solo el comienzo."
-- "Muy pronto, Disco va a **crear tu logo y tus imágenes de publicidad** por ti, por solo **$4.99**."
+- "Y todo es **gratis**: tips, logo, imágenes de publicidad y hasta tu propia página web."
 - "Y vienen más cosas: **vender en internet**, recibir pedidos por **Rappi y Uber Eats**, y que Disco **maneje tus redes** por ti."
 - Cierre: "Disco: **tu idea merece crecer**. ¡Gracias!" 🚀
 
@@ -53,6 +53,6 @@ En este orden:
 ## Preguntas que te pueden hacer (responde en 20 s)
 
 - **"¿En qué se diferencia de buscar en Google?"** → "Google te da consejos para todos. Disco te da tips para **tu** emprendimiento y los guardas en un solo lugar."
-- **"¿Cuánto cuesta?"** → "Los tips y el socio de marketing son **gratis**. La creación de logos e imágenes, que viene muy pronto, cuesta **$4.99**."
+- **"¿Cuánto cuesta?"** → "¡Todo es **gratis**! Los tips, el logo, las imágenes, tu página web y el socio de marketing."
 - **"¿Mis datos están seguros?"** → "Sí, cada persona ve solo lo suyo y entra con su cuenta de Google."
 - **"¿Cómo sabes si la gente lo usa?"** → "Mido cuántos entran, cuántos completan el formulario y cuántos guardan un tip."

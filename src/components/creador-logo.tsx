@@ -20,8 +20,126 @@ import { LogoSvg, dibujosIconos } from "@/components/logo";
 const { principal, secundario, oscuro } = producto.colores;
 const borde = `${secundario}33`;
 
+const chip = (activo: boolean) =>
+  activo ? { background: secundario, borderColor: secundario, color: "#fff" } : { borderColor: borde };
+
+// ① Estilo: los 4 estilos de letra y formas.
+export function SelectorEstilo({ estilo, alCambiar }: { estilo: EstiloLogo; alCambiar: (e: EstiloLogo) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {estilosLogo.map((e) => (
+        <button
+          key={e.id}
+          type="button"
+          onClick={() => alCambiar(e.id)}
+          className="rounded-full border-2 px-4 py-2 font-semibold transition"
+          style={chip(estilo === e.id)}
+        >
+          {e.nombre}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ② Colores: 16 parejas listas o los colores que la persona quiera.
+export function SelectorColores({
+  color1,
+  color2,
+  alCambiar,
+}: {
+  color1: string;
+  color2: string;
+  alCambiar: (fondo: string, letras: string) => void;
+}) {
+  return (
+    <>
+      <div className="grid grid-cols-8 gap-2">
+        {paletasLogo.map(([a, b]) => {
+          const activa = a === color1 && b === color2;
+          return (
+            <button
+              key={a + b}
+              type="button"
+              aria-label={`Colores ${a} y ${b}`}
+              onClick={() => alCambiar(a, b)}
+              className="aspect-square rounded-full border-2 transition hover:scale-110"
+              style={{
+                background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)`,
+                borderColor: activa ? oscuro : borde,
+                outline: activa ? `3px solid ${principal}` : "none",
+              }}
+            />
+          );
+        })}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted">
+        <span>O elige los tuyos:</span>
+        <label className="flex items-center gap-1">
+          Fondo
+          <input type="color" value={color1} onChange={(e) => alCambiar(e.target.value, color2)} className="h-8 w-10 cursor-pointer" />
+        </label>
+        <label className="flex items-center gap-1">
+          Letras
+          <input type="color" value={color2} onChange={(e) => alCambiar(color1, e.target.value)} className="h-8 w-10 cursor-pointer" />
+        </label>
+      </div>
+    </>
+  );
+}
+
+// ③ Ícono: categorías y sus dibujos.
+export function SelectorIcono({ icono, alCambiar }: { icono: IconoLogo; alCambiar: (i: IconoLogo) => void }) {
+  const [categoria, setCategoria] = useState(
+    () => categorias.find((c) => c.iconos.some((i) => i.id === icono))?.id ?? "comida",
+  );
+  // Si el ícono cambia desde afuera ("Créalo por mí"), mostramos su categoría.
+  const [ultimo, setUltimo] = useState(icono);
+  if (ultimo !== icono) {
+    setUltimo(icono);
+    setCategoria(categorias.find((c) => c.iconos.some((i) => i.id === icono))?.id ?? categoria);
+  }
+  const iconosDeCategoria = categorias.find((c) => c.id === categoria)?.iconos ?? [];
+  return (
+    <>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {categorias.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setCategoria(c.id)}
+            className="rounded-full border-2 px-3 py-1 text-sm font-semibold transition"
+            style={chip(categoria === c.id)}
+          >
+            {c.nombre}
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
+        {iconosDeCategoria.map((i) => {
+          const Dibujo = dibujosIconos[i.id];
+          const activo = icono === i.id;
+          return (
+            <button
+              key={i.id}
+              type="button"
+              title={i.nombre}
+              onClick={() => alCambiar(i.id)}
+              className="flex flex-col items-center justify-center gap-1 rounded-xl border-2 p-2 transition hover:scale-105"
+              style={activo ? { background: principal, borderColor: principal } : { borderColor: borde }}
+            >
+              <Dibujo size={24} color={oscuro} />
+              <span className="text-[11px] leading-tight">{i.nombre}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 // Un paso numerado del creador: ① Estilo, ② Colores, ③ Ícono.
-function Paso({ numero, titulo, children }: { numero: number; titulo: string; children: ReactNode }) {
+export function Paso({ numero, titulo, children }: { numero: number; titulo: string; children: ReactNode }) {
   return (
     <div className="rounded-2xl border-2 bg-white p-5" style={{ borderColor: borde }}>
       <h3 className="mb-3 flex items-center gap-2 text-lg font-bold">
@@ -55,9 +173,6 @@ export function CreadorLogo({
   const [color1, setColor1] = useState(logoGuardado?.color1 ?? paletasLogo[0][0]);
   const [color2, setColor2] = useState(logoGuardado?.color2 ?? paletasLogo[0][1]);
   const [icono, setIcono] = useState<IconoLogo>(logoGuardado?.icono ?? "pastel");
-  const [categoria, setCategoria] = useState(
-    () => categorias.find((c) => c.iconos.some((i) => i.id === (logoGuardado?.icono ?? "pastel")))?.id ?? "comida",
-  );
   const [elegida, setElegida] = useState<PlantillaLogo | null>(null);
   const [guardando, iniciar] = useTransition();
   const [mensaje, setMensaje] = useState<{ texto: string; bien: boolean } | null>(null);
@@ -78,7 +193,6 @@ export function CreadorLogo({
     setColor1(idea.color1);
     setColor2(idea.color2);
     setIcono(idea.icono);
-    setCategoria(categorias.find((c) => c.iconos.some((i) => i.id === idea.icono))?.id ?? "comida");
     setElegida(plantillasLogo[Math.floor(Math.random() * plantillasLogo.length)].id);
     setMensaje({ texto: "✨ ¡Listo! Disco te armó un logo. Si te gusta, elígelo; si no, tócalo otra vez.", bien: true });
   };
@@ -100,13 +214,6 @@ export function CreadorLogo({
       }
     });
   };
-
-  const chip = (activo: boolean) =>
-    activo
-      ? { background: secundario, borderColor: secundario, color: "#fff" }
-      : { borderColor: borde };
-
-  const iconosDeCategoria = categorias.find((c) => c.id === categoria)?.iconos ?? [];
 
   return (
     <section className="rounded-3xl border-2 p-6 md:p-8" style={{ borderColor: borde, background: `${principal}0d` }}>
@@ -146,91 +253,16 @@ export function CreadorLogo({
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           <Paso numero={1} titulo="Estilo">
-            <div className="flex flex-wrap gap-2">
-              {estilosLogo.map((e) => (
-                <button
-                  key={e.id}
-                  type="button"
-                  onClick={() => setEstilo(e.id)}
-                  className="rounded-full border-2 px-4 py-2 font-semibold transition"
-                  style={chip(estilo === e.id)}
-                >
-                  {e.nombre}
-                </button>
-              ))}
-            </div>
+            <SelectorEstilo estilo={estilo} alCambiar={setEstilo} />
           </Paso>
 
           <Paso numero={2} titulo="Colores">
-            <div className="grid grid-cols-8 gap-2">
-              {paletasLogo.map(([a, b]) => {
-                const activa = a === color1 && b === color2;
-                return (
-                  <button
-                    key={a + b}
-                    type="button"
-                    aria-label={`Colores ${a} y ${b}`}
-                    onClick={() => {
-                      setColor1(a);
-                      setColor2(b);
-                    }}
-                    className="aspect-square rounded-full border-2 transition hover:scale-110"
-                    style={{
-                      background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)`,
-                      borderColor: activa ? oscuro : borde,
-                      outline: activa ? `3px solid ${principal}` : "none",
-                    }}
-                  />
-                );
-              })}
-            </div>
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted">
-              <span>O elige los tuyos:</span>
-              <label className="flex items-center gap-1">
-                Fondo
-                <input type="color" value={color1} onChange={(e) => setColor1(e.target.value)} className="h-8 w-10 cursor-pointer" />
-              </label>
-              <label className="flex items-center gap-1">
-                Letras
-                <input type="color" value={color2} onChange={(e) => setColor2(e.target.value)} className="h-8 w-10 cursor-pointer" />
-              </label>
-            </div>
+            <SelectorColores color1={color1} color2={color2} alCambiar={(a, b) => { setColor1(a); setColor2(b); }} />
           </Paso>
         </div>
 
         <Paso numero={3} titulo="Ícono">
-          <div className="mb-3 flex flex-wrap gap-2">
-            {categorias.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setCategoria(c.id)}
-                className="rounded-full border-2 px-3 py-1 text-sm font-semibold transition"
-                style={chip(categoria === c.id)}
-              >
-                {c.nombre}
-              </button>
-            ))}
-          </div>
-          <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
-            {iconosDeCategoria.map((i) => {
-              const Dibujo = dibujosIconos[i.id];
-              const activo = icono === i.id;
-              return (
-                <button
-                  key={i.id}
-                  type="button"
-                  title={i.nombre}
-                  onClick={() => setIcono(i.id)}
-                  className="flex flex-col items-center justify-center gap-1 rounded-xl border-2 p-2 transition hover:scale-105"
-                  style={activo ? { background: principal, borderColor: principal } : { borderColor: borde }}
-                >
-                  <Dibujo size={24} color={oscuro} />
-                  <span className="text-[11px] leading-tight">{i.nombre}</span>
-                </button>
-              );
-            })}
-          </div>
+          <SelectorIcono icono={icono} alCambiar={setIcono} />
         </Paso>
       </div>
 
@@ -266,7 +298,7 @@ export function CreadorLogo({
         >
           {guardando ? "Guardando…" : "Elegir este logo"}
         </button>
-        <span className="text-sm text-muted">Muy pronto: logos dibujados con IA por $4.99 ✨</span>
+        <span className="text-sm text-muted">¡Gratis! Crea todos los logos que quieras ✨</span>
       </div>
       {mensaje && (
         <p className={`mt-3 font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>

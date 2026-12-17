@@ -14,6 +14,9 @@ import {
   todasLasIdeasProductos,
 } from "@/content/crecer";
 import { CreadorLogo } from "@/components/creador-logo";
+import { CreadorImagen } from "@/components/creador-imagen";
+import { CreadorWeb } from "@/components/creador-web";
+import type { ConfigWeb } from "@/content/web";
 import { LogoSvg, descargarLogo } from "@/components/logo";
 import {
   ideasLogo,
@@ -27,7 +30,7 @@ const { principal, secundario, oscuro } = producto.colores;
 const borde = `${secundario}33`;
 
 // Las 4 pantallas de Mi espacio, que se cambian con el menú.
-export type Seccion = "tips" | "logo" | "crecer" | "guardados";
+export type Seccion = "tips" | "logo" | "imagenes" | "web" | "crecer" | "guardados";
 
 type Pestana = "tips" | "logos" | "textos" | "productos" | "materia" | "milogo";
 
@@ -91,10 +94,12 @@ export function MiEspacio({
   emprendimientoInicial,
   guardadosIniciales,
   logoInicial,
+  webInicial,
 }: {
   emprendimientoInicial: Emprendimiento | null;
   guardadosIniciales: string[];
   logoInicial: ConfigLogo | null;
+  webInicial: { slug: string; config: ConfigWeb } | null;
   seccion: Seccion;
 }) {
   const [nombre, setNombre] = useState(emprendimientoInicial?.nombre ?? "");
@@ -247,6 +252,22 @@ export function MiEspacio({
           <CreadorLogo nombreInicial={enviado.nombre} tipoEmprendimiento={tipo} logoGuardado={miLogo} alGuardar={setMiLogo} />
         ) : (
           <FaltaEmprendimiento que="crear tu logo" />
+        ))}
+
+      {/* Creador de imágenes */}
+      {seccion === "imagenes" &&
+        (enviado ? (
+          <CreadorImagen marcaInicial={enviado.nombre} tipoEmprendimiento={tipo} logo={miLogo} />
+        ) : (
+          <FaltaEmprendimiento que="crear tus imágenes" />
+        ))}
+
+      {/* Creador de página web */}
+      {seccion === "web" &&
+        (enviado ? (
+          <CreadorWeb nombreInicial={enviado.nombre} tipoEmprendimiento={tipo} logo={miLogo} webGuardada={webInicial} />
+        ) : (
+          <FaltaEmprendimiento que="crear tu página web" />
         ))}
 
       {/* Resultados */}

@@ -32,7 +32,7 @@ export const dibujosIconos: Record<IconoLogo, LucideIcon> = {
 
 // Cada estilo cambia la letra y las formas.
 // Usamos letras que ya vienen en los computadores para que el logo descargado se vea igual.
-const estilos: Record<
+export const estilos: Record<
   EstiloLogo,
   {
     letra: string;
@@ -87,13 +87,13 @@ const estilos: Record<
 };
 
 // De los dos colores, el más oscuro: se usa para lo que va sobre fondo transparente.
-function luz(hex: string) {
+export function luz(hex: string) {
   const n = parseInt(hex.slice(1), 16);
   return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
 }
 
 // Tamaño de letra para que el nombre quepa en el ancho disponible.
-function tamanoQueCabe(texto: string, base: number, ancho: number, espacio: number) {
+export function tamanoQueCabe(texto: string, base: number, ancho: number, espacio: number) {
   const largo = Math.max(texto.length, 1);
   const cabe = ancho / (largo * 0.62 + (largo * espacio) / base);
   return Math.max(14, Math.min(base, cabe));
@@ -202,9 +202,9 @@ export function LogoSvg({
 }
 
 // Convierte el logo en una imagen PNG con fondo transparente y la descarga.
-export async function descargarLogo(svg: SVGSVGElement, nombre: string) {
+export async function descargarLogo(svg: SVGSVGElement, nombre: string, prefijo = "logo", anchoFinal = 1200) {
   const [, , ancho, alto] = (svg.getAttribute("viewBox") ?? "0 0 400 400").split(" ").map(Number);
-  const escala = 1200 / ancho;
+  const escala = anchoFinal / ancho;
   const copia = svg.cloneNode(true) as SVGSVGElement;
   copia.setAttribute("width", String(ancho * escala));
   copia.setAttribute("height", String(alto * escala));
@@ -224,7 +224,7 @@ export async function descargarLogo(svg: SVGSVGElement, nombre: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
   const enlace = document.createElement("a");
-  enlace.download = `logo-${archivo || "disco"}.png`;
+  enlace.download = `${prefijo}-${archivo || "disco"}.png`;
   enlace.href = lienzo.toDataURL("image/png");
   enlace.click();
 }

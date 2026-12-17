@@ -1,0 +1,351 @@
+"use client";
+
+import { useEffect, useRef, useState, useTransition } from "react";
+import { producto } from "@/content/producto";
+import { guardarWeb } from "@/app/mi-espacio/acciones";
+import { contar } from "@/lib/metricas";
+import { sugerirLogo, type ConfigLogo, type EstiloLogo, type IconoLogo } from "@/content/logos";
+import {
+  maxProductos,
+  plantillasWeb,
+  type ConfigWeb,
+  type PlantillaWeb,
+  type ProductoWeb,
+} from "@/content/web";
+import { PaginaWeb } from "@/components/web";
+import { Paso, SelectorColores, SelectorEstilo, SelectorIcono } from "@/components/creador-logo";
+
+const { principal, secundario, oscuro } = producto.colores;
+const borde = `${secundario}33`;
+
+// Lo que el socio de marketing le manda a esta pantalla cuando arma la web hablando.
+export const eventoArmarWeb = "disco:armar-web";
+export const guardadoArmarWeb = "disco-armar-web";
+export type PedidoWeb = Partial<Omit<ConfigWeb, "productos">> & { productos?: Partial<ProductoWeb>[] };
+
+// Una vista previa pequeña de la página: la dibuja a 1000 px de ancho y la encoge.
+function VistaPrevia({ config, logo }: { config: ConfigWeb; logo: ConfigLogo | null }) {
+  const caja = useRef<HTMLDivElement>(null);
+  const [escala, setEscala] = useState(0.3);
+  useEffect(() => {
+    const el = caja.current;
+    if (!el) return;
+    const medir = () => setEscala(el.clientWidth / 1000);
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return (
+    <div ref={caja} className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-white shadow">
+      <div className="pointer-events-none absolute left-0 top-0 w-[1000px] origin-top-left" style={{ transform: `scale(${escala})` }} aria-hidden>
+        <PaginaWeb config={config} logo={logo} vistaPrevia />
+      </div>
+    </div>
+  );
+}
+
+const input = "rounded-xl border-2 bg-white px-4 py-3 font-normal outline-none focus:border-current";
+
+export function CreadorWeb({
+  nombreInicial,
+  tipoEmprendimiento,
+  logo,
+  webGuardada,
+}: {
+  nombreInicial: string;
+  tipoEmprendimiento: string;
+  logo: ConfigLogo | null;
+  webGuardada: { slug: string; config: ConfigWeb } | null;
+}) {
+  const g = webGuardada?.config;
+  const [nombre, setNombre] = useState(g?.nombre ?? logo?.nombre ?? nombreInicial);
+  const [frase, setFrase] = useState(g?.frase ?? "");
+  const [sobre, setSobre] = useState(g?.sobre ?? "");
+  const [whatsapp, setWhatsapp] = useState(g?.whatsapp ?? "");
+  const [instagram, setInstagram] = useState(g?.instagram ?? "");
+  const [productos, setProductos] = useState<ProductoWeb[]>(
+    g?.productos?.length ? g.productos : [{ nombre: "", precio: "", descripcion: "" }],
+  );
+  const [estilo, setEstilo] = useState<EstiloLogo>(g?.estilo ?? logo?.estilo ?? "divertido");
+  const [color1, setColor1] = useState(g?.color1 ?? logo?.color1 ?? "#FFC93C");
+  const [color2, setColor2] = useState(g?.color2 ?? logo?.color2 ?? "#0B1F4D");
+  const [icono, setIcono] = useState<IconoLogo>(g?.icono ?? logo?.icono ?? "tienda");
+  const [elegida, setElegida] = useState<PlantillaWeb | null>(g?.plantilla ?? null);
+  const [slug, setSlug] = useState(webGuardada?.slug ?? null);
+  const [guardando, iniciar] = useTransition();
+  const [mensaje, setMensaje] = useState<{ texto: string; bien: boolean } | null>(null);
+  const [copiado, setCopiado] = useState(false);
+  const opciones = useRef<HTMLHeadingElement>(null);
+
+  const config = (plantilla: PlantillaWeb): ConfigWeb => ({
+    nombre: nombre.trim() || nombreInicial,
+    frase,
+    sobre,
+    whatsapp,
+    instagram,
+    productos: productos.filter((p) => p.nombre.trim()),
+    plantilla,
+    estilo,
+    color1,
+    color2,
+    icono,
+  });
+
+  // Llena el creador con lo que mandó el socio de marketing (o "Créala por mí").
+  const aplicar = (p: PedidoWeb) => {
+    if (p.nombre) setNombre(p.nombre);
+    if (p.frase) setFrase(p.frase);
+    if (p.sobre) setSobre(p.sobre);
+    if (p.whatsapp) setWhatsapp(p.whatsapp);
+    if (p.instagram) setInstagram(p.instagram);
+    if (p.productos?.length) {
+      setProductos(
+        p.productos.slice(0, maxProductos).map((x) => ({
+          nombre: String(x.nombre ?? ""),
+          precio: String(x.precio ?? ""),
+          descripcion: String(x.descripcion ?? ""),
+        })),
+      );
+    }
+    if (p.estilo) setEstilo(p.estilo);
+    if (p.color1) setColor1(p.color1);
+    if (p.color2) setColor2(p.color2);
+    if (p.icono) setIcono(p.icono);
+    if (p.plantilla) setElegida(p.plantilla);
+  };
+
+  // Escucha al socio de marketing: puede llegar ahora mismo o desde otra pantalla.
+  useEffect(() => {
+    const recibir = (e: Event) => {
+      aplicar((e as CustomEvent<PedidoWeb>).detail);
+      setMensaje({ texto: "🎙️ ¡Tu socio de marketing armó tu web! Elige tu diseño favorito y publícala.", bien: true });
+      opciones.current?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.addEventListener(eventoArmarWeb, recibir);
+    const pendiente = sessionStorage.getItem(guardadoArmarWeb);
+    if (pendiente) {
+      sessionStorage.removeItem(guardadoArmarWeb);
+      try {
+        recibir(new CustomEvent(eventoArmarWeb, { detail: JSON.parse(pendiente) }));
+      } catch {
+        /* si viene dañado, lo ignoramos */
+      }
+    }
+    return () => window.removeEventListener(eventoArmarWeb, recibir);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const crearPorMi = () => {
+    const base = nombre.trim() || nombreInicial;
+    const idea = sugerirLogo(base, tipoEmprendimiento);
+    const tipo = tipoEmprendimiento.trim().toLowerCase() || "productos";
+    aplicar({
+      frase: frase || `Los mejores ${tipo} de tu barrio, hechos con amor`,
+      sobre: sobre || `Somos ${base}, un emprendimiento joven de ${tipo}. Escríbenos por WhatsApp y te atendemos rápido.`,
+      ...(logo ? {} : { estilo: idea.estilo, color1: idea.color1, color2: idea.color2, icono: idea.icono }),
+      plantilla: plantillasWeb[Math.floor(Math.random() * plantillasWeb.length)].id,
+    });
+    setMensaje({ texto: "✨ ¡Listo! Disco te armó la web. Agrega tus productos y tu WhatsApp, y publícala.", bien: true });
+  };
+
+  const cambiarProducto = (i: number, campo: keyof ProductoWeb, valor: string) =>
+    setProductos((ps) => ps.map((p, j) => (j === i ? { ...p, [campo]: valor } : p)));
+
+  const publicar = () => {
+    if (!elegida) {
+      setMensaje({ texto: "Primero toca el diseño que más te guste.", bien: false });
+      return;
+    }
+    if (!whatsapp.replace(/\D/g, "")) {
+      setMensaje({ texto: "Pon tu número de WhatsApp para que tus clientes te puedan pedir.", bien: false });
+      return;
+    }
+    setMensaje(null);
+    iniciar(async () => {
+      try {
+        const r = await guardarWeb(config(elegida));
+        setSlug(r.slug);
+        setWhatsapp(r.config.whatsapp);
+        contar("web_publicada", { plantilla: elegida, productos: String(r.config.productos.length) });
+        setMensaje({ texto: "🎉 ¡Tu web está publicada! Comparte el link con tus clientes.", bien: true });
+      } catch {
+        setMensaje({ texto: "No pudimos publicar tu web. Revisa el WhatsApp e intenta de nuevo.", bien: false });
+      }
+    });
+  };
+
+  const link = slug ? `${typeof window !== "undefined" ? window.location.origin : ""}/t/${slug}` : null;
+
+  return (
+    <section className="rounded-3xl border-2 p-6 md:p-8" style={{ borderColor: borde, background: `${principal}0d` }}>
+      <h2 className="mb-1 text-2xl font-extrabold">Crea tu página web 🌐</h2>
+      <p className="mb-6 text-muted">Tu propia página con tus productos y un botón para que te pidan por WhatsApp. ¡Gratis!</p>
+
+      {link && (
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border-2 bg-white p-5 md:flex-row md:items-center md:justify-between" style={{ borderColor: secundario }}>
+          <div className="min-w-0">
+            <p className="font-bold">Tu página está publicada 🎉</p>
+            <p className="truncate text-muted">{link}</p>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <button
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(link);
+                setCopiado(true);
+                setTimeout(() => setCopiado(false), 2000);
+              }}
+              className="rounded-full border-2 px-5 py-2 font-bold"
+              style={{ borderColor: secundario, color: secundario }}
+            >
+              {copiado ? "¡Copiado! ✅" : "Copiar link"}
+            </button>
+            <a href={`/t/${slug}`} target="_blank" rel="noopener noreferrer" className="rounded-full px-5 py-2 font-bold text-white" style={{ background: secundario }}>
+              Ver mi web ↗
+            </a>
+          </div>
+        </div>
+      )}
+
+      <div
+        className="mb-6 flex flex-col items-start gap-3 rounded-2xl p-5 text-white md:flex-row md:items-center md:justify-between"
+        style={{ background: `linear-gradient(135deg, ${secundario}, ${oscuro})` }}
+      >
+        <div>
+          <p className="text-lg font-bold">¿Quieres que te la armen?</p>
+          <p className="text-white/85">
+            Toca el botón, o abre tu <b>socio de marketing</b> 🎙️ (abajo a la derecha) y dile cómo la quieres.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={crearPorMi}
+          className="shrink-0 rounded-full px-7 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.04]"
+          style={{ background: principal, color: oscuro }}
+        >
+          Créala por mí ✨
+        </button>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="flex flex-col gap-4">
+          <Paso numero={1} titulo="Tu negocio">
+            <div className="flex flex-col gap-4">
+              <label className="flex flex-col gap-1 font-semibold">
+                Nombre
+                <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} className={input} style={{ borderColor: borde }} />
+              </label>
+              <label className="flex flex-col gap-1 font-semibold">
+                Frase principal
+                <input value={frase} onChange={(e) => setFrase(e.target.value)} maxLength={80} placeholder="Ej: Postres caseros que alegran tu día" className={input} style={{ borderColor: borde }} />
+              </label>
+              <label className="flex flex-col gap-1 font-semibold">
+                Sobre nosotros (opcional)
+                <textarea value={sobre} onChange={(e) => setSobre(e.target.value)} maxLength={300} rows={3} placeholder="Cuenta quién eres y qué te hace especial" className={input} style={{ borderColor: borde }} />
+              </label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="flex flex-col gap-1 font-semibold">
+                  WhatsApp
+                  <input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={20} inputMode="tel" placeholder="Ej: 300 123 4567" className={input} style={{ borderColor: borde }} />
+                </label>
+                <label className="flex flex-col gap-1 font-semibold">
+                  Instagram (opcional)
+                  <input value={instagram} onChange={(e) => setInstagram(e.target.value)} maxLength={31} placeholder="@tunegocio" className={input} style={{ borderColor: borde }} />
+                </label>
+              </div>
+              <p className="text-sm text-muted">
+                ⚠️ Tu WhatsApp e Instagram se verán en tu página para que te escriban. Usa los de tu negocio y pídele permiso a un adulto.
+              </p>
+            </div>
+          </Paso>
+
+          <Paso numero={2} titulo="Tus productos">
+            <div className="flex flex-col gap-3">
+              {productos.map((p, i) => (
+                <div key={i} className="flex flex-col gap-2 rounded-xl border-2 p-3" style={{ borderColor: borde }}>
+                  <div className="flex gap-2">
+                    <input value={p.nombre} onChange={(e) => cambiarProducto(i, "nombre", e.target.value)} maxLength={40} placeholder="Producto" className={`${input} min-w-0 flex-1 py-2`} style={{ borderColor: borde }} />
+                    <input value={p.precio} onChange={(e) => cambiarProducto(i, "precio", e.target.value)} maxLength={14} placeholder="$ Precio" className={`${input} w-28 py-2`} style={{ borderColor: borde }} />
+                    <button
+                      type="button"
+                      aria-label="Quitar producto"
+                      onClick={() => setProductos((ps) => (ps.length > 1 ? ps.filter((_, j) => j !== i) : [{ nombre: "", precio: "", descripcion: "" }]))}
+                      className="shrink-0 rounded-full px-3 text-lg"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                  <input value={p.descripcion} onChange={(e) => cambiarProducto(i, "descripcion", e.target.value)} maxLength={90} placeholder="Descripción corta (opcional)" className={`${input} py-2 text-sm`} style={{ borderColor: borde }} />
+                </div>
+              ))}
+              {productos.length < maxProductos && (
+                <button
+                  type="button"
+                  onClick={() => setProductos((ps) => [...ps, { nombre: "", precio: "", descripcion: "" }])}
+                  className="self-start rounded-full border-2 px-5 py-2 font-bold"
+                  style={{ borderColor: secundario, color: secundario }}
+                >
+                  + Agregar producto
+                </button>
+              )}
+            </div>
+          </Paso>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <Paso numero={3} titulo="Estilo">
+            <SelectorEstilo estilo={estilo} alCambiar={setEstilo} />
+          </Paso>
+          <Paso numero={4} titulo="Colores">
+            <SelectorColores color1={color1} color2={color2} alCambiar={(a, b) => { setColor1(a); setColor2(b); }} />
+          </Paso>
+          <Paso numero={5} titulo="Ícono">
+            <SelectorIcono icono={icono} alCambiar={setIcono} />
+          </Paso>
+        </div>
+      </div>
+
+      <h3 ref={opciones} className="mb-3 mt-8 scroll-mt-6 text-xl font-bold">Tus 3 diseños · toca tu favorito</h3>
+      <div className="grid gap-4 md:grid-cols-3">
+        {plantillasWeb.map((p) => {
+          const activa = elegida === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setElegida(p.id)}
+              className="flex flex-col gap-3 rounded-2xl border-2 bg-white p-4 text-left transition hover:scale-[1.02]"
+              style={{ borderColor: activa ? secundario : borde, borderWidth: activa ? 4 : 2 }}
+            >
+              <VistaPrevia config={config(p.id)} logo={logo} />
+              <span>
+                <span className="block font-semibold">
+                  {activa ? "✅ " : ""}
+                  {p.nombre}
+                </span>
+                <span className="text-sm text-muted">{p.detalle}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          onClick={publicar}
+          disabled={guardando}
+          className="rounded-full px-8 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.03]"
+          style={{ background: principal, color: oscuro }}
+        >
+          {guardando ? "Publicando…" : slug ? "Guardar cambios" : "Publicar mi web 🚀"}
+        </button>
+        <span className="text-sm text-muted">¡Gratis! Puedes cambiarla cuando quieras.</span>
+      </div>
+      {mensaje && (
+        <p className={`mt-3 font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>
+      )}
+    </section>
+  );
+}

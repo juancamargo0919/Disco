@@ -5,6 +5,7 @@ import { supabaseServidor } from "@/lib/supabase";
 import { ideasLogo, necesidades, textosRedes, tips } from "@/content/ejemplo";
 
 import { todaLaMateriaPrima, todasLasIdeasProductos } from "@/content/crecer";
+import { crearSlug, limpiarWeb, type ConfigWeb } from "@/content/web";
 import { limpiarLogo, type ConfigLogo } from "@/content/logos";
 import type { Emprendimiento, TipoGuardado } from "@/lib/datos";
 
@@ -63,4 +64,31 @@ export async function guardarLogo(datos: ConfigLogo) {
     .upsert({ user_id: user.id, ...logo, actualizado: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) throw error;
   return logo;
+}
+
+// Guarda la página web de quien inició sesión y le da un link único (por ejemplo /t/postres-luna).
+export async function guardarWeb(datos: ConfigWeb) {
+  const { user } = await withAuth({ ensureSignedIn: true });
+  const config = limpiarWeb(datos);
+  if (!config) throw new Error("A tu página le falta información.");
+  const supabase = supabaseServidor();
+
+  // Si ya tenía página, conserva su link.
+  const { data: actual } = await supabase.from("paginas").select("slug").eq("user_id", user.id).maybeSingle();
+  let slug = actual?.slug as string | undefined;
+  if (!slug) {
+    const base = crearSlug(config.nombre);
+    for (let i = 1; i <= 30 && !slug; i++) {
+      const intento = i === 1 ? base : `${base}-${i}`;
+      const { data: ocupado } = await supabase.from("paginas").select("id").eq("slug", intento).maybeSingle();
+      if (!ocupado) slug = intento;
+    }
+    if (!slug) throw new Error("No encontramos un link libre.");
+  }
+
+  const { error } = await supabase
+    .from("paginas")
+    .upsert({ user_id: user.id, slug, datos: config, actualizado: new Date().toISOString() }, { onConflict: "user_id" });
+  if (error) throw error;
+  return { slug, config };
 }

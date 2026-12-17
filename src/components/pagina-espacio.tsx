@@ -17,6 +17,7 @@ async function EspacioConDatos({ userId, seccion }: { userId: string; seccion: S
       emprendimientoInicial={misDatos.emprendimiento}
       guardadosIniciales={misDatos.guardados}
       logoInicial={misDatos.logo}
+      webInicial={misDatos.web}
     />
   );
 }
