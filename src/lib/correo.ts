@@ -30,8 +30,13 @@ async function enviar(clave: string, para: string, asunto: string, html: string)
       headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: "Disco <onboarding@resend.dev>", to: [para], subject: asunto, html }),
     });
+    if (!r.ok) {
+      // Dejamos anotado en los registros de Vercel qué respondió Resend (nunca la clave).
+      console.error("[Resend] no se pudo enviar el correo:", r.status, await r.text());
+    }
     return r.ok;
-  } catch {
+  } catch (e) {
+    console.error("[Resend] no respondió:", e);
     return false;
   }
 }
