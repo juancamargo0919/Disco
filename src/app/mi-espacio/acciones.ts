@@ -7,6 +7,7 @@ import { ideasLogo, necesidades, textosRedes, tips } from "@/content/ejemplo";
 import { todaLaMateriaPrima, todasLasIdeasProductos } from "@/content/crecer";
 import { crearSlug, limpiarWeb, type ConfigWeb } from "@/content/web";
 import { limpiarLogo, type ConfigLogo } from "@/content/logos";
+import { avisarAlDueno } from "@/lib/correo";
 import { leerPlan, type Emprendimiento, type MiPlan, type TipoGuardado } from "@/lib/datos";
 
 // Guarda (o actualiza) el emprendimiento de quien inició sesión.
@@ -17,10 +18,19 @@ export async function guardarEmprendimiento(datos: Emprendimiento) {
   if (!nombre || !tipo || !necesidades.some((n) => n.id === datos.necesidad)) {
     throw new Error("Datos del emprendimiento incompletos.");
   }
-  const { error } = await supabaseServidor()
+  const supabase = supabaseServidor();
+  const { data: antes } = await supabase.from("emprendimientos").select("id").eq("user_id", user.id).maybeSingle();
+  const { error } = await supabase
     .from("emprendimientos")
     .upsert({ user_id: user.id, nombre, tipo, necesidad: datos.necesidad }, { onConflict: "user_id" });
   if (error) throw error;
+  // Si es nuevo, le avisamos al dueño de Disco (solo el nombre del emprendimiento, sin datos personales).
+  if (!antes) {
+    await avisarAlDueno(`🎉 Nuevo emprendimiento en Disco: ${nombre}`, "¡Alguien nuevo llegó a Disco!", [
+      `Emprendimiento: ${nombre}`,
+      `De qué es: ${tipo}`,
+    ]);
+  }
 }
 
 const catalogo: Record<TipoGuardado, { id: string }[]> = {
@@ -110,6 +120,11 @@ export async function activarPrueba(): Promise<MiPlan> {
   const vence = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
   const { error } = await supabase.from("planes").insert({ user_id: user.id, tipo: "prueba", vence });
   if (error) throw error;
+  const { data: emp } = await supabase.from("emprendimientos").select("nombre").eq("user_id", user.id).maybeSingle();
+  await avisarAlDueno("⭐ Alguien activó la prueba de Disco Pro", "¡Nueva prueba de Disco Pro!", [
+    `Emprendimiento: ${emp?.nombre ?? "sin nombre todavía"}`,
+    "Tiene 7 días gratis para crear su logo, sus imágenes y su página web.",
+  ]);
   return leerPlan(user.id);
 }
 
