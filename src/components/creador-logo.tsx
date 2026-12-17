@@ -17,6 +17,7 @@ import {
   eventoArmarLogo,
   guardadoArmarLogo,
   type PedidoLogo,
+  type IdeaLogo,
 } from "@/content/logos";
 import { LogoSvg, dibujosIconos } from "@/components/logo";
 
@@ -177,6 +178,7 @@ export function CreadorLogo({
   const [color2, setColor2] = useState(logoGuardado?.color2 ?? paletasLogo[0][1]);
   const [icono, setIcono] = useState<IconoLogo>(logoGuardado?.icono ?? "pastel");
   const [elegida, setElegida] = useState<PlantillaLogo | null>(null);
+  const [ideas, setIdeas] = useState<IdeaLogo[]>([]);
   const [guardando, iniciar] = useTransition();
   const [mensaje, setMensaje] = useState<{ texto: string; bien: boolean } | null>(null);
 
@@ -189,10 +191,25 @@ export function CreadorLogo({
     plantilla,
   });
 
+  // Pone en el creador una de las ideas del socio de marketing.
+  const usarIdea = (i: IdeaLogo) => {
+    setEstilo(i.estilo);
+    setColor1(i.color1);
+    setColor2(i.color2);
+    setIcono(i.icono);
+    setElegida(i.plantilla);
+  };
+
   // El socio de marketing puede cambiar el logo: llega un pedido y lo aplicamos.
   useEffect(() => {
     const recibir = (evento: Event) => {
       const p = (evento as CustomEvent<PedidoLogo>).detail ?? {};
+      if (p.ideas?.length) {
+        setIdeas(p.ideas);
+        usarIdea(p.ideas[0]);
+        setMensaje({ texto: "🎙️ Tu socio de marketing te armó un logo por cada idea. Toca tu favorito y luego \"Elegir este logo\".", bien: true });
+        return;
+      }
       if (p.estilo) setEstilo(p.estilo);
       if (p.color1) setColor1(p.color1);
       if (p.color2) setColor2(p.color2);
@@ -292,6 +309,33 @@ export function CreadorLogo({
           <SelectorIcono icono={icono} alCambiar={setIcono} />
         </Paso>
       </div>
+
+      {ideas.length > 0 && (
+        <>
+          <h3 className="mb-1 mt-8 text-xl font-bold">🎙️ Tus ideas hechas logo · toca tu favorita</h3>
+          <p className="mb-3 text-sm text-muted">Tu socio de marketing armó un logo con cada idea que le contaste.</p>
+          <div className="grid gap-4 md:grid-cols-3">
+            {ideas.map((i, n) => {
+              const activa =
+                elegida === i.plantilla && icono === i.icono && color1 === i.color1 && color2 === i.color2 && estilo === i.estilo;
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => usarIdea(i)}
+                  className="flex flex-col items-center gap-3 rounded-2xl border-2 bg-white p-5 transition hover:scale-[1.02]"
+                  style={{ borderColor: activa ? secundario : borde, borderWidth: activa ? 4 : 2 }}
+                >
+                  <LogoSvg config={{ ...i, nombre: nombre.trim() || nombreInicial }} className="h-44 w-full" />
+                  <span className="text-center font-semibold">
+                    {activa ? "✅ " : ""}Idea {n + 1}: {i.idea}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
 
       <h3 className="mb-3 mt-8 text-xl font-bold">Tus 3 opciones · toca tu favorita</h3>
       <div className="grid gap-4 md:grid-cols-3">

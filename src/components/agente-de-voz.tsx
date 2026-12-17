@@ -3,7 +3,7 @@
 import { createElement, useEffect } from "react";
 import Script from "next/script";
 import { usePathname, useRouter } from "next/navigation";
-import { sugerirLogo, estilosLogo, plantillasLogo, eventoArmarLogo, guardadoArmarLogo, type PedidoLogo } from "@/content/logos";
+import { sugerirLogo, estilosLogo, plantillasLogo, eventoArmarLogo, guardadoArmarLogo, ideaALogo, type PedidoLogo } from "@/content/logos";
 import { eventoArmarWeb, guardadoArmarWeb, plantillasWeb, type PedidoWeb, type ProductoWeb } from "@/content/web";
 
 // El socio de marketing de Disco (agente de voz de ElevenLabs).
@@ -71,6 +71,16 @@ function armarLogo(d: Datos): PedidoLogo {
   return pedido;
 }
 
+// Las 3 ideas del cliente → 3 logos distintos (uno en sello, otro horizontal y otro con la inicial).
+function armarTresLogos(d: Datos): PedidoLogo {
+  const tipo = texto(d.tipo_negocio, 80);
+  const ideas = [d.idea_1, d.idea_2, d.idea_3]
+    .map((v) => texto(v, 80))
+    .filter(Boolean)
+    .map((idea, i) => ideaALogo(idea, tipo, plantillasLogo[i % plantillasLogo.length].id));
+  return { ideas };
+}
+
 // Lleva un pedido a su pantalla: si ya está ahí, lo aplica; si no, lo guarda y navega.
 function enviarA(ruta: string, evento: string, guardado: string, pedido: unknown, ir: (r: string) => void) {
   if (window.location.pathname === ruta) {
@@ -95,6 +105,12 @@ export function AgenteDeVoz() {
         armar_pagina_web: (parametros: Datos) => {
           enviarA(rutaWeb, eventoArmarWeb, guardadoArmarWeb, armarPedido(parametros ?? {}), router.push);
           return "Listo: la página ya quedó armada en la pantalla Mi web. Dile a la persona que baje hasta 'Tus 3 diseños', toque su favorito y luego el botón 'Publicar mi web'. Si quiere cambiar algo, pregúntale qué y vuelve a usar la herramienta.";
+        },
+        crear_3_logos: (parametros: Datos) => {
+          const pedido = armarTresLogos(parametros ?? {});
+          if (!pedido.ideas?.length) return "No entendí las ideas. Pídele a la persona 3 ideas cortas para su logo y vuelve a intentarlo.";
+          enviarA(rutaLogo, eventoArmarLogo, guardadoArmarLogo, pedido, router.push);
+          return `Listo: ya se ven ${pedido.ideas.length} logos en la pantalla Mi logo, uno por cada idea. Dile a la persona que toque el que más le guste y luego 'Elegir este logo'. Si quiere ajustar uno (color, estilo o dibujo), usa la herramienta cambiar_logo.`;
         },
         cambiar_logo: (parametros: Datos) => {
           enviarA(rutaLogo, eventoArmarLogo, guardadoArmarLogo, armarLogo(parametros ?? {}), router.push);

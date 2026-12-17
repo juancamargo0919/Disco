@@ -244,7 +244,52 @@ export function sugerirLogo(nombre: string, tipo: string): Omit<ConfigLogo, "pla
   return { nombre, estilo, color1, color2, icono: eleccion.icono.id };
 }
 
+// Una de las 3 ideas que el cliente le cuenta al socio de marketing, ya convertida en logo.
+export type IdeaLogo = Omit<ConfigLogo, "nombre"> & { idea: string };
+
 // Lo que el socio de marketing le pide al creador de logos.
-export type PedidoLogo = Partial<Pick<ConfigLogo, "estilo" | "color1" | "color2" | "icono" | "plantilla">>;
+export type PedidoLogo = Partial<Pick<ConfigLogo, "estilo" | "color1" | "color2" | "icono" | "plantilla">> & {
+  ideas?: IdeaLogo[];
+};
+
+// Palabras de color → pareja de colores (fondo, letras).
+const coloresPorPalabra: [string[], [string, string]][] = [
+  [["rosad", "rosa", "fucsia"], ["#FFD6E0", "#C2185B"]],
+  [["roj"], ["#E63946", "#FFFFFF"]],
+  [["azul", "celeste"], ["#2F80ED", "#FFFFFF"]],
+  [["verde"], ["#B7E4C7", "#2D6A4F"]],
+  [["morad", "lila", "violeta"], ["#E0C3FC", "#4A1D7A"]],
+  [["amarill", "dorad", "oro"], ["#FFC93C", "#0B1F4D"]],
+  [["naranj"], ["#FF7A59", "#2C2C2C"]],
+  [["cafe", "marron", "chocolate"], ["#F5E6CC", "#8A5A2B"]],
+  [["negr", "oscur"], ["#111111", "#FFC93C"]],
+  [["blanc"], ["#FFFFFF", "#111111"]],
+];
+const estilosPorPalabra: [string[], EstiloLogo][] = [
+  [["elegant", "fino", "lujo", "clasic"], "elegante"],
+  [["minimal", "simple", "sencill", "limpi"], "minimalista"],
+  [["modern", "futur", "tecno"], "moderno"],
+  [["divertid", "alegre", "colorid", "tierno", "juvenil"], "divertido"],
+];
+
+// Convierte una idea dicha con palabras ("una galleta rosada y elegante") en un logo.
+export function ideaALogo(idea: string, tipo: string, plantilla: PlantillaLogo): IdeaLogo {
+  const t = sinTildes(idea);
+  const base = sugerirLogo("", `${idea} ${tipo}`);
+  const conIdea = sugerirLogo("", idea);
+  const icono = categorias.some((c) => c.iconos.some((i) => i.pistas.some((p) => t.includes(sinTildes(p)))))
+    ? conIdea.icono
+    : base.icono;
+  const colores = coloresPorPalabra.find(([ps]) => ps.some((p) => t.includes(p)))?.[1];
+  const estilo = estilosPorPalabra.find(([ps]) => ps.some((p) => t.includes(p)))?.[1] ?? base.estilo;
+  return {
+    idea: idea.trim().slice(0, 60),
+    estilo,
+    color1: colores?.[0] ?? base.color1,
+    color2: colores?.[1] ?? base.color2,
+    icono,
+    plantilla,
+  };
+}
 export const eventoArmarLogo = "disco:armar-logo";
 export const guardadoArmarLogo = "disco-armar-logo";
