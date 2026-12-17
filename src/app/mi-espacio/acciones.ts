@@ -112,3 +112,18 @@ export async function activarPrueba(): Promise<MiPlan> {
   if (error) throw error;
   return leerPlan(user.id);
 }
+
+// Guarda la lista de materia prima que compra el emprendimiento (por ejemplo: harina, tela).
+export async function guardarMaterias(lista: string[]): Promise<string[]> {
+  const { user } = await withAuth({ ensureSignedIn: true });
+  const limpia = [...new Set(lista.map((m) => m.trim().toLowerCase().slice(0, 40)).filter(Boolean))].slice(0, 12);
+  const { data, error } = await supabaseServidor()
+    .from("emprendimientos")
+    .update({ materias: limpia })
+    .eq("user_id", user.id)
+    .select("materias")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error("Primero cuéntanos de tu emprendimiento.");
+  return limpia;
+}

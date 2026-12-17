@@ -40,7 +40,7 @@ export async function leerMisDatos(userId: string) {
   const [emp, guard, logo, web, plan] = await Promise.all([
     supabase
       .from("emprendimientos")
-      .select("nombre, tipo, necesidad")
+      .select("nombre, tipo, necesidad, materias")
       .eq("user_id", userId)
       .maybeSingle(),
     supabase.from("guardados").select("item_id").eq("user_id", userId),
@@ -58,7 +58,8 @@ export async function leerMisDatos(userId: string) {
   if (web.error) throw web.error;
   if (plan.error) throw plan.error;
   return {
-    emprendimiento: (emp.data as Emprendimiento | null) ?? null,
+    emprendimiento: emp.data ? { nombre: emp.data.nombre, tipo: emp.data.tipo, necesidad: emp.data.necesidad as Necesidad } : null,
+    materias: (emp.data?.materias as string[] | null) ?? [],
     guardados: (guard.data ?? []).map((g) => g.item_id as string),
     logo: (logo.data as ConfigLogo | null) ?? null,
     web: web.data ? { slug: web.data.slug as string, config: web.data.datos as ConfigWeb } : null,

@@ -39,3 +39,13 @@ export function linkMapas(busqueda: string, ciudad: string) {
   const donde = ciudad.trim() ? `en ${ciudad.trim()}` : "cerca de mí";
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${busqueda} ${donde}`)}`;
 }
+
+// Tiendas famosas donde buscar la materia prima. Cada una abre su buscador con lo que escribió el cliente.
+export const tiendasMateria = [
+  { id: "exito", nombre: "Éxito", color: "#FFE600", texto: "#1A1A1A", buscar: (q: string) => `https://www.exito.com/s?q=${encodeURIComponent(q)}` },
+  { id: "carulla", nombre: "Carulla", color: "#00843D", texto: "#FFFFFF", buscar: (q: string) => `https://www.carulla.com/s?q=${encodeURIComponent(q)}` },
+  { id: "mercadolibre", nombre: "Mercado Libre", color: "#FFE600", texto: "#2D3277", buscar: (q: string) => `https://listado.mercadolibre.com.co/${encodeURIComponent(q.replace(/\s+/g, "-"))}` },
+  { id: "homecenter", nombre: "Homecenter", color: "#E3001B", texto: "#FFFFFF", buscar: (q: string) => `https://www.homecenter.com.co/homecenter-co/search?Ntt=${encodeURIComponent(q)}` },
+  { id: "rappi", nombre: "Rappi", color: "#FF441F", texto: "#FFFFFF", buscar: (q: string) => `https://www.rappi.com.co/search?query=${encodeURIComponent(q)}` },
+  { id: "mapas", nombre: "📍 Tiendas cerca de mí", color: "#1A73E8", texto: "#FFFFFF", buscar: (q: string) => linkMapas(`tienda de ${q}`, "") },
+];

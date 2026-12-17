@@ -10,6 +10,16 @@ import type { MiPlan } from "@/lib/datos";
 const { principal, secundario, oscuro } = producto.colores;
 const borde = `${secundario}33`;
 
+// Las formas de pago más usadas en Colombia. Se mostrarán activas cuando Disco tenga un servicio de pagos.
+const formasDePago = [
+  { nombre: "Nequi", color: "#DA0081", texto: "#FFFFFF" },
+  { nombre: "Daviplata", color: "#ED1C27", texto: "#FFFFFF" },
+  { nombre: "PSE", color: "#FFFFFF", texto: "#0B4A8B" },
+  { nombre: "Bancolombia", color: "#FDDA24", texto: "#2C2A29" },
+  { nombre: "💳 Tarjeta", color: "#FFFFFF", texto: "#0B1F4D" },
+  { nombre: "Efecty", color: "#FFD100", texto: "#1A1A1A" },
+];
+
 // Aviso con candado para las funciones de Disco Pro.
 export function CandadoPro({ que }: { que: string }) {
   return (
@@ -142,6 +152,16 @@ export function PantallaPlan({ plan, alCambiar }: { plan: MiPlan; alCambiar: (p:
                   💳 Pagar $9.99 al mes · muy pronto
                 </button>
                 <p className="text-center text-sm text-white/70">{producto.planAnual}</p>
+                <div>
+                  <p className="mb-2 text-center text-xs font-bold uppercase tracking-widest text-white/70">Pronto podrás pagar con</p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {formasDePago.map((f) => (
+                      <span key={f.nombre} className="rounded-full px-3 py-1 text-xs font-extrabold" style={{ background: f.color, color: f.texto }}>
+                        {f.nombre}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
             ) : (
               <p className="mt-8 rounded-full border-2 px-6 py-3 text-center font-bold" style={{ borderColor: borde }}>

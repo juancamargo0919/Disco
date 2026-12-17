@@ -49,6 +49,8 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 - Logos e imágenes más completos, con más plantillas.
 - ✅ Mi proyecto (logo + web juntos), el socio cambia el logo, logo del cliente en la pestaña de su web y link corto midisco.vercel.app.
 - ✅ Dónde vender: ferias, mercados y lugares con botón a Google Maps.
+- ✅ Mi materia prima: el cliente escribe lo que compra y la busca en Éxito, Carulla, Mercado Libre, Homecenter, Rappi o Google Maps.
+- Cobrar Disco Pro de verdad (Nequi, Daviplata, PSE, Bancolombia, tarjeta, Efecty): necesita un servicio de pagos, el visto bueno de un facilitador y la cuenta de un adulto.
 - Varios emprendimientos en una misma cuenta.
 - Dominio propio para la web de cada cliente (por ejemplo cookielab.com).
 - Modelo de negocio: plan Gratis (tips, ideas para crecer y socio de marketing) y **Disco Pro a $9.99 al mes** o $79 al año (logos, imágenes de publicidad y página web). Cobrar de verdad queda para "Qué sigue" (necesita un servicio de pagos).

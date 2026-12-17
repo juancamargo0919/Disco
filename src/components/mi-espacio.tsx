@@ -19,6 +19,7 @@ import { CreadorWeb } from "@/components/creador-web";
 import type { ConfigWeb } from "@/content/web";
 import { CandadoPro, PantallaPlan } from "@/components/mi-plan";
 import { DondeVender, MiProyecto } from "@/components/mi-proyecto";
+import { MisMaterias } from "@/components/mis-materias";
 import { LogoSvg, descargarLogo } from "@/components/logo";
 import {
   ideasLogo,
@@ -98,12 +99,14 @@ export function MiEspacio({
   logoInicial,
   webInicial,
   planInicial,
+  materiasIniciales,
 }: {
   emprendimientoInicial: Emprendimiento | null;
   guardadosIniciales: string[];
   logoInicial: ConfigLogo | null;
   webInicial: { slug: string; config: ConfigWeb } | null;
   planInicial: MiPlan;
+  materiasIniciales: string[];
   seccion: Seccion;
 }) {
   const [nombre, setNombre] = useState(emprendimientoInicial?.nombre ?? "");
@@ -350,7 +353,11 @@ export function MiEspacio({
             ))}
           </div>
 
-          <h2 className="mb-1 mt-10 text-2xl font-extrabold">📦 Dónde comprar tu materia prima</h2>
+          <div className="mt-10">
+            <MisMaterias iniciales={materiasIniciales} />
+          </div>
+
+          <h2 className="mb-1 mt-10 text-2xl font-extrabold">📦 Consejos para comprar tu materia prima</h2>
           <p className="mb-4 text-muted">Consejos para conseguir tus materiales más baratos y mejores.</p>
           <div className="grid gap-4 md:grid-cols-3">
             {miMateriaPrima.map((m) => (
