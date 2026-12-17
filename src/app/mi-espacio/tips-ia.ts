@@ -3,6 +3,7 @@
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { necesidades } from "@/content/ejemplo";
 import { leerMisDatos } from "@/lib/datos";
+import { supabaseServidor } from "@/lib/supabase";
 import { preguntarIA } from "@/lib/ia";
 import { idDeTipIA, limpiarTipIA, type TipIA } from "@/content/tips-ia";
 
@@ -32,7 +33,7 @@ export async function crearTipsConIA(yaVistos: string[] = []): Promise<TipIA[] |
       { role: "system", content: sistema },
       { role: "user", content: pedido },
     ],
-    { temperatura: 0.9, limiteMs: 45000 },
+    { temperatura: 0.9, limiteMs: 55000, porIntentoMs: 25000, primero: "openrouter/free" },
   );
   if (!r.ok) return null;
 
@@ -45,7 +46,10 @@ export async function crearTipsConIA(yaVistos: string[] = []): Promise<TipIA[] |
       .filter((t): t is Omit<TipIA, "id"> => t !== null)
       .slice(0, 6)
       .map((t) => ({ ...t, id: idDeTipIA(t.titulo, t.texto) }));
-    return tips.length ? tips : null;
+    if (!tips.length) return null;
+    // Los guardamos para mostrarlos al instante la próxima vez.
+    await supabaseServidor().from("emprendimientos").update({ tips_ia: tips }).eq("user_id", user.id);
+    return tips;
   } catch {
     console.error("[Tips IA] la respuesta no era JSON:", r.texto.slice(0, 200));
     return null;

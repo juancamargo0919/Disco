@@ -16,7 +16,10 @@ export type RespuestaIA =
   | { ok: false; motivo: "sin-clave" | "cupo" | "ocupado" };
 
 // Le pregunta a la IA gratis. La llave secreta solo se usa aquí, en el servidor.
-export async function preguntarIA(mensajes: Mensaje[], opciones: { temperatura?: number; limiteMs?: number } = {}): Promise<RespuestaIA> {
+export async function preguntarIA(
+  mensajes: Mensaje[],
+  opciones: { temperatura?: number; limiteMs?: number; porIntentoMs?: number; primero?: string } = {},
+): Promise<RespuestaIA> {
   const clave = process.env.OPENROUTER_API_KEY;
   if (!clave) return { ok: false, motivo: "sin-clave" };
 
@@ -30,9 +33,10 @@ export async function preguntarIA(mensajes: Mensaje[], opciones: { temperatura?:
   const limite = opciones.limiteMs ?? 40000;
   const inicio = Date.now();
   // Dos vueltas: los modelos gratis se saturan unos segundos y luego vuelven a responder.
-  const intentos = [...CEREBROS, ...CEREBROS];
+  const orden = opciones.primero ? [opciones.primero, ...CEREBROS.filter((c) => c !== opciones.primero)] : CEREBROS;
+  const intentos = [...orden, ...orden];
   for (const [i, modelo] of intentos.entries()) {
-    if (i === CEREBROS.length) await new Promise((listo) => setTimeout(listo, 1500));
+    if (i === orden.length) await new Promise((listo) => setTimeout(listo, 1500));
     const quedan = limite - (Date.now() - inicio);
     if (quedan < 3000) break;
     try {
@@ -44,7 +48,7 @@ export async function preguntarIA(mensajes: Mensaje[], opciones: { temperatura?:
           "X-Title": "Disco",
         },
         body: JSON.stringify({ ...cuerpo, model: modelo }),
-        signal: AbortSignal.timeout(Math.min(15000, quedan)),
+        signal: AbortSignal.timeout(Math.min(opciones.porIntentoMs ?? 15000, quedan)),
       });
       if (!r.ok) {
         const error = (await r.text()).slice(0, 300);

@@ -31,6 +31,8 @@ export async function leerPlan(userId: string): Promise<MiPlan> {
   return calcularPlan(data);
 }
 
+import type { TipIA } from "@/content/tips-ia";
+
 export type TipoGuardado = "tip" | "logo" | "texto" | "producto" | "materia";
 
 // Lee el emprendimiento, las estrellas y el logo de una persona.
@@ -40,7 +42,7 @@ export async function leerMisDatos(userId: string) {
   const [emp, guard, logo, web, plan] = await Promise.all([
     supabase
       .from("emprendimientos")
-      .select("nombre, tipo, necesidad, materias")
+      .select("nombre, tipo, necesidad, materias, tips_ia")
       .eq("user_id", userId)
       .maybeSingle(),
     supabase.from("guardados").select("item_id, titulo, texto").eq("user_id", userId),
@@ -60,6 +62,8 @@ export async function leerMisDatos(userId: string) {
   return {
     emprendimiento: emp.data ? { nombre: emp.data.nombre, tipo: emp.data.tipo, necesidad: emp.data.necesidad as Necesidad } : null,
     materias: (emp.data?.materias as string[] | null) ?? [],
+    // Los últimos tips que la IA le creó (así no hay que pedírselos cada vez).
+    tipsIAActuales: Array.isArray(emp.data?.tips_ia) ? (emp.data.tips_ia as TipIA[]) : null,
     guardados: (guard.data ?? []).map((g) => g.item_id as string),
     // Tips creados por la IA que esta persona guardó (traen su propio texto).
     tipsIA: (guard.data ?? [])

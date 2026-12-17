@@ -99,6 +99,7 @@ export function MiEspacio({
   emprendimientoInicial,
   guardadosIniciales,
   tipsIAGuardados = [],
+  tipsIAIniciales = null,
   logoInicial,
   webInicial,
   planInicial,
@@ -107,6 +108,7 @@ export function MiEspacio({
   emprendimientoInicial: Emprendimiento | null;
   guardadosIniciales: string[];
   tipsIAGuardados?: TipIA[];
+  tipsIAIniciales?: TipIA[] | null;
   logoInicial: ConfigLogo | null;
   webInicial: { slug: string; config: ConfigWeb } | null;
   planInicial: MiPlan;
@@ -133,13 +135,16 @@ export function MiEspacio({
   const [plan, setPlan] = useState<MiPlan>(planInicial);
 
   // Tips que crea la IA para este emprendimiento (null = todavía no llegan).
-  const [tipsIA, setTipsIA] = useState<TipIA[] | null>(null);
+  const [tipsIA, setTipsIA] = useState<TipIA[] | null>(tipsIAIniciales);
   const [falloIA, setFalloIA] = useState(false);
   const [pensandoTips, iniciarTips] = useTransition();
   const [misTipsIA, setMisTipsIA] = useState<TipIA[]>(tipsIAGuardados);
-  const vistos = useRef<string[]>([]);
+  const vistos = useRef<string[]>((tipsIAIniciales ?? []).map((t) => t.titulo));
+  const reintento = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const pedirTips = () => {
+  // Le pide tips nuevos a la IA. Si está ocupada, lo vuelve a intentar solo una vez en 20 segundos.
+  const pedirTips = (esReintento = false) => {
+    if (reintento.current) clearTimeout(reintento.current);
     iniciarTips(async () => {
       setFalloIA(false);
       const nuevos = await crearTipsConIA(vistos.current).catch(() => null);
@@ -149,18 +154,27 @@ export function MiEspacio({
         contar("tips_ia_creados", { cuantos: String(nuevos.length) });
       } else {
         setFalloIA(true);
+        if (!esReintento) reintento.current = setTimeout(() => pedirTips(true), 20000);
       }
     });
   };
 
-  // Apenas sabemos de qué es su emprendimiento, la IA le crea sus tips.
+  // Solo la primera vez (o si cambió su emprendimiento) la IA crea los tips; después se muestran guardados.
   const nombreEnviado = enviado?.nombre;
   const necesidadEnviada = enviado?.necesidad;
+  const primeraVez = useRef(true);
   useEffect(() => {
-    if (seccion === "tips" && nombreEnviado) {
+    const yaTiene = primeraVez.current && tipsIAIniciales;
+    primeraVez.current = false;
+    if (seccion === "tips" && nombreEnviado && !yaTiene) {
       vistos.current = [];
       pedirTips();
     }
+    return () => {
+      if (reintento.current) clearTimeout(reintento.current);
+    };
+    // Solo cuando cambia la pantalla o el emprendimiento, no en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seccion, nombreEnviado, necesidadEnviada]);
 
   // Pone o quita la estrella: se ve al instante y se guarda en Supabase.
@@ -340,7 +354,7 @@ export function MiEspacio({
             </div>
             <button
               type="button"
-              onClick={pedirTips}
+              onClick={() => pedirTips()}
               disabled={pensandoTips}
               className="rounded-full px-5 py-2 font-extrabold shadow transition hover:scale-105 disabled:opacity-50"
               style={{ background: principal, color: oscuro }}
@@ -350,8 +364,8 @@ export function MiEspacio({
           </div>
           {falloIA && !pensandoTips && (
             <p className="mb-4 rounded-2xl p-4 text-sm" style={{ background: `${principal}26` }}>
-              La IA está muy ocupada ahorita 😅. Mientras tanto, aquí tienes unos tips. Toca “Dame otros tips” en un
-              minuto para que la IA te cree los tuyos.
+              La IA gratis está muy ocupada ahorita 😅. Mientras tanto, aquí tienes unos tips. Lo vuelvo a intentar solo
+              en unos segundos.
             </p>
           )}
           <div className="grid gap-4 md:grid-cols-2">

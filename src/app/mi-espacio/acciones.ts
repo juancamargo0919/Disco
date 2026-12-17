@@ -23,7 +23,7 @@ export async function guardarEmprendimiento(datos: Emprendimiento) {
   const { data: antes } = await supabase.from("emprendimientos").select("id").eq("user_id", user.id).maybeSingle();
   const { error } = await supabase
     .from("emprendimientos")
-    .upsert({ user_id: user.id, nombre, tipo, necesidad: datos.necesidad }, { onConflict: "user_id" });
+    .upsert({ user_id: user.id, nombre, tipo, necesidad: datos.necesidad, tips_ia: null }, { onConflict: "user_id" });
   if (error) throw error;
   // Si es nuevo, le avisamos al dueño de Disco (solo el nombre del emprendimiento, sin datos personales).
   if (!antes) {
