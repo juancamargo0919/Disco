@@ -11,6 +11,7 @@ import {
   plantillasWeb,
   eventoArmarWeb,
   guardadoArmarWeb,
+  linkBase,
   type ConfigWeb,
   type PedidoWeb,
   type PlantillaWeb,
@@ -24,7 +25,7 @@ const borde = `${secundario}33`;
 
 
 // Una vista previa pequeña de la página: la dibuja a 1000 px de ancho y la encoge.
-function VistaPrevia({ config, logo }: { config: ConfigWeb; logo: ConfigLogo | null }) {
+export function VistaPrevia({ config, logo }: { config: ConfigWeb; logo: ConfigLogo | null }) {
   const caja = useRef<HTMLDivElement>(null);
   const [escala, setEscala] = useState(0.3);
   useEffect(() => {
@@ -170,7 +171,7 @@ export function CreadorWeb({
     });
   };
 
-  const link = slug ? `${typeof window !== "undefined" ? window.location.origin : ""}/t/${slug}` : null;
+  const link = slug ? `${linkBase}/t/${slug}` : null;
 
   return (
     <section className="rounded-3xl border-2 p-6 md:p-8" style={{ borderColor: borde, background: `${principal}0d` }}>

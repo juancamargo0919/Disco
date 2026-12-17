@@ -9,10 +9,12 @@ const { principal, secundario, oscuro } = producto.colores;
 
 export const opcionesMenu = [
   { href: "/mi-espacio", nombre: "Mis tips", icono: "💡" },
+  { href: "/mi-espacio/proyecto", nombre: "Mi proyecto", icono: "🗂️" },
   { href: "/mi-espacio/logo", nombre: "Mi logo", icono: "🎨" },
   { href: "/mi-espacio/imagenes", nombre: "Imágenes", icono: "🖼️" },
   { href: "/mi-espacio/web", nombre: "Mi web", icono: "🌐" },
   { href: "/mi-espacio/crecer", nombre: "Crecer", icono: "🚀" },
+  { href: "/mi-espacio/vender", nombre: "Dónde vender", icono: "📍" },
   { href: "/mi-espacio/guardados", nombre: "Guardados", icono: "⭐" },
   { href: "/mi-espacio/plan", nombre: "Mi plan", icono: "💳" },
 ];

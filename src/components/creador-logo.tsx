@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { producto } from "@/content/producto";
 import { guardarLogo } from "@/app/mi-espacio/acciones";
 import { contar } from "@/lib/metricas";
@@ -14,6 +14,9 @@ import {
   type EstiloLogo,
   type IconoLogo,
   type PlantillaLogo,
+  eventoArmarLogo,
+  guardadoArmarLogo,
+  type PedidoLogo,
 } from "@/content/logos";
 import { LogoSvg, dibujosIconos } from "@/components/logo";
 
@@ -185,6 +188,30 @@ export function CreadorLogo({
     icono,
     plantilla,
   });
+
+  // El socio de marketing puede cambiar el logo: llega un pedido y lo aplicamos.
+  useEffect(() => {
+    const recibir = (evento: Event) => {
+      const p = (evento as CustomEvent<PedidoLogo>).detail ?? {};
+      if (p.estilo) setEstilo(p.estilo);
+      if (p.color1) setColor1(p.color1);
+      if (p.color2) setColor2(p.color2);
+      if (p.icono) setIcono(p.icono);
+      setElegida((actual) => p.plantilla ?? actual ?? "sello");
+      setMensaje({ texto: "🎙️ Tu socio de marketing te armó este logo. Si te gusta, toca \"Elegir este logo\".", bien: true });
+    };
+    window.addEventListener(eventoArmarLogo, recibir);
+    const pendiente = sessionStorage.getItem(guardadoArmarLogo);
+    if (pendiente) {
+      sessionStorage.removeItem(guardadoArmarLogo);
+      try {
+        recibir(new CustomEvent(eventoArmarLogo, { detail: JSON.parse(pendiente) }));
+      } catch {
+        /* si viene dañado, lo ignoramos */
+      }
+    }
+    return () => window.removeEventListener(eventoArmarLogo, recibir);
+  }, []);
 
   // "Créalo por mí": Disco escoge estilo, colores, ícono y una de las 3 opciones.
   const crearPorMi = () => {

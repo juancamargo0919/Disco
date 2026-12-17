@@ -3,13 +3,14 @@
 import { createElement, useEffect } from "react";
 import Script from "next/script";
 import { usePathname, useRouter } from "next/navigation";
-import { sugerirLogo, estilosLogo } from "@/content/logos";
+import { sugerirLogo, estilosLogo, plantillasLogo, eventoArmarLogo, guardadoArmarLogo, type PedidoLogo } from "@/content/logos";
 import { eventoArmarWeb, guardadoArmarWeb, plantillasWeb, type PedidoWeb, type ProductoWeb } from "@/content/web";
 
 // El socio de marketing de Disco (agente de voz de ElevenLabs).
 // Aparece como un botón flotante abajo a la derecha.
 const agenteId = process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID;
 const rutaWeb = "/mi-espacio/web";
+const rutaLogo = "/mi-espacio/logo";
 
 type Datos = Record<string, unknown>;
 const texto = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -55,6 +56,31 @@ function armarPedido(d: Datos): PedidoWeb {
   return pedido;
 }
 
+// Convierte lo que dijo el agente en un pedido para el creador de logos.
+function armarLogo(d: Datos): PedidoLogo {
+  const dibujo = texto(d.dibujo, 80);
+  const fondo = colorValido(d.color_fondo);
+  const letras = colorValido(d.color_letras);
+  const pedido: PedidoLogo = {
+    estilo: estilosLogo.find((e) => e.id === texto(d.estilo, 20))?.id,
+    plantilla: plantillasLogo.find((p) => p.id === texto(d.forma, 20))?.id,
+    icono: dibujo ? sugerirLogo("", dibujo).icono : undefined,
+    color1: fondo || undefined,
+    color2: letras || undefined,
+  };
+  return pedido;
+}
+
+// Lleva un pedido a su pantalla: si ya está ahí, lo aplica; si no, lo guarda y navega.
+function enviarA(ruta: string, evento: string, guardado: string, pedido: unknown, ir: (r: string) => void) {
+  if (window.location.pathname === ruta) {
+    window.dispatchEvent(new CustomEvent(evento, { detail: pedido }));
+  } else {
+    sessionStorage.setItem(guardado, JSON.stringify(pedido));
+    ir(ruta);
+  }
+}
+
 export function AgenteDeVoz() {
   const ruta = usePathname();
   const router = useRouter();
@@ -67,14 +93,12 @@ export function AgenteDeVoz() {
       const detalle = (evento as CustomEvent<{ config: { clientTools?: Record<string, (p: Datos) => string> } }>).detail;
       detalle.config.clientTools = {
         armar_pagina_web: (parametros: Datos) => {
-          const pedido = armarPedido(parametros ?? {});
-          if (window.location.pathname === rutaWeb) {
-            window.dispatchEvent(new CustomEvent(eventoArmarWeb, { detail: pedido }));
-          } else {
-            sessionStorage.setItem(guardadoArmarWeb, JSON.stringify(pedido));
-            router.push(rutaWeb);
-          }
+          enviarA(rutaWeb, eventoArmarWeb, guardadoArmarWeb, armarPedido(parametros ?? {}), router.push);
           return "Listo: la página ya quedó armada en la pantalla Mi web. Dile a la persona que baje hasta 'Tus 3 diseños', toque su favorito y luego el botón 'Publicar mi web'. Si quiere cambiar algo, pregúntale qué y vuelve a usar la herramienta.";
+        },
+        cambiar_logo: (parametros: Datos) => {
+          enviarA(rutaLogo, eventoArmarLogo, guardadoArmarLogo, armarLogo(parametros ?? {}), router.push);
+          return "Listo: el logo nuevo ya se ve en la pantalla Mi logo. Dile a la persona que lo mire y, si le gusta, toque 'Elegir este logo' para guardarlo. Así también se actualiza en su página web. Si quiere otro cambio, vuelve a usar la herramienta.";
         },
       };
     };

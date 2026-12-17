@@ -1,11 +1,21 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import type { Metadata } from "next";
 import { PaginaWeb } from "@/components/web";
+import { IconoPestana } from "@/components/icono-pestana";
 import { leerPaginaPublica } from "@/lib/datos";
 
 // La página web pública de un emprendimiento, creada con Disco. Cualquiera la puede ver.
 export const instant = false;
+
+// El título de la pestaña y de los links compartidos es el nombre del emprendimiento.
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const pagina = /^[a-z0-9-]{1,50}$/.test(slug) ? await leerPaginaPublica(slug) : null;
+  if (!pagina || pagina.pausada) return { title: "Página en Disco" };
+  return { title: pagina.config.nombre, description: pagina.config.frase };
+}
 
 async function Contenido({ params }: { params: Promise<{ slug: string }> }) {
   await connection();
@@ -34,6 +44,7 @@ async function Contenido({ params }: { params: Promise<{ slug: string }> }) {
   }
   return (
     <div className="min-h-screen">
+      <IconoPestana web={pagina.config} logo={pagina.logo} />
       <PaginaWeb config={pagina.config} logo={pagina.logo} />
     </div>
   );

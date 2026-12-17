@@ -243,3 +243,8 @@ export function sugerirLogo(nombre: string, tipo: string): Omit<ConfigLogo, "pla
     Math.random() < 0.7 ? eleccion.categoria.estilo : alAzar(estilosLogo).id;
   return { nombre, estilo, color1, color2, icono: eleccion.icono.id };
 }
+
+// Lo que el socio de marketing le pide al creador de logos.
+export type PedidoLogo = Partial<Pick<ConfigLogo, "estilo" | "color1" | "color2" | "icono" | "plantilla">>;
+export const eventoArmarLogo = "disco:armar-logo";
+export const guardadoArmarLogo = "disco-armar-logo";

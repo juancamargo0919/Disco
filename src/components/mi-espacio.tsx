@@ -18,6 +18,7 @@ import { CreadorImagen } from "@/components/creador-imagen";
 import { CreadorWeb } from "@/components/creador-web";
 import type { ConfigWeb } from "@/content/web";
 import { CandadoPro, PantallaPlan } from "@/components/mi-plan";
+import { DondeVender, MiProyecto } from "@/components/mi-proyecto";
 import { LogoSvg, descargarLogo } from "@/components/logo";
 import {
   ideasLogo,
@@ -31,7 +32,7 @@ const { principal, secundario, oscuro } = producto.colores;
 const borde = `${secundario}33`;
 
 // Las 4 pantallas de Mi espacio, que se cambian con el menú.
-export type Seccion = "tips" | "logo" | "imagenes" | "web" | "crecer" | "guardados" | "plan";
+export type Seccion = "tips" | "logo" | "imagenes" | "web" | "crecer" | "guardados" | "plan" | "proyecto" | "vender";
 
 type Pestana = "tips" | "logos" | "textos" | "productos" | "materia" | "milogo";
 
@@ -252,6 +253,12 @@ export function MiEspacio({
 
       {/* Creador de logos */}
       {seccion === "plan" && <PantallaPlan plan={plan} alCambiar={setPlan} />}
+
+      {seccion === "proyecto" && !plan.esPro && <CandadoPro que="Mi proyecto" />}
+      {seccion === "proyecto" && plan.esPro &&
+        (enviado ? <MiProyecto nombre={enviado.nombre} logo={miLogo} web={webInicial} /> : <FaltaEmprendimiento que="armar tu proyecto" />)}
+
+      {seccion === "vender" && <DondeVender categoria={detectarCategoria(enviado?.nombre ?? nombre, tipo)} />}
 
       {(seccion === "logo" || seccion === "imagenes" || seccion === "web") && !plan.esPro && (
         <CandadoPro que={seccion === "logo" ? "Crear tu logo" : seccion === "imagenes" ? "Crear imágenes" : "Tu página web"} />

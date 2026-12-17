@@ -47,6 +47,10 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 - ✅ Disco Pro con prueba gratis de 7 días (pantalla Mi plan). Falta cobrar de verdad con un servicio de pagos.
 - Que el socio de marketing publique solo en el Instagram de los clientes, con su permiso (necesita aprobación de Meta).
 - Logos e imágenes más completos, con más plantillas.
+- ✅ Mi proyecto (logo + web juntos), el socio cambia el logo, logo del cliente en la pestaña de su web y link corto midisco.vercel.app.
+- ✅ Dónde vender: ferias, mercados y lugares con botón a Google Maps.
+- Varios emprendimientos en una misma cuenta.
+- Dominio propio para la web de cada cliente (por ejemplo cookielab.com).
 - Modelo de negocio: plan Gratis (tips, ideas para crecer y socio de marketing) y **Disco Pro a $9.99 al mes** o $79 al año (logos, imágenes de publicidad y página web). Cobrar de verdad queda para "Qué sigue" (necesita un servicio de pagos).
 - Videos y publicación directa en redes.
 - Chat escrito con el agente de IA dentro de la app.

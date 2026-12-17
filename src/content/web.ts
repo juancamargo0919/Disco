@@ -94,3 +94,6 @@ export function linkWhatsapp(numero: string, texto: string) {
 export const eventoArmarWeb = "disco:armar-web";
 export const guardadoArmarWeb = "disco-armar-web";
 export type PedidoWeb = Partial<Omit<ConfigWeb, "productos">> & { productos?: Partial<ProductoWeb>[] };
+
+// El link corto y bonito donde viven las páginas de los clientes.
+export const linkBase = "https://midisco.vercel.app";
