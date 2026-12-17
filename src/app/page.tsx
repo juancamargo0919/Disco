@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { AgenteDeVoz } from "@/components/agente-de-voz";
 import { producto } from "@/content/producto";
+import { fotosEmprendimientos } from "@/content/fotos";
+import { FotoConCredito } from "@/components/foto-con-credito";
 import {
   BotonEmpieza,
   BotonEmpiezaConSesion,
@@ -101,6 +103,17 @@ export default function Home() {
               👉 Pruébalo ya: toca “Hablar con mi socio” abajo a la derecha.
             </p>
             <p className="mt-2 text-sm font-semibold text-white/70">{producto.agente.pronto}</p>
+          </div>
+        </section>
+
+        {/* Emprendimientos como el tuyo (fotos reales de Openverse) */}
+        <section className="pb-10 pt-20">
+          <h2 className="mb-2 text-3xl font-extrabold md:text-4xl">Para emprendimientos como el tuyo</h2>
+          <p className="mb-8 text-lg text-muted">Galletas, postres, accesorios, cosas hechas a mano… Disco te da tips para cada uno.</p>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            {fotosEmprendimientos.map((f) => (
+              <FotoConCredito key={f.archivo} foto={f} />
+            ))}
           </div>
         </section>
 
