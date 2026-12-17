@@ -8,10 +8,10 @@ import { leerMisDatos } from "@/lib/datos";
 // Son modelos rápidos y sin "pensar en voz alta", para que Dani responda en segundos.
 const CEREBROS = [
   "google/gemma-4-31b-it:free",
-  "nvidia/nemotron-3.5-lightning:free",
   "google/gemma-4-26b-a4b-it:free",
   "z-ai/glm-5.3:free",
   "openrouter/free",
+  "recursive/flint-v1.1:free",
 ];
 
 export type MensajeChat = { rol: "yo" | "disco"; texto: string };
@@ -56,15 +56,20 @@ export async function preguntarADisco(historial: MensajeChat[]): Promise<string>
   }));
 
   const cuerpo = {
-    max_tokens: 400,
+    // Espacio de sobra: algunos modelos "piensan" antes de responder y si no les alcanza, responden vacío.
+    max_tokens: 1500,
+    reasoning: { effort: "low", exclude: true },
     temperature: 0.6,
     messages: [{ role: "system", content: instrucciones(emprendimiento) }, ...mensajes],
   };
 
   // Probamos los cerebros uno por uno: si uno está ocupado o responde vacío, pasamos al siguiente.
   const inicio = Date.now();
-  for (const modelo of CEREBROS) {
-    const quedan = 28000 - (Date.now() - inicio);
+  // Dos vueltas: los modelos gratis se saturan unos segundos y luego vuelven a responder.
+  const intentos = [...CEREBROS, ...CEREBROS];
+  for (const [i, modelo] of intentos.entries()) {
+    if (i === CEREBROS.length) await new Promise((listo) => setTimeout(listo, 1500));
+    const quedan = 40000 - (Date.now() - inicio);
     if (quedan < 3000) break;
     try {
       const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -75,7 +80,7 @@ export async function preguntarADisco(historial: MensajeChat[]): Promise<string>
           "X-Title": "Disco",
         },
         body: JSON.stringify({ ...cuerpo, model: modelo }),
-        signal: AbortSignal.timeout(Math.min(12000, quedan)),
+        signal: AbortSignal.timeout(Math.min(15000, quedan)),
       });
       if (!r.ok) {
         const error = (await r.text()).slice(0, 300);
