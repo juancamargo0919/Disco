@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { producto } from "@/content/producto";
 import { MenuEspacio } from "@/components/menu-espacio";
 import { MiEspacio, type Seccion } from "@/components/mi-espacio";
 import { leerMisDatos } from "@/lib/datos";
+import { darBienvenida } from "@/lib/bienvenida";
 
 // Trae de Supabase el emprendimiento, las ⭐ y el logo de esta persona, en cada visita.
 async function EspacioConDatos({ userId, seccion }: { userId: string; seccion: Seccion }) {
@@ -36,6 +37,8 @@ export async function PaginaEspacio({
 }) {
   await connection();
   const { user } = await withAuth({ ensureSignedIn: true });
+  // Si es la primera vez que esta persona abre su espacio, le llega la bienvenida (sin hacer esperar la página).
+  after(() => darBienvenida(user));
   const { principal, secundario, oscuro } = producto.colores;
   const nombre = user.firstName || "emprendedor";
 
