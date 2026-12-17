@@ -64,6 +64,6 @@ Preguntas frecuentes:
 
 ## Mejora del 17 de diciembre
 
-- Cerebro nuevo: Gemini 3.5 Flash (antes deepseek flash), más pilo en español y usando herramientas.
+- Cerebro nuevo: Gemini 3.8 Flash, con Gemini 3.5 Flash de respaldo (antes deepseek flash), más pilo en español y usando herramientas.
 - Regla de oro: si piden logo o web, Sofía los CREA con sus herramientas, no los describe.
 - Recuerda lo que le contaron, hace cuentas de precios con números reales y manda a Dani si quieren escribir.
