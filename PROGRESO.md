@@ -13,7 +13,7 @@ Las skills de cada capa actualizan este archivo. Escribe `/mi-progreso` para ver
 - [x] Capa 6 · Tu video (HyperFrames) — video de 60 s en video/renders/disco-video.mp4 (problema → solución, pantallas reales con datos de ejemplo)
 - [x] Capa 7 · Correos (Resend) — bienvenida al entrar (una sola vez) y avisos al dueño; enviada el 17 dic
 - [x] Capa 8 · Imágenes (Openverse) — 5 fotos con crédito en la landing
-- [x] Capa 9 · Agente con IA gratis (OpenRouter) — Dani, chat por texto en Mi espacio (modelo openrouter/free, llave secreta en Vercel)
+- [x] Capa 9 · Agente con IA gratis (OpenRouter) — Dani, chat por texto en Mi espacio (5 modelos gratis :free con respaldo, 6 preguntas rápidas, llave secreta en Vercel)
 
 ## Link publicado
 
