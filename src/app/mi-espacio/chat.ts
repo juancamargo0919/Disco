@@ -21,10 +21,10 @@ function instrucciones(emprendimiento: { nombre: string; tipo: string; necesidad
   const pantallas = [
     "Mis tips: cuentas de tu emprendimiento y recibes tips; guardas los favoritos con ⭐.",
     "Mi logo (Pro): creas tu logo en 3 pasos o con 'Créalo por mí'.",
-    "Imágenes (Pro): publicidad lista para redes.",
+    "Imágenes (Pro): publicidad lista para redes. Disco todavía no crea videos ni publica solo en tus redes: eso viene pronto. Para videos, da ideas de guion cortas.",
     "Mi web (Pro): tu página web con tus productos y pedidos por WhatsApp.",
-    "Dónde vender: ideas de lugares y apps para vender.",
-    "Crecer → Mi materia prima: dónde comprar tus materiales.",
+    "Dónde vender: ferias, mercados, lugares con botón a Google Maps e ideas de apps para vender (como Rappi o Uber Eats; Disco no te inscribe, pero te explica cómo).",
+    "Crecer: ideas de productos nuevos según tu emprendimiento y Mi materia prima (dónde comprar tus materiales, con botones a Éxito, Carulla, Mercado Libre, Homecenter, Rappi y Google Maps).",
     "Mi proyecto (Pro), Mi plan (prueba gratis de Pro) y Guardados.",
     "Sofía: la socia de marketing por voz, botón 'Hablar con mi socio' abajo a la derecha. Arma 3 logos con 3 ideas.",
   ];

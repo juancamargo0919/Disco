@@ -38,8 +38,8 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 
 ## Qué sigue (fuera del MVP)
 - ✅ Vender en internet: página web con link propio y pedidos por WhatsApp (pantalla Mi web, la arma el socio de marketing).
-- Recibir pedidos por Rappi, Uber Eats y otras apps en un solo lugar.
-- Que Disco maneje las redes sociales y cree videos.
+- Recibir pedidos por Rappi, Uber Eats y otras apps en un solo lugar. (Hoy Dani y Sofía explican cómo inscribirse.)
+- Que Disco maneje las redes sociales y cree videos. (Hoy Dani y Sofía dan guiones de video y textos para publicar.)
 - ✅ Crear publicidad lista para publicar (pantalla Imágenes).
 - ✅ Ideas de productos nuevos (ya en Mi espacio).
 - ✅ Dónde comprar la materia prima (ya en Mi espacio).
@@ -55,7 +55,7 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 - Dominio propio para la web de cada cliente (por ejemplo cookielab.com).
 - Modelo de negocio: plan Gratis (tips, ideas para crecer y socio de marketing) y **Disco Pro a $9.99 al mes** o $79 al año (logos, imágenes de publicidad y página web). Cobrar de verdad queda para "Qué sigue" (necesita un servicio de pagos).
 - Videos y publicación directa en redes.
-- Chat escrito con el agente de IA dentro de la app.
+- ✅ Chat escrito con IA dentro de la app: Dani, con 6 preguntas rápidas.
 - Comunidad de emprendedores.
 - Retos semanales para hacer crecer el negocio.
 

@@ -7,6 +7,16 @@ import { preguntarADisco, type MensajeChat } from "@/app/mi-espacio/chat";
 const saludo =
   "¡Hola! Soy Dani, el chat de Disco ✍️. Escríbeme tu duda sobre tu emprendimiento o sobre cómo usar Disco y te respondo cortico.";
 
+// Preguntas rápidas: lo que más piden los emprendedores. Un toque y Dani responde.
+const rapidas = [
+  "🛒 Ayúdame a vender en internet",
+  "🛵 ¿Cómo vendo por Rappi o Uber Eats?",
+  "📱 Ayúdame con mis redes y videos",
+  "📣 Ayúdame a crear publicidad",
+  "💡 Dame ideas de productos nuevos",
+  "🧺 ¿Dónde compro mi materia prima?",
+];
+
 // Chat por texto con IA gratis (OpenRouter). Abajo a la izquierda, para no chocar con Sofía.
 export function ChatDisco() {
   const { principal, secundario, oscuro } = producto.colores;
@@ -16,8 +26,8 @@ export function ChatDisco() {
   const [pensando, iniciar] = useTransition();
   const lista = useRef<HTMLDivElement>(null);
 
-  function enviar() {
-    const pregunta = texto.trim();
+  function enviar(rapida?: string) {
+    const pregunta = (rapida ?? texto).trim();
     if (!pregunta || pensando) return;
     const nuevos: MensajeChat[] = [...mensajes, { rol: "yo", texto: pregunta }];
     setMensajes(nuevos);
@@ -63,6 +73,21 @@ export function ChatDisco() {
             {m.texto}
           </p>
         ))}
+        {mensajes.length === 1 && !pensando && (
+          <div className="mt-1 flex flex-wrap gap-2">
+            {rapidas.map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => enviar(r)}
+                className="rounded-full border-2 px-3 py-1 text-left text-xs font-bold transition hover:scale-105"
+                style={{ borderColor: secundario, color: secundario }}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+        )}
         {pensando && <p className="self-start text-sm text-muted">Dani está escribiendo…</p>}
       </div>
       <form
