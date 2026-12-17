@@ -17,7 +17,7 @@ export const opcionesMenu = [
 ];
 
 // El menú de Mi espacio: un botón ☰ que abre un panel con letras grandes.
-// En celular el panel ocupa toda la pantalla; en computador sale por la derecha.
+// El panel sale desde la derecha, en celular y en computador.
 export function MenuEspacio() {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
@@ -49,15 +49,15 @@ export function MenuEspacio() {
 
       {abierto && (
         <div className="fixed inset-0 z-50 flex justify-end">
-          {/* Fondo oscuro: al tocarlo se cierra (solo se ve en computador) */}
+          {/* Fondo oscuro: al tocarlo se cierra */}
           <button
             type="button"
             aria-label="Cerrar menú"
             onClick={() => setAbierto(false)}
-            className="absolute inset-0 hidden bg-black/40 md:block"
+            className="menu-fondo absolute inset-0 bg-black/40"
           />
           <div
-            className="relative flex h-full w-full flex-col overflow-y-auto bg-white px-6 py-6 shadow-2xl md:max-w-md md:px-10"
+            className="menu-panel relative flex h-full w-[85%] max-w-md flex-col overflow-y-auto bg-white px-6 py-6 shadow-2xl md:px-10"
             style={{ color: oscuro }}
           >
             <div className="flex items-center justify-between border-b-2 pb-6" style={{ borderColor: `${secundario}22` }}>
@@ -75,7 +75,7 @@ export function MenuEspacio() {
               </button>
             </div>
             <nav className="mt-8 flex flex-col gap-6" aria-label="Menú de Mi espacio">
-              <Link href="/" onClick={() => setAbierto(false)} className="text-4xl font-extrabold transition hover:opacity-70">
+              <Link href="/" onClick={() => setAbierto(false)} className="text-3xl font-extrabold transition hover:opacity-70 md:text-4xl">
                 Inicio
               </Link>
               {opcionesMenu.map((o) => {
@@ -86,7 +86,7 @@ export function MenuEspacio() {
                     href={o.href}
                     onClick={() => setAbierto(false)}
                     aria-current={activa ? "page" : undefined}
-                    className="text-4xl font-extrabold transition hover:opacity-70"
+                    className="text-3xl font-extrabold transition hover:opacity-70 md:text-4xl"
                     style={activa ? { color: secundario } : undefined}
                   >
                     {o.nombre}
