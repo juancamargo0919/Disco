@@ -61,3 +61,9 @@ Preguntas frecuentes:
 - ¿Cómo quito algo de mis guardados? Vuelve a tocar la estrella.
 - ¿Alguien más puede ver lo que guardo? No, cada persona ve solo lo suyo.
 - ¿Disco crea logos, imágenes y páginas web? Sí, con Disco Pro: en las pantallas Mi logo, Imágenes y Mi web. Eliges estilo, colores e ícono y ves 3 opciones.
+
+## Mejora del 17 de diciembre
+
+- Cerebro nuevo: Gemini 3.5 Flash (antes deepseek flash), más pilo en español y usando herramientas.
+- Regla de oro: si piden logo o web, Sofía los CREA con sus herramientas, no los describe.
+- Recuerda lo que le contaron, hace cuentas de precios con números reales y manda a Dani si quieren escribir.
