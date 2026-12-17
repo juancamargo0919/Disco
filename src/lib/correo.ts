@@ -37,7 +37,7 @@ async function enviar(clave: string, para: string, asunto: string, html: string)
 }
 
 // El link de Disco al que lleva el botón del correo.
-const linkDisco = "https://midisco.vercel.app/mi-espacio";
+const linkDisco = "https://disco-r3vb.vercel.app/mi-espacio";
 
 // Correo de bienvenida para quien se registra en Disco. Se manda una sola vez por persona.
 export async function enviarBienvenida(correo: string, nombre: string | null) {
