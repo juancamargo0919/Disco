@@ -9,7 +9,8 @@ export type EventoDisco =
   | "logo_descargado"
   | "imagen_descargada"
   | "web_publicada"
-  | "prueba_pro_activada";
+  | "prueba_pro_activada"
+  | "tips_ia_creados";
 
 export function contar(evento: EventoDisco, datos?: Record<string, string>) {
   posthog.capture(evento, datos);

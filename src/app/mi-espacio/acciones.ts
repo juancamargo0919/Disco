@@ -8,6 +8,7 @@ import { todaLaMateriaPrima, todasLasIdeasProductos } from "@/content/crecer";
 import { crearSlug, limpiarWeb, type ConfigWeb } from "@/content/web";
 import { limpiarLogo, type ConfigLogo } from "@/content/logos";
 import { avisarAlDueno } from "@/lib/correo";
+import { limpiarTipIA } from "@/content/tips-ia";
 import { leerPlan, type Emprendimiento, type MiPlan, type TipoGuardado } from "@/lib/datos";
 
 // Guarda (o actualiza) el emprendimiento de quien inició sesión.
@@ -42,9 +43,11 @@ const catalogo: Record<TipoGuardado, { id: string }[]> = {
 };
 
 // Pone o quita la ⭐ de un tip, idea de logo o texto. Devuelve si quedó guardado.
-export async function alternarGuardado(itemId: string, tipo: TipoGuardado) {
+// Los tips que crea la IA (id "ia-…") se guardan con su título y su texto.
+export async function alternarGuardado(itemId: string, tipo: TipoGuardado, contenido?: { titulo: string; texto: string }) {
   const { user } = await withAuth({ ensureSignedIn: true });
-  if (!catalogo[tipo]?.some((item) => item.id === itemId)) {
+  const tipIA = tipo === "tip" && /^ia-[a-z0-9]{1,13}$/.test(itemId) ? limpiarTipIA(contenido) : null;
+  if (!tipIA && !catalogo[tipo]?.some((item) => item.id === itemId)) {
     throw new Error("Ese elemento no existe.");
   }
   const supabase = supabaseServidor();
@@ -59,7 +62,7 @@ export async function alternarGuardado(itemId: string, tipo: TipoGuardado) {
 
   const { error: errorInsertar } = await supabase
     .from("guardados")
-    .upsert({ user_id: user.id, item_id: itemId, tipo }, { onConflict: "user_id,item_id", ignoreDuplicates: true });
+    .upsert({ user_id: user.id, item_id: itemId, tipo, ...(tipIA ?? {}) }, { onConflict: "user_id,item_id", ignoreDuplicates: true });
   if (errorInsertar) throw errorInsertar;
   return true;
 }

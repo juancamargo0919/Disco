@@ -3,16 +3,7 @@
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { producto } from "@/content/producto";
 import { leerMisDatos } from "@/lib/datos";
-
-// Cerebros gratis, en orden: si el primero está ocupado, Dani prueba el siguiente.
-// Son modelos rápidos y sin "pensar en voz alta", para que Dani responda en segundos.
-const CEREBROS = [
-  "google/gemma-4-31b-it:free",
-  "google/gemma-4-26b-a4b-it:free",
-  "z-ai/glm-5.3:free",
-  "openrouter/free",
-  "recursive/flint-v1.1:free",
-];
+import { preguntarIA } from "@/lib/ia";
 
 export type MensajeChat = { rol: "yo" | "disco"; texto: string };
 
@@ -45,59 +36,16 @@ function instrucciones(emprendimiento: { nombre: string; tipo: string; necesidad
 
 export async function preguntarADisco(historial: MensajeChat[]): Promise<string> {
   const { user } = await withAuth({ ensureSignedIn: true });
-  const clave = process.env.OPENROUTER_API_KEY;
-  if (!clave) return "Estoy descansando un momento 😴. Mientras tanto, habla con Sofía abajo a la derecha.";
-
   const { emprendimiento } = await leerMisDatos(user.id);
   // Solo los últimos mensajes, cortos, para no gastar cupo.
   const mensajes = historial.slice(-8).map((m) => ({
-    role: m.rol === "yo" ? "user" : "assistant",
+    role: m.rol === "yo" ? ("user" as const) : ("assistant" as const),
     content: m.texto.slice(0, 500),
   }));
 
-  const cuerpo = {
-    // Espacio de sobra: algunos modelos "piensan" antes de responder y si no les alcanza, responden vacío.
-    max_tokens: 1500,
-    reasoning: { effort: "low", exclude: true },
-    temperature: 0.6,
-    messages: [{ role: "system", content: instrucciones(emprendimiento) }, ...mensajes],
-  };
-
-  // Probamos los cerebros uno por uno: si uno está ocupado o responde vacío, pasamos al siguiente.
-  const inicio = Date.now();
-  // Dos vueltas: los modelos gratis se saturan unos segundos y luego vuelven a responder.
-  const intentos = [...CEREBROS, ...CEREBROS];
-  for (const [i, modelo] of intentos.entries()) {
-    if (i === CEREBROS.length) await new Promise((listo) => setTimeout(listo, 1500));
-    const quedan = 40000 - (Date.now() - inicio);
-    if (quedan < 3000) break;
-    try {
-      const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${clave}`,
-          "Content-Type": "application/json",
-          "X-Title": "Disco",
-        },
-        body: JSON.stringify({ ...cuerpo, model: modelo }),
-        signal: AbortSignal.timeout(Math.min(15000, quedan)),
-      });
-      if (!r.ok) {
-        const error = (await r.text()).slice(0, 300);
-        console.error(`[OpenRouter] ${modelo} →`, r.status, error);
-        // Cupo diario de la cuenta agotado: ningún otro cerebro va a funcionar hoy.
-        if (r.status === 402 || /per-day|per day|daily/i.test(error)) {
-          return "Hoy ya respondí muchas preguntas y se me acabó el cupo gratis 🙈. Vuelve mañana o habla con Sofía abajo a la derecha.";
-        }
-        continue;
-      }
-      const datos = await r.json();
-      const texto: string | undefined = datos?.choices?.[0]?.message?.content;
-      if (texto?.trim()) return texto.trim();
-      console.error(`[OpenRouter] ${modelo} respondió vacío`);
-    } catch (e) {
-      console.error(`[OpenRouter] ${modelo} no respondió:`, e);
-    }
-  }
+  const r = await preguntarIA([{ role: "system", content: instrucciones(emprendimiento) }, ...mensajes]);
+  if (r.ok) return r.texto;
+  if (r.motivo === "sin-clave") return "Estoy descansando un momento 😴. Mientras tanto, habla con Sofía abajo a la derecha.";
+  if (r.motivo === "cupo") return "Hoy ya respondí muchas preguntas y se me acabó el cupo gratis 🙈. Vuelve mañana o habla con Sofía abajo a la derecha.";
   return "Uy, todos mis cerebros gratis están ocupados ahorita 😅. Intenta otra vez en un minuto o habla con Sofía abajo a la derecha.";
 }

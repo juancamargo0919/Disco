@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { producto } from "@/content/producto";
 import { alternarGuardado, guardarEmprendimiento } from "@/app/mi-espacio/acciones";
+import { crearTipsConIA } from "@/app/mi-espacio/tips-ia";
+import type { TipIA } from "@/content/tips-ia";
 import type { Emprendimiento, MiPlan, TipoGuardado } from "@/lib/datos";
 import { contar } from "@/lib/metricas";
 import { detectarCategoria, type ConfigLogo } from "@/content/logos";
@@ -96,6 +98,7 @@ export function MiEspacio({
   seccion,
   emprendimientoInicial,
   guardadosIniciales,
+  tipsIAGuardados = [],
   logoInicial,
   webInicial,
   planInicial,
@@ -103,6 +106,7 @@ export function MiEspacio({
 }: {
   emprendimientoInicial: Emprendimiento | null;
   guardadosIniciales: string[];
+  tipsIAGuardados?: TipIA[];
   logoInicial: ConfigLogo | null;
   webInicial: { slug: string; config: ConfigWeb } | null;
   planInicial: MiPlan;
@@ -128,14 +132,46 @@ export function MiEspacio({
   const logoRef = useRef<SVGSVGElement>(null);
   const [plan, setPlan] = useState<MiPlan>(planInicial);
 
+  // Tips que crea la IA para este emprendimiento (null = todavía no llegan).
+  const [tipsIA, setTipsIA] = useState<TipIA[] | null>(null);
+  const [falloIA, setFalloIA] = useState(false);
+  const [pensandoTips, iniciarTips] = useTransition();
+  const [misTipsIA, setMisTipsIA] = useState<TipIA[]>(tipsIAGuardados);
+  const vistos = useRef<string[]>([]);
+
+  const pedirTips = () => {
+    iniciarTips(async () => {
+      setFalloIA(false);
+      const nuevos = await crearTipsConIA(vistos.current).catch(() => null);
+      if (nuevos) {
+        vistos.current.push(...nuevos.map((t) => t.titulo));
+        setTipsIA(nuevos);
+        contar("tips_ia_creados", { cuantos: String(nuevos.length) });
+      } else {
+        setFalloIA(true);
+      }
+    });
+  };
+
+  // Apenas sabemos de qué es su emprendimiento, la IA le crea sus tips.
+  const nombreEnviado = enviado?.nombre;
+  const necesidadEnviada = enviado?.necesidad;
+  useEffect(() => {
+    if (seccion === "tips" && nombreEnviado) {
+      vistos.current = [];
+      pedirTips();
+    }
+  }, [seccion, nombreEnviado, necesidadEnviada]);
+
   // Pone o quita la estrella: se ve al instante y se guarda en Supabase.
-  const alternar = (id: string, tipoItem: TipoGuardado) => {
+  const alternar = (id: string, tipoItem: TipoGuardado, tipIA?: TipIA) => {
     const estaba = guardados.includes(id);
+    if (tipIA && !estaba) setMisTipsIA((a) => (a.some((t) => t.id === id) ? a : [...a, tipIA]));
     if (!estaba) contar("tip_guardado", { tipo: tipoItem, item: id });
     setGuardados((actuales) =>
       estaba ? actuales.filter((g) => g !== id) : [...actuales, id],
     );
-    alternarGuardado(id, tipoItem).catch(() => {
+    alternarGuardado(id, tipoItem, tipIA && { titulo: tipIA.titulo, texto: tipIA.texto }).catch(() => {
       // Si falla, deshacemos el cambio.
       setGuardados((actuales) =>
         estaba ? [...actuales, id] : actuales.filter((g) => g !== id),
@@ -147,7 +183,7 @@ export function MiEspacio({
   const tipsDeMiNecesidad = enviado ? tips.filter((t) => t.categoria === enviado.necesidad) : [];
 
   const guardadosPorPestana = {
-    tips: tips.filter((t) => guardados.includes(t.id)),
+    tips: [...tips, ...misTipsIA].filter((t) => guardados.includes(t.id)),
     logos: ideasLogo.filter((l) => guardados.includes(l.id)),
     textos: textosRedes.filter((t) => guardados.includes(t.id)),
     productos: todasLasIdeasProductos.filter((p) => guardados.includes(p.id)),
@@ -293,18 +329,55 @@ export function MiEspacio({
       {/* Resultados */}
       {seccion === "tips" && enviado && (
         <section>
-          <h2 className="mb-1 text-2xl font-extrabold">Tips para {enviado.nombre} 💡</h2>
-          <p className="mb-5 text-muted">Toca la ☆ para guardar los que más te sirvan.</p>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="mb-1 text-2xl font-extrabold">Tips para {enviado.nombre} 💡</h2>
+              <p className="text-muted">
+                {pensandoTips
+                  ? "🤖 La IA está pensando tips nuevos para tu negocio…"
+                  : "Creados por la IA solo para ti. Toca la ☆ para guardar los que más te sirvan."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={pedirTips}
+              disabled={pensandoTips}
+              className="rounded-full px-5 py-2 font-extrabold shadow transition hover:scale-105 disabled:opacity-50"
+              style={{ background: principal, color: oscuro }}
+            >
+              {pensandoTips ? "Pensando…" : "🔄 Dame otros tips"}
+            </button>
+          </div>
+          {falloIA && !pensandoTips && (
+            <p className="mb-4 rounded-2xl p-4 text-sm" style={{ background: `${principal}26` }}>
+              La IA está muy ocupada ahorita 😅. Mientras tanto, aquí tienes unos tips. Toca “Dame otros tips” en un
+              minuto para que la IA te cree los tuyos.
+            </p>
+          )}
           <div className="grid gap-4 md:grid-cols-2">
-            {tipsDeMiNecesidad.map((t) => (
-              <Tarjeta
-                key={t.id}
-                titulo={t.titulo}
-                texto={t.texto}
-                guardado={guardados.includes(t.id)}
-                alTocar={() => alternar(t.id, "tip")}
-              />
-            ))}
+            {pensandoTips && !tipsIA
+              ? [0, 1, 2, 3].map((i) => (
+                  <div key={i} className="h-28 animate-pulse rounded-2xl" style={{ background: `${principal}26` }} />
+                ))
+              : tipsIA && !falloIA
+                ? tipsIA.map((t) => (
+                    <Tarjeta
+                      key={t.id}
+                      titulo={t.titulo}
+                      texto={t.texto}
+                      guardado={guardados.includes(t.id)}
+                      alTocar={() => alternar(t.id, "tip", t)}
+                    />
+                  ))
+                : tipsDeMiNecesidad.map((t) => (
+                    <Tarjeta
+                      key={t.id}
+                      titulo={t.titulo}
+                      texto={t.texto}
+                      guardado={guardados.includes(t.id)}
+                      alTocar={() => alternar(t.id, "tip")}
+                    />
+                  ))}
           </div>
 
           <h3 className="mb-4 mt-8 text-xl font-bold">🎨 Ideas de logo</h3>

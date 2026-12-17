@@ -43,7 +43,7 @@ export async function leerMisDatos(userId: string) {
       .select("nombre, tipo, necesidad, materias")
       .eq("user_id", userId)
       .maybeSingle(),
-    supabase.from("guardados").select("item_id").eq("user_id", userId),
+    supabase.from("guardados").select("item_id, titulo, texto").eq("user_id", userId),
     supabase
       .from("logos")
       .select("nombre, estilo, color1, color2, icono, plantilla")
@@ -61,6 +61,10 @@ export async function leerMisDatos(userId: string) {
     emprendimiento: emp.data ? { nombre: emp.data.nombre, tipo: emp.data.tipo, necesidad: emp.data.necesidad as Necesidad } : null,
     materias: (emp.data?.materias as string[] | null) ?? [],
     guardados: (guard.data ?? []).map((g) => g.item_id as string),
+    // Tips creados por la IA que esta persona guardó (traen su propio texto).
+    tipsIA: (guard.data ?? [])
+      .filter((g) => g.titulo && g.texto)
+      .map((g) => ({ id: g.item_id as string, titulo: g.titulo as string, texto: g.texto as string })),
     logo: (logo.data as ConfigLogo | null) ?? null,
     web: web.data ? { slug: web.data.slug as string, config: web.data.datos as ConfigWeb } : null,
     plan: calcularPlan(plan.data),
