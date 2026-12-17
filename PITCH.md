@@ -36,8 +36,8 @@ Ya con la sesión abierta en **Mi espacio**, en este orden:
 
 ## 5. Qué sigue (20 s)
 
-- "Los tips, Dani y Sofía son **gratis**. Con **Disco Pro**, a **$9.99 al mes** con 7 días gratis, creas tu logo, tu publicidad y tu página web."
-- "Lo que viene: cobrar Disco Pro con tarjeta, recibir pedidos de **Rappi y Uber Eats**, y que Disco **cree videos y publique en tu Instagram**, con tu permiso."
+- "Los tips, Dani y Sofía son **gratis**. Con **Disco Pro**, a **$9.99 al mes**, creas tu logo, tu publicidad y tu página web."
+- "Lo que viene: cobrar Disco Pro con tarjeta y que Disco **cree videos y publique en tu Instagram**, con tu permiso."
 - Cierre: "Disco: **tu idea merece crecer**. ¡Gracias!" 🚀
 
 ---
@@ -72,7 +72,7 @@ Ya con la sesión abierta en **Mi espacio**, en este orden:
 ## Preguntas que te pueden hacer (responde en 20 s)
 
 - **"¿En qué se diferencia de buscar en Google o preguntarle a ChatGPT?"** → "Disco ya sabe de qué es tu negocio: los tips, los logos y la web son para **ti**. Y todo queda guardado en un solo lugar."
-- **"¿Cuánto cuesta?"** → "Los tips, Dani y Sofía son **gratis**. **Disco Pro** cuesta **$9.99 al mes** (o $79 al año), con 7 días de prueba gratis."
+- **"¿Cuánto cuesta?"** → "Los tips, Dani y Sofía son **gratis**. **Disco Pro** cuesta **$9.99 al mes** (o $79 al año)."
 - **"¿Mis datos están seguros?"** → "Sí. Entras con tu cuenta, cada persona ve solo lo suyo y las claves secretas no están en el código."
 - **"¿Cómo sabes si la gente lo usa?"** → "Con PostHog mido cuántos entran, cuántos cuentan su emprendimiento y cuántos guardan tips."
 - **"¿Cuál es la diferencia entre Dani y Sofía?"** → "Sofía es para **hablar** y crea logos y webs. Dani es para **escribir** cuando no puedes hablar en voz alta."
