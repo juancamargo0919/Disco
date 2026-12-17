@@ -19,7 +19,7 @@
 
 Ya con la sesión abierta en **Mi espacio**, en este orden:
 
-1. **Mis tips** (15 s): "Le conté a Disco de qué es mi emprendimiento y me da tips hechos para mí. Toco la ⭐ y queda guardado."
+1. **Mis tips** (15 s): "Le conté a Disco de qué es mi emprendimiento y **la IA me crea tips en vivo**, solo para mi negocio. Si quiero más, toco **Dame otros tips**. Toco la ⭐ y queda guardado."
 2. **Dani** (15 s): "Si tengo una duda, le escribo a **Dani**, el chat de Disco." → abre Dani y toca el botón **💡 Dame ideas de productos nuevos**.
    - Mientras responde, di: "Ya trae preguntas rápidas: vender en internet, publicidad, dónde comprar materia prima…"
 3. **Crecer y Dónde vender** (10 s): "Y aquí tengo ideas de productos, dónde comprar mi materia prima y ferias para vender, con botón a Google Maps."
