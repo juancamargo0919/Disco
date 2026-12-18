@@ -65,7 +65,7 @@ export function PaginaWeb({
       navTexto: oscuro,
     },
     tarjetas: {
-      fondo: `linear-gradient(${color1}1a, ${color1}1a), #FFFFFF`,
+      fondo: `linear-gradient(${claro}14, ${claro}14), #FFFFFF`,
       texto: oscuro,
       suave: "#FFFFFF",
       heroFondo: "transparent",
@@ -293,56 +293,85 @@ export function PaginaWeb({
       </a>
     ) : null;
 
-  const encabezado = ({ antetitulo, texto, centrado }: { antetitulo: string; texto: string; centrado?: boolean }) => (
-    <div className={`mb-10 ${centrado ? "text-center" : ""}`}>
-      <span
-        className="mb-3 inline-block px-4 py-1 text-xs font-extrabold uppercase tracking-widest"
-        style={{ background: t.acento, color: t.acentoTexto, borderRadius: pildora }}
-      >
+  // Color de los textos pequeños de arriba de cada título (que siempre se lean bien).
+  const tintaAcento = config.plantilla === "vitrina" ? claro : luz(color1) > 0.75 ? oscuro : color1;
+  const encabezado = ({
+    antetitulo,
+    texto,
+    sub,
+    centrado,
+  }: {
+    antetitulo: string;
+    texto: string;
+    sub?: string;
+    centrado?: boolean;
+  }) => (
+    <div className={`mb-12 ${centrado ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}`}>
+      <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.25em]" style={{ color: tintaAcento }}>
         {antetitulo}
-      </span>
-      <h2 className="text-4xl @3xl:text-5xl" style={titulo}>
+      </p>
+      <h2 className="text-3xl @3xl:text-5xl" style={titulo}>
         {texto}
       </h2>
+      {sub && <p className="mt-4 text-lg opacity-70">{sub}</p>}
     </div>
   );
 
-  // Dibujo de la portada: un círculo grande con el ícono, burbujas y el precio del favorito.
+  // Vitrina de la portada: una tarjeta elegante con el producto estrella y su precio.
   const composicion = () => (
-    <div className="relative mx-auto aspect-square w-full max-w-[420px]">
+    <div className="relative mx-auto w-full max-w-[440px]">
       <span
-        className="absolute inset-[8%]"
-        style={{ background: config.plantilla === "vitrina" ? color1 : t.contraste, borderRadius: redondo === 0 ? 0 : "50%", transform: "rotate(-6deg)" }}
+        aria-hidden
+        className="absolute -inset-6 opacity-40 blur-3xl"
+        style={{ background: `radial-gradient(circle at 30% 30%, ${color1}, transparent 60%), radial-gradient(circle at 70% 70%, ${color2}, transparent 60%)` }}
       />
-      <span
-        className="absolute inset-[14%] flex items-center justify-center"
-        style={{ background: config.plantilla === "clasica" ? "#FFFFFF" : color1, borderRadius: redondo === 0 ? 0 : "50%" }}
+      <div
+        className="relative overflow-hidden shadow-2xl"
+        style={{ background: config.plantilla === "vitrina" ? "#1B1B1B" : "#FFFFFF", color: config.plantilla === "vitrina" ? "#FFFFFF" : oscuro, borderRadius: Math.min(redondo, 32) }}
       >
-        <Icono size={170} color={config.plantilla === "clasica" ? oscuro : color2} strokeWidth={e.trazo} />
-      </span>
-      <span
-        className="absolute left-0 top-[6%] flex h-20 w-20 items-center justify-center shadow-lg"
-        style={{ background: "#FFFFFF", borderRadius: redondo === 0 ? 4 : 9999 }}
-      >
-        <Corazon size={38} color={oscuro} strokeWidth={e.trazo} />
-      </span>
-      <span
-        className="absolute bottom-[10%] left-[2%] flex h-16 w-16 items-center justify-center shadow-lg"
-        style={{ background: t.contraste, borderRadius: redondo === 0 ? 4 : 9999 }}
-      >
-        <Estrella size={30} color={t.contrasteTexto} strokeWidth={e.trazo} />
-      </span>
-      {estrella.precio && (
-        <span
-          className="absolute right-0 top-[58%] flex flex-col items-center px-5 py-3 shadow-xl"
-          style={{ background: "#FFFFFF", color: oscuro, borderRadius: redondo === 0 ? 4 : 24, transform: "rotate(8deg)" }}
+        <div
+          className="relative flex aspect-[4/3] items-center justify-center"
+          style={{ background: `linear-gradient(135deg, ${color1}, ${color1}cc 55%, ${color2}66)` }}
         >
-          <span className="text-xs font-bold uppercase opacity-70">Desde</span>
-          <span className="text-2xl font-extrabold">{estrella.precio}</span>
+          <span aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-20" style={{ background: color2 }} />
+          <span aria-hidden className="absolute -bottom-12 -left-8 h-32 w-32 rounded-full opacity-15" style={{ background: "#FFFFFF" }} />
+          <Icono size={140} color={color2} strokeWidth={e.trazo} />
+          <span
+            className="absolute left-4 top-4 px-3 py-1 text-xs font-extrabold shadow"
+            style={{ background: "#FFFFFF", color: oscuro, borderRadius: pildora }}
+          >
+            ⭐ El más pedido
+          </span>
+        </div>
+        <div className="p-6">
+          <p className="text-2xl" style={titulo}>
+            {estrella.nombre}
+          </p>
+          {estrella.descripcion && <p className="mt-1 line-clamp-2 text-sm opacity-70">{estrella.descripcion}</p>}
+          {estrella.precio && <p className="mt-3 text-2xl font-extrabold">{estrella.precio}</p>}
+        </div>
+      </div>
+      <div
+        className="absolute -right-3 -top-6 hidden items-center gap-3 px-4 py-3 shadow-xl @md:flex"
+        style={{ background: "#FFFFFF", color: oscuro, borderRadius: Math.min(redondo, 20) }}
+      >
+        <span className="flex h-10 w-10 items-center justify-center rounded-full text-lg" style={{ background: "#25D36622" }}>
+          💬
         </span>
-      )}
+        <span className="text-sm leading-tight">
+          <strong className="block">Pide por WhatsApp</strong>
+          <span className="opacity-60">Te respondemos rápido</span>
+        </span>
+      </div>
     </div>
   );
+
+  // Sellos de confianza de la portada (solo con datos reales del emprendimiento).
+  const sellos = [
+    wa ? "💬 Atención por WhatsApp" : null,
+    config.zona ? `🛵 Domicilios en ${config.zona}` : "🛵 Te lo hacemos llegar",
+    config.horario ? `🕐 ${config.horario}` : null,
+  ].filter(Boolean) as string[];
 
   return (
     <div className="@container relative min-h-full" style={{ background: t.fondo, color: t.texto }}>
@@ -407,8 +436,8 @@ export function PaginaWeb({
       <header id="inicio" className="relative overflow-hidden" style={{ background: t.heroFondo, color: t.heroTexto }}>
         {config.plantilla === "tarjetas" && (
           <>
-            <span className="absolute -left-24 -top-24 h-72 w-72 rounded-full opacity-60" style={{ background: color1 }} />
-            <span className="absolute -bottom-20 right-10 h-56 w-56 rounded-full opacity-30" style={{ background: color2 }} />
+            <span className="absolute -left-32 -top-32 h-96 w-96 rounded-full opacity-25 blur-3xl" style={{ background: color2 }} />
+            <span className="absolute -bottom-24 right-0 h-80 w-80 rounded-full opacity-20 blur-3xl" style={{ background: color1 }} />
           </>
         )}
         {config.plantilla === "vitrina" && (
@@ -426,30 +455,35 @@ export function PaginaWeb({
               />
             );
           })}
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 @3xl:grid-cols-2 @3xl:py-24">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 py-16 @3xl:grid-cols-[1.1fr_1fr] @3xl:px-10 @3xl:py-28">
           <div className="text-center @3xl:text-left">
             <span
-              className="mb-5 inline-block px-4 py-1 text-sm font-extrabold"
-              style={{ background: t.contraste, color: t.contrasteTexto, borderRadius: pildora }}
+              className="mb-6 inline-flex items-center gap-2 px-4 py-1.5 text-sm font-bold"
+              style={{ background: `${t.heroTexto}14`, border: `1px solid ${t.heroTexto}26`, borderRadius: pildora }}
             >
-              ✨ {config.nombre}
+              <span className="h-2 w-2 rounded-full" style={{ background: "#25D366" }} /> {config.nombre} · Pedidos abiertos
             </span>
-            <h1 className="text-5xl @3xl:text-7xl" style={titulo}>
+            <h1 className="mx-auto max-w-xl text-4xl [text-wrap:balance] @md:text-5xl @3xl:mx-0 @3xl:text-6xl" style={titulo}>
               {frase}
             </h1>
-            <p className="mt-5 text-lg opacity-85 @3xl:text-xl">
-              {config.zona ? `Llegamos a ${config.zona}. ` : ""}Pide fácil por WhatsApp y recibe lo que te encanta.
+            <p className="mx-auto mt-6 max-w-lg text-lg opacity-80 @3xl:mx-0 @3xl:text-xl">
+              {config.zona ? `Llegamos a ${config.zona}. ` : ""}Arma tu pedido en minutos y recíbelo sin complicaciones.
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3 @3xl:justify-start">
+            <div className="mt-9 flex flex-wrap justify-center gap-3 @3xl:justify-start">
               {botonPedir({ texto: pedidoGeneral, grande: true })}
               <a
                 {...interno("productos")}
                 className="inline-flex items-center px-8 py-4 text-lg font-extrabold transition hover:scale-[1.04]"
-                style={{ border: `3px solid ${t.heroTexto}`, borderRadius: pildora }}
+                style={{ border: `2px solid ${t.heroTexto}40`, borderRadius: pildora }}
               >
-                Ver productos ↓
+                Ver productos
               </a>
             </div>
+            <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold opacity-80 @3xl:justify-start">
+              {sellos.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
           </div>
           {composicion()}
         </div>
@@ -461,8 +495,8 @@ export function PaginaWeb({
       </header>
 
       {/* Franja que se mueve */}
-      <div className="overflow-hidden py-4" style={{ background: t.contraste, color: t.contrasteTexto }} aria-hidden>
-        <div className={`flex w-max gap-10 whitespace-nowrap text-2xl ${vistaPrevia ? "" : "web-cinta"}`} style={titulo}>
+      <div className="overflow-hidden py-3" style={{ background: t.contraste, color: t.contrasteTexto }} aria-hidden>
+        <div className={`flex w-max gap-10 whitespace-nowrap text-lg opacity-90 ${vistaPrevia ? "" : "web-cinta"}`} style={titulo}>
           {Array.from({ length: 2 }).flatMap((_, k) =>
             [config.nombre, ...beneficios, frase].map((x, i) => (
               <span key={`${k}-${i}`} className="flex items-center gap-10">
@@ -474,7 +508,7 @@ export function PaginaWeb({
       </div>
 
       {/* Producto estrella */}
-      <section className="mx-auto max-w-6xl px-5 py-20">
+      <section className="mx-auto max-w-6xl px-6 py-24 @3xl:px-10">
         <div
           className="grid items-center gap-10 overflow-hidden p-8 @3xl:grid-cols-2 @3xl:p-14"
           style={{ background: config.plantilla === "vitrina" ? t.suave : t.acento, color: config.plantilla === "vitrina" ? "#FFFFFF" : t.acentoTexto, borderRadius: redondo }}
@@ -502,8 +536,8 @@ export function PaginaWeb({
       </section>
 
       {/* Productos */}
-      <section id="productos" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-20">
-        {encabezado({ antetitulo: "Nuestro menú", texto: "Todo lo que vendemos" })}
+      <section id="productos" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-24 @3xl:px-10">
+        {encabezado({ antetitulo: "Catálogo", texto: "Nuestros productos", sub: "Agrégalos al carrito y envíanos tu pedido completo por WhatsApp." })}
         <div className="grid gap-6 @md:grid-cols-2 @3xl:grid-cols-3">
           {(resto.length ? productos : [estrella]).map((p, i) => {
             const alterno = i % 2 === 1;
@@ -512,17 +546,23 @@ export function PaginaWeb({
             return (
               <article
                 key={i}
-                className="flex flex-col overflow-hidden shadow-lg transition hover:-translate-y-1"
-                style={{ background: t.tarjeta, borderRadius: redondo, border: `1px solid ${t.borde}` }}
+                className="group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-2xl"
+                style={{ background: t.tarjeta, borderRadius: Math.min(redondo, 28), border: `1px solid ${t.borde === "transparent" ? `${oscuro}12` : t.borde}`, boxShadow: "0 10px 30px #0000000d" }}
               >
-                <div className="relative flex h-44 items-center justify-center" style={{ background: topFondo }}>
-                  <Icono size={84} color={topTinta} strokeWidth={e.trazo} />
-                  {p.precio && (
+                <div
+                  className="relative flex aspect-[4/3] items-center justify-center overflow-hidden"
+                  style={{ background: `linear-gradient(135deg, ${topFondo}, ${topFondo}d9)` }}
+                >
+                  <span aria-hidden className="absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-15" style={{ background: topTinta }} />
+                  <span className="transition duration-300 group-hover:scale-110">
+                    <Icono size={84} color={topTinta} strokeWidth={e.trazo} />
+                  </span>
+                  {i === 0 && config.productos.length > 1 && (
                     <span
-                      className="absolute right-4 top-4 px-3 py-1 text-sm font-extrabold"
+                      className="absolute bottom-4 left-4 px-3 py-1 text-xs font-extrabold"
                       style={{ background: "#FFFFFF", color: oscuro, borderRadius: pildora }}
                     >
-                      {p.precio}
+                      ⭐ Más pedido
                     </span>
                   )}
                   {config.productos.length > 0 && (
@@ -532,30 +572,44 @@ export function PaginaWeb({
                       tabIndex={vistaPrevia ? -1 : undefined}
                       aria-label={esFavorito(p.nombre) ? `Quitar ${p.nombre} de favoritos` : `Guardar ${p.nombre} en favoritos`}
                       title={cliente ? "Guardar en mis favoritos" : "Entra para guardar tus favoritos"}
-                      className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg shadow transition hover:scale-110"
+                      className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg shadow transition hover:scale-110"
                     >
                       {esFavorito(p.nombre) ? "❤️" : "🤍"}
                     </button>
                   )}
                 </div>
-                <div className="flex flex-1 flex-col gap-2 p-6">
-                  <h3 className="text-2xl" style={titulo}>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="text-xl @3xl:text-2xl" style={titulo}>
                     {p.nombre}
                   </h3>
-                  {p.descripcion && <p className="flex-1 opacity-75">{p.descripcion}</p>}
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {config.productos.length > 0 && wa && (
-                      <button
-                        type="button"
-                        onClick={() => agregar(p.nombre)}
-                        tabIndex={vistaPrevia ? -1 : undefined}
-                        className="inline-flex items-center gap-2 whitespace-nowrap px-5 py-2 text-sm font-extrabold transition hover:scale-[1.04]"
-                        style={{ border: `2px solid ${t.texto}`, borderRadius: pildora }}
-                      >
-                        🛒 Agregar{carrito[p.nombre] ? ` (${carrito[p.nombre]})` : ""}
-                      </button>
-                    )}
-                    {botonPedir({ texto: `¡Hola! Quiero pedir: ${p.nombre}` })}
+                  {p.descripcion && <p className="mt-2 flex-1 text-sm leading-relaxed opacity-70">{p.descripcion}</p>}
+                  <div className="mt-5 flex flex-col gap-3 pt-4" style={{ borderTop: `1px solid ${t.texto}14` }}>
+                    {p.precio && <span className="text-2xl font-extrabold leading-tight">{p.precio}</span>}
+                    <span className="flex items-center gap-2">
+                      {config.productos.length > 0 && wa && (
+                        <button
+                          type="button"
+                          onClick={() => agregar(p.nombre)}
+                          tabIndex={vistaPrevia ? -1 : undefined}
+                          className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap px-5 py-3 text-sm font-extrabold shadow-sm transition hover:scale-[1.02]"
+                          style={{ background: t.contraste, color: t.contrasteTexto, borderRadius: pildora }}
+                        >
+                          🛒 {carrito[p.nombre] ? `Agregado (${carrito[p.nombre]})` : "Agregar"}
+                        </button>
+                      )}
+                      {wa && (
+                        <a
+                          href={pedir(`¡Hola! Quiero pedir: ${p.nombre}`)}
+                          {...externo}
+                          aria-label={`Pedir ${p.nombre} por WhatsApp`}
+                          title="Pedir por WhatsApp"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg transition hover:scale-110"
+                          style={{ background: "#25D36622" }}
+                        >
+                          💬
+                        </a>
+                      )}
+                    </span>
                   </div>
                 </div>
               </article>
@@ -566,7 +620,7 @@ export function PaginaWeb({
 
       {/* Mis favoritos (solo para el cliente que entró) */}
       {cliente && (
-        <section id="favoritos" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-20">
+        <section id="favoritos" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-24 @3xl:px-10">
           <div className="p-8" style={{ background: t.suave, borderRadius: redondo, border: `1px solid ${t.borde}` }}>
             <h2 className="mb-2 text-3xl" style={titulo}>
               ❤️ Tus favoritos, {cliente.nombre}
@@ -595,23 +649,23 @@ export function PaginaWeb({
       {/* Por qué elegirnos */}
       <section className="py-20" style={{ background: t.suave }}>
         <div className="mx-auto max-w-6xl px-5">
-          {encabezado({ antetitulo: "Por qué elegirnos", texto: "Lo que nos hace especiales", centrado: true })}
+          {encabezado({ antetitulo: "Por qué elegirnos", texto: "Lo que nos hace especiales", sub: `En ${config.nombre} cuidamos cada detalle para que vuelvas.`, centrado: true })}
           <div className="grid gap-6 @3xl:grid-cols-3">
             {beneficios.map((b, i) => {
               const Dibujo = iconosBeneficios[i % iconosBeneficios.length];
               return (
                 <div
                   key={i}
-                  className="flex flex-col items-center gap-4 p-8 text-center"
-                  style={{ background: t.tarjeta, borderRadius: redondo, border: `1px solid ${t.borde}` }}
+                  className="flex flex-col items-start gap-5 p-8 text-left transition hover:-translate-y-1"
+                  style={{ background: t.tarjeta, borderRadius: Math.min(redondo, 24), border: `1px solid ${t.borde === "transparent" ? `${oscuro}12` : t.borde}`, boxShadow: "0 10px 30px #0000000d" }}
                 >
                   <span
-                    className="flex h-20 w-20 items-center justify-center"
-                    style={{ background: t.acento, borderRadius: redondo === 0 ? 4 : 9999 }}
+                    className="flex h-14 w-14 items-center justify-center"
+                    style={{ background: t.acento, borderRadius: Math.min(redondo, 16) }}
                   >
-                    <Dibujo size={40} color={t.acentoTexto} strokeWidth={e.trazo} />
+                    <Dibujo size={28} color={t.acentoTexto} strokeWidth={e.trazo} />
                   </span>
-                  <p className="text-2xl" style={titulo}>
+                  <p className="text-xl @3xl:text-2xl" style={titulo}>
                     {b}
                   </p>
                 </div>
@@ -622,8 +676,8 @@ export function PaginaWeb({
       </section>
 
       {/* Cómo pedir */}
-      <section id="como-pedir" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
-        {encabezado({ antetitulo: "Así de fácil", texto: "Cómo hacer tu pedido", centrado: true })}
+      <section id="como-pedir" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-24 @3xl:px-10">
+        {encabezado({ antetitulo: "Así de fácil", texto: "Cómo hacer tu pedido", sub: "Tres pasos y listo. Sin registros ni complicaciones.", centrado: true })}
         <ol className="grid gap-6 @3xl:grid-cols-3">
           {[
             { t: "Elige", d: "Mira nuestros productos y escoge tus favoritos." },
@@ -632,12 +686,12 @@ export function PaginaWeb({
           ].map((paso, i) => (
             <li key={paso.t} className="flex flex-col items-center gap-3 text-center">
               <span
-                className="flex h-20 w-20 items-center justify-center text-4xl font-extrabold"
+                className="flex h-16 w-16 items-center justify-center text-2xl font-extrabold shadow-lg"
                 style={{ background: t.contraste, color: t.contrasteTexto, borderRadius: redondo === 0 ? 4 : 9999 }}
               >
                 {i + 1}
               </span>
-              <p className="text-3xl" style={titulo}>
+              <p className="text-2xl" style={titulo}>
                 {paso.t}
               </p>
               <p className="max-w-xs text-lg opacity-75">{paso.d}</p>
@@ -667,7 +721,7 @@ export function PaginaWeb({
 
       {/* Preguntas frecuentes */}
       <section id="preguntas" className="mx-auto max-w-3xl scroll-mt-20 px-5 pb-20">
-        {encabezado({ antetitulo: "Preguntas", texto: "Preguntas frecuentes", centrado: true })}
+        {encabezado({ antetitulo: "Ayuda", texto: "Preguntas frecuentes", centrado: true })}
         <div className="flex flex-col gap-3">
           {preguntas.map((q) => (
             <details
@@ -686,8 +740,8 @@ export function PaginaWeb({
       </section>
 
       {/* Contacto */}
-      <section id="contacto" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-20">
-        {encabezado({ antetitulo: "Contacto", texto: "¿Hablamos?", centrado: true })}
+      <section id="contacto" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-24 @3xl:px-10">
+        {encabezado({ antetitulo: "Contacto", texto: "¿Hablamos?", sub: "Escríbenos por el canal que prefieras.", centrado: true })}
         <div className="grid gap-5 @md:grid-cols-2 @3xl:grid-cols-4">
           {[
             { icono: "💬", t: "WhatsApp", d: wa ? `+${wa}` : "No disponible" },
@@ -718,33 +772,53 @@ export function PaginaWeb({
       </section>
 
       {/* Pie de página */}
-      <footer className="px-5 py-12" style={{ background: config.plantilla === "vitrina" ? "#000000" : oscuro, color: "#FFFFFF" }}>
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 @3xl:flex-row @3xl:justify-between">
-          <span className="flex items-center gap-3 text-2xl" style={titulo}>
-            {marca({ tam: 48 })}
-            {config.nombre}
-          </span>
-          <div className="flex flex-wrap justify-center gap-5 font-bold">
-            {secciones.map((s) => (
-              <a key={s.id} {...interno(s.id)} className="opacity-80 transition hover:opacity-100">
-                {s.nombre}
-              </a>
-            ))}
+      <footer className="px-6 pt-16 pb-8 @3xl:px-10" style={{ background: config.plantilla === "vitrina" ? "#000000" : oscuro, color: "#FFFFFF" }}>
+        <div className="mx-auto grid max-w-6xl gap-10 @3xl:grid-cols-[1.5fr_1fr_1fr]">
+          <div>
+            <span className="flex items-center gap-3 text-2xl" style={titulo}>
+              {marca({ tam: 48 })}
+              {config.nombre}
+            </span>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed opacity-70">{sobre}</p>
+            <div className="mt-5 flex gap-3">
+              {wa && (
+                <a href={pedir(pedidoGeneral)} {...externo} aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-xl transition hover:bg-white/20">
+                  💬
+                </a>
+              )}
+              {config.instagram && (
+                <a href={`https://instagram.com/${config.instagram}`} {...externo} aria-label="Instagram" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-xl transition hover:bg-white/20">
+                  📸
+                </a>
+              )}
+            </div>
           </div>
-          <div className="flex gap-3">
-            {wa && (
-              <a href={pedir(pedidoGeneral)} {...externo} aria-label="WhatsApp" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-xl">
-                💬
-              </a>
-            )}
-            {config.instagram && (
-              <a href={`https://instagram.com/${config.instagram}`} {...externo} aria-label="Instagram" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-xl">
-                📸
-              </a>
-            )}
+          <div>
+            <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.2em] opacity-60">Navegación</p>
+            <ul className="flex flex-col gap-2.5">
+              {secciones.map((s) => (
+                <li key={s.id}>
+                  <a {...interno(s.id)} className="opacity-80 transition hover:opacity-100">
+                    {s.nombre}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.2em] opacity-60">Contacto</p>
+            <ul className="flex flex-col gap-2.5 text-sm opacity-80">
+              {wa && <li>💬 +{wa}</li>}
+              {config.instagram && <li>📸 @{config.instagram}</li>}
+              {config.horario && <li>🕐 {config.horario}</li>}
+              {config.zona && <li>📍 {config.zona}</li>}
+            </ul>
           </div>
         </div>
-        <p className="mt-8 text-center text-sm opacity-60">© {config.nombre} · Página creada con Disco 💿</p>
+        <div className="mx-auto mt-12 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-xs opacity-60 @md:flex-row">
+          <span>© {new Date().getFullYear()} {config.nombre}. Todos los derechos reservados.</span>
+          <span>Página creada con Disco 💿</span>
+        </div>
       </footer>
 
       {/* Carrito de pedido */}
