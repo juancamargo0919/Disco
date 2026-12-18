@@ -327,7 +327,7 @@ export function CreadorWeb({
         </div>
       </div>
 
-      <h3 ref={opciones} className="mb-3 mt-8 scroll-mt-6 text-xl font-bold">Tus 3 diseños · toca tu favorito</h3>
+      <h3 ref={opciones} className="mb-3 mt-8 scroll-mt-6 text-xl font-bold">Tus 5 diseños · toca tu favorito</h3>
       <div className="grid gap-4 md:grid-cols-3">
         {plantillasWeb.map((p) => {
           const activa = elegida === p.id;

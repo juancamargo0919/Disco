@@ -104,7 +104,7 @@ export function AgenteDeVoz() {
       detalle.config.clientTools = {
         armar_pagina_web: (parametros: Datos) => {
           enviarA(rutaWeb, eventoArmarWeb, guardadoArmarWeb, armarPedido(parametros ?? {}), router.push);
-          return "Listo: la página ya quedó armada en la pantalla Mi web. Dile a la persona que baje hasta 'Tus 3 diseños', toque su favorito y luego el botón 'Publicar mi web'. Si quiere cambiar algo, pregúntale qué y vuelve a usar la herramienta.";
+          return "Listo: la página ya quedó armada en la pantalla Mi web. Dile a la persona que baje hasta 'Tus 5 diseños', toque su favorito y luego el botón 'Publicar mi web'. Si quiere cambiar algo, pregúntale qué y vuelve a usar la herramienta.";
         },
         crear_3_logos: (parametros: Datos) => {
           const pedido = armarTresLogos(parametros ?? {});

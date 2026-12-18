@@ -15,7 +15,7 @@ const DIRECCION_PRINCIPAL = "https://disco-r3vb.vercel.app";
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname, search } = request.nextUrl;
 
-  if (request.headers.get("host") === LINK_CORTO && !pathname.startsWith(MENSAJERO)) {
+  if (request.headers.get("host") === LINK_CORTO && !pathname.startsWith(MENSAJERO) && !pathname.startsWith("/t/")) {
     return NextResponse.redirect(new URL(pathname + search, DIRECCION_PRINCIPAL));
   }
 
@@ -38,5 +38,5 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ["/", "/mi-cuenta", "/mi-espacio", "/mi-espacio/:path*", "/pulso/:path*"],
+  matcher: ["/", "/mi-cuenta", "/mi-espacio", "/mi-espacio/:path*", "/pulso/:path*", "/t/:path*"],
 };

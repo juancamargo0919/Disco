@@ -6,6 +6,13 @@ export const estilosLogo = [
   { id: "elegante", nombre: "Elegante ✨" },
   { id: "minimalista", nombre: "Minimalista ◻️" },
   { id: "moderno", nombre: "Moderno ⚡" },
+  { id: "fiesta", nombre: "Fiesta 🎊" },
+  { id: "profesional", nombre: "Profesional 💼" },
+  { id: "lujo", nombre: "Lujo 👑" },
+  { id: "retro", nombre: "Retro 📼" },
+  { id: "tierno", nombre: "Tierno 🧸" },
+  { id: "urbano", nombre: "Urbano 🛹" },
+  { id: "natural", nombre: "Natural 🌿" },
 ] as const;
 
 export const plantillasLogo = [
@@ -32,6 +39,37 @@ export const paletasLogo: [string, string][] = [
   ["#111111", "#FFFFFF"],
   ["#0B1F4D", "#5CE1E6"],
   ["#FFFFFF", "#111111"],
+  // Fiesta
+  ["#FF006E", "#FFFFFF"],
+  ["#8338EC", "#FFBE0B"],
+  ["#3A86FF", "#FFBE0B"],
+  ["#FB5607", "#FFFFFF"],
+  ["#06D6A0", "#073B4C"],
+  ["#FFD166", "#EF476F"],
+  // Profesional
+  ["#0F172A", "#E2E8F0"],
+  ["#1E3A8A", "#FFFFFF"],
+  ["#F8FAFC", "#0F172A"],
+  ["#14532D", "#FDE68A"],
+  // Lujo
+  ["#000000", "#D4AF37"],
+  ["#4A0E2E", "#F2D0A4"],
+  // Retro
+  ["#F1E3D3", "#5C4033"],
+  ["#E76F51", "#264653"],
+  ["#2A9D8F", "#FFFFFF"],
+  // Tierno y pastel
+  ["#CDB4DB", "#5A189A"],
+  ["#BDE0FE", "#023E8A"],
+  ["#FFAFCC", "#7B2CBF"],
+  ["#FF4D6D", "#FFF0F3"],
+  // Natural
+  ["#CCD5AE", "#3A5A40"],
+  ["#DDB892", "#3E2723"],
+  ["#FEFAE0", "#606C38"],
+  // Urbano
+  ["#212529", "#39FF14"],
+  ["#FFE600", "#000000"],
 ];
 
 // Íconos agrupados por categoría. Las "pistas" ayudan a "Créalo por mí" a escoger.
@@ -59,13 +97,26 @@ export const categoriasLogo = [
       { id: "cafe", nombre: "Café", pistas: ["café", "chocolate caliente", "aromática"] },
       { id: "bebidas", nombre: "Bebidas", pistas: ["bebida", "limonada", "batido", "smoothie", "soda"] },
       { id: "crispetas", nombre: "Crispetas", pistas: ["crispeta", "palomita", "snack", "cine"] },
+      { id: "chupeta", nombre: "Chupeta", pistas: ["chupeta", "bombón", "colombina"] },
+      { id: "cholado", nombre: "Cholado", pistas: ["cholado", "salpicón", "copa", "yogur"] },
+      { id: "leche", nombre: "Malteada", pistas: ["malteada", "leche", "lácteo", "kumis"] },
+      { id: "huevo", nombre: "Huevos", pistas: ["huevo", "desayuno"] },
+      { id: "verduras", nombre: "Verduras", pistas: ["verdura", "zanahoria", "mercado", "huerta"] },
+      { id: "citricos", nombre: "Cítricos", pistas: ["limón", "naranja", "cítrico", "mandarina"] },
+      { id: "uvas", nombre: "Uvas", pistas: ["uva", "mora"] },
+      { id: "banano", nombre: "Banano", pistas: ["banano", "plátano", "patacón"] },
+      { id: "pollo", nombre: "Pollo", pistas: ["pollo", "alitas", "broaster"] },
+      { id: "carne", nombre: "Carne", pistas: ["carne", "asado", "parrilla", "chorizo"] },
+      { id: "mariscos", nombre: "Mariscos", pistas: ["marisco", "camarón", "ceviche"] },
+      { id: "olla", nombre: "Olla", pistas: ["olla", "casera", "sancocho", "ajiaco"] },
+      { id: "chef", nombre: "Chef", pistas: ["chef", "cocinero", "catering", "banquete"] },
     ],
   },
   {
     id: "moda",
     nombre: "Moda y belleza 💅",
     estilo: "elegante",
-    paletas: [2, 3, 11, 12, 13],
+    paletas: [2, 3, 11, 12, 13, 26, 27, 33],
     iconos: [
       { id: "ropa", nombre: "Ropa", pistas: ["ropa", "camiseta", "moda", "buzo", "estampad"] },
       { id: "zapatos", nombre: "Zapatos", pistas: ["zapato", "tenis", "calzado"] },
@@ -78,6 +129,10 @@ export const categoriasLogo = [
       { id: "belleza", nombre: "Belleza", pistas: ["belleza", "uñas", "maquillaje", "spa", "skincare"] },
       { id: "brocha", nombre: "Brocha", pistas: ["brocha", "pestaña", "cejas"] },
       { id: "peluqueria", nombre: "Peluquería", pistas: ["pelo", "peluquer", "barber", "corte"] },
+      { id: "perfume", nombre: "Perfume", pistas: ["perfume", "fragancia", "loción", "aroma"] },
+      { id: "diamante", nombre: "Diamante", pistas: ["diamante", "lujo", "premium"] },
+      { id: "mochila", nombre: "Mochila", pistas: ["mochila", "maleta", "morral"] },
+      { id: "etiqueta", nombre: "Etiqueta", pistas: ["etiqueta", "descuento", "promo", "outlet"] },
     ],
   },
   {
@@ -97,13 +152,21 @@ export const categoriasLogo = [
       { id: "hogar", nombre: "Hogar", pistas: ["hogar", "casa", "decoración", "vela"] },
       { id: "muebles", nombre: "Muebles", pistas: ["mueble", "sofá"] },
       { id: "concha", nombre: "Concha", pistas: ["playa", "mar", "concha"] },
+      { id: "lampara", nombre: "Lámpara", pistas: ["lámpara", "luz", "iluminación"] },
+      { id: "cama", nombre: "Cama", pistas: ["cama", "cojín", "sábana", "almohada"] },
+      { id: "bano", nombre: "Baño", pistas: ["baño", "jabón", "aseo", "limpieza"] },
+      { id: "llave", nombre: "Llave", pistas: ["llave", "cerrajer", "arriendo"] },
+      { id: "conejo", nombre: "Conejo", pistas: ["conejo", "hámster"] },
+      { id: "tortuga", nombre: "Tortuga", pistas: ["tortuga", "reptil"] },
+      { id: "hueso", nombre: "Hueso", pistas: ["hueso", "snack para perro", "veterinari"] },
+      { id: "trebol", nombre: "Trébol", pistas: ["trébol", "suerte"] },
     ],
   },
   {
     id: "arte",
     nombre: "Arte y música 🎵",
     estilo: "divertido",
-    paletas: [10, 11, 4, 14, 0],
+    paletas: [10, 11, 4, 14, 0, 17, 29],
     iconos: [
       { id: "arte", nombre: "Arte", pistas: ["arte", "pintura", "cuadro", "manualidad"] },
       { id: "diseno", nombre: "Diseño", pistas: ["diseño", "gráfico", "logo"] },
@@ -115,13 +178,21 @@ export const categoriasLogo = [
       { id: "fotos", nombre: "Fotos", pistas: ["foto", "cámara"] },
       { id: "video", nombre: "Video", pistas: ["video", "película", "youtube", "tiktok", "contenido"] },
       { id: "libros", nombre: "Libros", pistas: ["libro", "lectura", "cuento", "escrit"] },
+      { id: "pincel", nombre: "Pincel", pistas: ["pincel", "mural", "acuarela"] },
+      { id: "piano", nombre: "Piano", pistas: ["piano", "teclado"] },
+      { id: "tambor", nombre: "Tambor", pistas: ["tambor", "batería", "percusión"] },
+      { id: "disco", nombre: "Disco", pistas: ["disco", "vinilo", "discoteca"] },
+      { id: "radio", nombre: "Radio", pistas: ["radio", "emisora"] },
+      { id: "teatro", nombre: "Teatro", pistas: ["teatro", "actuación", "show"] },
+      { id: "cine", nombre: "Cine", pistas: ["película", "cortometraje", "cineasta"] },
+      { id: "boletas", nombre: "Boletas", pistas: ["boleta", "entrada", "concierto"] },
     ],
   },
   {
     id: "tecnologia",
     nombre: "Tecnología y deporte ⚽",
     estilo: "moderno",
-    paletas: [6, 14, 12, 13, 7],
+    paletas: [6, 14, 12, 13, 7, 38, 39, 22],
     iconos: [
       { id: "tecnologia", nombre: "Computador", pistas: ["computador", "tecnolog", "laptop", "software"] },
       { id: "celular", nombre: "Celular", pistas: ["celular", "app", "móvil", "funda", "carcasa"] },
@@ -133,6 +204,16 @@ export const categoriasLogo = [
       { id: "bici", nombre: "Bicicleta", pistas: ["bici", "ciclismo"] },
       { id: "balon", nombre: "Balón", pistas: ["balón", "fútbol", "voleibol", "deporte", "básquet"] },
       { id: "trofeo", nombre: "Trofeo", pistas: ["trofeo", "campeón", "torneo"] },
+      { id: "robot", nombre: "Robot", pistas: ["robot", "robótica", "inteligencia artificial"] },
+      { id: "chip", nombre: "Chip", pistas: ["chip", "electrónica", "hardware"] },
+      { id: "ciencia", nombre: "Ciencia", pistas: ["ciencia", "química", "laboratorio", "experimento"] },
+      { id: "microscopio", nombre: "Microscopio", pistas: ["microscopio", "biología"] },
+      { id: "atomo", nombre: "Átomo", pistas: ["átomo", "física"] },
+      { id: "diadema", nombre: "Diadema gamer", pistas: ["stream", "twitch", "esport"] },
+      { id: "dados", nombre: "Dados", pistas: ["dado", "juego de mesa", "parqués"] },
+      { id: "rompecabezas", nombre: "Rompecabezas", pistas: ["rompecabezas", "puzzle", "lego"] },
+      { id: "medalla", nombre: "Medalla", pistas: ["medalla", "carrera", "maratón"] },
+      { id: "diana", nombre: "Diana", pistas: ["diana", "meta", "objetivo", "tiro"] },
     ],
   },
   {
@@ -157,6 +238,49 @@ export const categoriasLogo = [
       { id: "sonrisa", nombre: "Sonrisa", pistas: ["feliz", "sonrisa", "alegr"] },
       { id: "sol", nombre: "Sol", pistas: ["sol", "verano"] },
       { id: "luna", nombre: "Luna", pistas: ["luna", "noche"] },
+      { id: "pastilla", nombre: "Farmacia", pistas: ["farmacia", "droguería", "vitamina", "pastilla"] },
+      { id: "pulso", nombre: "Pulso", pistas: ["pulso", "cardio", "entrenador"] },
+      { id: "cuidado", nombre: "Cuidado", pistas: ["cuidar", "voluntari", "fundación", "donación"] },
+    ],
+  },
+  {
+    id: "fiestas",
+    nombre: "Fiestas y negocios 🎊",
+    estilo: "fiesta",
+    paletas: [16, 17, 18, 19, 22, 23, 26],
+    iconos: [
+      { id: "fiesta", nombre: "Fiesta", pistas: ["fiesta", "evento", "decoración de fiesta", "piñata", "celebración"] },
+      { id: "megafono", nombre: "Megáfono", pistas: ["publicidad", "marketing", "anuncio", "megáfono"] },
+      { id: "maletin", nombre: "Maletín", pistas: ["empresa", "oficina", "profesional", "abogad"] },
+      { id: "acuerdo", nombre: "Acuerdo", pistas: ["acuerdo", "socio", "alianza", "negociación"] },
+      { id: "grafica", nombre: "Gráfica", pistas: ["finanzas", "inversión", "ahorro", "contabilidad"] },
+      { id: "calculadora", nombre: "Calculadora", pistas: ["calculadora", "matemática", "cuentas"] },
+      { id: "billetera", nombre: "Billetera", pistas: ["billetera", "dinero", "plata", "pago"] },
+      { id: "carrito", nombre: "Carrito", pistas: ["carrito", "supermercado", "minimercado", "tienda online"] },
+      { id: "paquete", nombre: "Paquete", pistas: ["paquete", "caja", "empaque", "mensajería"] },
+      { id: "escudo", nombre: "Escudo", pistas: ["seguridad", "escudo", "protección"] },
+      { id: "balanza", nombre: "Balanza", pistas: ["balanza", "justicia", "legal"] },
+    ],
+  },
+  {
+    id: "naturaleza",
+    nombre: "Naturaleza y viajes 🏕️",
+    estilo: "natural",
+    paletas: [35, 36, 37, 25, 7, 28],
+    iconos: [
+      { id: "arbol", nombre: "Árbol", pistas: ["árbol", "bosque", "pino", "navidad"] },
+      { id: "montana", nombre: "Montaña", pistas: ["montaña", "senderismo", "caminata", "aventura"] },
+      { id: "carpa", nombre: "Carpa", pistas: ["camping", "carpa", "acampar"] },
+      { id: "velero", nombre: "Velero", pistas: ["velero", "barco", "náutic"] },
+      { id: "ancla", nombre: "Ancla", pistas: ["ancla", "marinero", "puerto"] },
+      { id: "nube", nombre: "Nube", pistas: ["nube", "cielo"] },
+      { id: "arcoiris", nombre: "Arcoíris", pistas: ["arcoíris", "colores", "diversidad"] },
+      { id: "copo", nombre: "Copo de nieve", pistas: ["frío", "nieve", "congelad", "invierno"] },
+      { id: "fuego", nombre: "Fuego", pistas: ["fuego", "picante", "hot", "ají"] },
+      { id: "pluma", nombre: "Pluma", pistas: ["pluma", "poesía", "liviano"] },
+      { id: "mapa", nombre: "Mapa", pistas: ["mapa", "guía", "ruta"] },
+      { id: "mundo", nombre: "Mundo", pistas: ["mundo", "internacional", "idioma", "inglés"] },
+      { id: "bus", nombre: "Bus", pistas: ["bus", "transporte", "excursión", "ruta escolar"] },
     ],
   },
 ] as const;
@@ -207,7 +331,7 @@ function alAzar<T>(lista: readonly T[]): T {
   return lista[Math.floor(Math.random() * lista.length)];
 }
 
-// De qué categoría es un emprendimiento (comida, moda, hogar, arte, tecnología o servicios).
+// De qué categoría es un emprendimiento (comida, moda, hogar, arte, tecnología, servicios, fiestas o naturaleza).
 export function detectarCategoria(nombre: string, tipo: string): string {
   const texto = sinTildes(`${tipo} ${nombre}`);
   const palabras = texto.split(/[^a-z0-9]+/).filter(Boolean);
@@ -264,12 +388,24 @@ const coloresPorPalabra: [string[], [string, string]][] = [
   [["cafe", "marron", "chocolate"], ["#F5E6CC", "#8A5A2B"]],
   [["negr", "oscur"], ["#111111", "#FFC93C"]],
   [["blanc"], ["#FFFFFF", "#111111"]],
+  [["neon", "fosforescent"], ["#212529", "#39FF14"]],
+  [["pastel"], ["#CDB4DB", "#5A189A"]],
+  [["turques", "aguamarina"], ["#2A9D8F", "#FFFFFF"]],
+  [["vino", "burdeos", "granate"], ["#4A0E2E", "#F2D0A4"]],
+  [["azul oscuro", "navy", "marino"], ["#1E3A8A", "#FFFFFF"]],
 ];
 const estilosPorPalabra: [string[], EstiloLogo][] = [
-  [["elegant", "fino", "lujo", "clasic"], "elegante"],
+  [["fiest", "party", "rumba", "celebr", "festiv"], "fiesta"],
+  [["profesional", "serio", "empresa", "corporat", "formal"], "profesional"],
+  [["lujo", "lujos", "premium", "exclusiv", "dorad"], "lujo"],
+  [["retro", "vintage", "antigu", "clasic"], "retro"],
+  [["tiern", "cute", "kawaii", "dulcecit"], "tierno"],
+  [["urban", "calle", "street", "skate", "rap", "graffiti"], "urbano"],
+  [["natural", "organic", "ecologic", "artesanal", "rustic"], "natural"],
+  [["elegant", "fino", "sofistic"], "elegante"],
   [["minimal", "simple", "sencill", "limpi"], "minimalista"],
   [["modern", "futur", "tecno"], "moderno"],
-  [["divertid", "alegre", "colorid", "tierno", "juvenil"], "divertido"],
+  [["divertid", "alegre", "colorid", "juvenil"], "divertido"],
 ];
 
 // Convierte una idea dicha con palabras ("una galleta rosada y elegante") en un logo.

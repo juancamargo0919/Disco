@@ -9,6 +9,13 @@ import {
   PenTool, Pencil, Pizza, Plane, Popcorn, Ribbon, Rocket, Salad, Sandwich, Scissors, Shell, Shirt,
   ShoppingBag, Smartphone, Smile, Sofa, Soup, Sparkles, Sprout, Star, Stethoscope, Store, Sun,
   Trophy, Truck, Utensils, Volleyball, Watch, Wrench, Zap,
+  Activity, Anchor, Atom, Backpack, Banana, Bath, Bed, Beef, Bone, Bot, Briefcase, Bus, Calculator,
+  ChartLine, ChefHat, Citrus, Cloud, Clover, CookingPot, Cpu, Diamond, Dice5, Disc3, Drama, Drum,
+  Drumstick, Egg, Carrot, Feather, Film, Flame, FlaskConical, Globe, Grape, HandHeart, Handshake,
+  Headset, IceCreamBowl, Key, Lamp, Lollipop, Map as Mapa, Medal, Megaphone, Microscope, Milk, Mountain,
+  Package, Paintbrush, PartyPopper, Piano, Pill, Puzzle, Rabbit, Radio, Rainbow, Sailboat, Scale,
+  Shield, ShoppingCart, Shrimp, Snowflake, SprayCan, Tag, Target, Tent, Ticket, TreePine, Turtle,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import type { ConfigLogo, EstiloLogo, IconoLogo } from "@/content/logos";
@@ -28,6 +35,18 @@ export const dibujosIconos: Record<IconoLogo, LucideIcon> = {
   tienda: Store, envios: Truck, regalo: Gift, clases: GraduationCap, ideas: Lightbulb,
   arreglos: Wrench, herramientas: Hammer, autos: Car, viajes: Plane, salud: Stethoscope, bebe: Baby,
   corazon: Heart, estrella: Star, sonrisa: Smile, sol: Sun, luna: Moon,
+  chupeta: Lollipop, cholado: IceCreamBowl, leche: Milk, huevo: Egg, verduras: Carrot, citricos: Citrus,
+  uvas: Grape, banano: Banana, pollo: Drumstick, carne: Beef, mariscos: Shrimp, olla: CookingPot, chef: ChefHat,
+  perfume: SprayCan, diamante: Diamond, mochila: Backpack, etiqueta: Tag,
+  lampara: Lamp, cama: Bed, bano: Bath, llave: Key, conejo: Rabbit, tortuga: Turtle, hueso: Bone, trebol: Clover,
+  pincel: Paintbrush, piano: Piano, tambor: Drum, disco: Disc3, radio: Radio, teatro: Drama, cine: Film, boletas: Ticket,
+  robot: Bot, chip: Cpu, ciencia: FlaskConical, microscopio: Microscope, atomo: Atom, diadema: Headset, dados: Dice5,
+  rompecabezas: Puzzle, medalla: Medal, diana: Target,
+  pastilla: Pill, pulso: Activity, cuidado: HandHeart,
+  fiesta: PartyPopper, megafono: Megaphone, maletin: Briefcase, acuerdo: Handshake, grafica: ChartLine,
+  calculadora: Calculator, billetera: Wallet, carrito: ShoppingCart, paquete: Package, escudo: Shield, balanza: Scale,
+  arbol: TreePine, montana: Mountain, carpa: Tent, velero: Sailboat, ancla: Anchor, nube: Cloud, arcoiris: Rainbow,
+  copo: Snowflake, fuego: Flame, pluma: Feather, mapa: Mapa, mundo: Globe, bus: Bus,
 };
 
 // Cada estilo cambia la letra y las formas.
@@ -84,7 +103,171 @@ export const estilos: Record<
     trazo: 2,
     relleno: true,
   },
+  fiesta: {
+    letra: "'Marker Felt', 'Chalkboard SE', 'Comic Sans MS', cursive",
+    grosor: 800,
+    cursiva: false,
+    espacio: 1,
+    redondez: 0.5,
+    trazo: 2.5,
+    relleno: true,
+  },
+  profesional: {
+    letra: "'Helvetica Neue', 'Segoe UI', Arial, sans-serif",
+    grosor: 600,
+    cursiva: false,
+    espacio: 1,
+    redondez: 0.08,
+    trazo: 1.75,
+    relleno: true,
+  },
+  lujo: {
+    letra: "Copperplate, 'Bodoni 72', Didot, Georgia, serif",
+    grosor: 400,
+    cursiva: false,
+    espacio: 5,
+    mayusculas: true,
+    redondez: 0.5,
+    trazo: 1.25,
+    relleno: true,
+  },
+  retro: {
+    letra: "'Cooper Black', 'American Typewriter', Rockwell, Georgia, serif",
+    grosor: 800,
+    cursiva: false,
+    espacio: 0,
+    redondez: 0.4,
+    trazo: 2.25,
+    relleno: true,
+  },
+  tierno: {
+    letra: "'Chalkboard SE', 'Comic Sans MS', 'Trebuchet MS', sans-serif",
+    grosor: 700,
+    cursiva: false,
+    espacio: 0,
+    minusculas: true,
+    redondez: 0.5,
+    trazo: 2.25,
+    relleno: true,
+  },
+  urbano: {
+    letra: "Impact, 'Arial Black', 'Helvetica Neue', sans-serif",
+    grosor: 900,
+    cursiva: false,
+    espacio: 2,
+    mayusculas: true,
+    redondez: 0,
+    trazo: 2.75,
+    relleno: true,
+  },
+  natural: {
+    letra: "Optima, 'Gill Sans', Candara, 'Trebuchet MS', sans-serif",
+    grosor: 500,
+    cursiva: false,
+    espacio: 2,
+    redondez: 0.45,
+    trazo: 1.5,
+    relleno: true,
+  },
 };
+
+// Adornos de cada estilo alrededor del sello (confeti, rayos, puntos…).
+function AdornoSello({ estilo, c1, c2 }: { estilo: EstiloLogo; c1: string; c2: string }) {
+  const vueltas = (n: number) => Array.from({ length: n }, (_, i) => (i * 2 * Math.PI) / n);
+  if (estilo === "divertido")
+    return <circle cx="200" cy="200" r="168" fill="none" stroke={c2} strokeWidth="8" strokeDasharray="20 14" strokeLinecap="round" />;
+  if (estilo === "elegante")
+    return (
+      <>
+        <circle cx="200" cy="200" r="172" fill="none" stroke={c2} strokeWidth="2" />
+        <circle cx="200" cy="200" r="164" fill="none" stroke={c2} strokeWidth="1" />
+      </>
+    );
+  if (estilo === "moderno") return <circle cx="200" cy="200" r="166" fill="none" stroke={c2} strokeWidth="14" />;
+  if (estilo === "fiesta")
+    return (
+      <>
+        {vueltas(18).map((a, i) =>
+          i % 3 === 0 ? (
+            <circle key={i} cx={200 + 168 * Math.cos(a)} cy={200 + 168 * Math.sin(a)} r="7" fill={c2} />
+          ) : (
+            <rect
+              key={i}
+              x={194 + 168 * Math.cos(a)}
+              y={196 + 168 * Math.sin(a)}
+              width="12"
+              height="8"
+              rx="2"
+              fill={c2}
+              opacity={i % 3 === 1 ? 1 : 0.6}
+              transform={`rotate(${(a * 180) / Math.PI + 30} ${200 + 168 * Math.cos(a)} ${200 + 168 * Math.sin(a)})`}
+            />
+          ),
+        )}
+      </>
+    );
+  if (estilo === "profesional")
+    return (
+      <>
+        <circle cx="200" cy="200" r="170" fill="none" stroke={c2} strokeWidth="3" />
+        <line x1="130" y1="248" x2="270" y2="248" stroke={c2} strokeWidth="2" opacity="0.6" />
+      </>
+    );
+  if (estilo === "lujo")
+    return (
+      <>
+        <circle cx="200" cy="200" r="174" fill="none" stroke={c2} strokeWidth="1.5" />
+        <circle cx="200" cy="200" r="166" fill="none" stroke={c2} strokeWidth="4" />
+        {[0, Math.PI].map((a, i) => (
+          <rect
+            key={i}
+            x={194 + 166 * Math.cos(a + Math.PI / 2)}
+            y={194 + 166 * Math.sin(a + Math.PI / 2)}
+            width="12"
+            height="12"
+            fill={c1}
+            stroke={c2}
+            strokeWidth="2"
+            transform={`rotate(45 ${200 + 166 * Math.cos(a + Math.PI / 2)} ${200 + 166 * Math.sin(a + Math.PI / 2)})`}
+          />
+        ))}
+      </>
+    );
+  if (estilo === "retro")
+    return (
+      <>
+        {vueltas(24).map((a, i) => (
+          <line
+            key={i}
+            x1={200 + 158 * Math.cos(a)}
+            y1={200 + 158 * Math.sin(a)}
+            x2={200 + 180 * Math.cos(a)}
+            y2={200 + 180 * Math.sin(a)}
+            stroke={c2}
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+        ))}
+      </>
+    );
+  if (estilo === "tierno")
+    return (
+      <>
+        {vueltas(28).map((a, i) => (
+          <circle key={i} cx={200 + 168 * Math.cos(a)} cy={200 + 168 * Math.sin(a)} r="5" fill={c2} opacity="0.7" />
+        ))}
+      </>
+    );
+  if (estilo === "urbano")
+    return (
+      <>
+        <circle cx="200" cy="200" r="164" fill="none" stroke={c2} strokeWidth="18" strokeDasharray="60 18" />
+      </>
+    );
+  if (estilo === "natural")
+    return <circle cx="200" cy="200" r="168" fill="none" stroke={c2} strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />;
+  return null;
+}
 
 // De los dos colores, el más oscuro: se usa para lo que va sobre fondo transparente.
 export function luz(hex: string) {
@@ -139,18 +322,7 @@ export function LogoSvg({
         ) : (
           <circle cx="200" cy="200" r="186" fill="none" stroke={afuera} strokeWidth="6" />
         )}
-        {config.estilo === "divertido" && (
-          <circle cx="200" cy="200" r="168" fill="none" stroke={color2} strokeWidth="8" strokeDasharray="20 14" strokeLinecap="round" />
-        )}
-        {config.estilo === "elegante" && (
-          <>
-            <circle cx="200" cy="200" r="172" fill="none" stroke={color2} strokeWidth="2" />
-            <circle cx="200" cy="200" r="164" fill="none" stroke={color2} strokeWidth="1" />
-          </>
-        )}
-        {config.estilo === "moderno" && (
-          <circle cx="200" cy="200" r="166" fill="none" stroke={color2} strokeWidth="14" />
-        )}
+        {e.relleno && <AdornoSello estilo={config.estilo} c1={color1} c2={color2} />}
         <Icono x={140} y={78} size={120} color={tintaSello} strokeWidth={e.trazo} />
         <text x="200" y="280" textAnchor="middle" dominantBaseline="middle" fill={tintaSello} fontSize={t} style={letra}>
           {nombre}
@@ -173,7 +345,7 @@ export function LogoSvg({
         <text x="250" y="122" dominantBaseline="middle" fill={afuera} fontSize={t} style={letra}>
           {nombre}
         </text>
-        <rect x="252" y={122 + t * 0.62} width={Math.min(360, nombre.length * t * 0.62)} height="6" rx="3" fill={e.relleno ? color1 : afuera} opacity={config.estilo === "elegante" ? 0 : 1} />
+        <rect x="252" y={122 + t * 0.62} width={Math.min(360, nombre.length * t * 0.62)} height="6" rx="3" fill={e.relleno ? color1 : afuera} opacity={config.estilo === "elegante" || config.estilo === "lujo" ? 0 : 1} />
       </svg>
     );
   }

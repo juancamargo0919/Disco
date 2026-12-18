@@ -1,24 +1,43 @@
 "use client";
 
-import { useState, type CSSProperties, type MouseEvent } from "react";
+import { useState, useTransition, type CSSProperties, type MouseEvent } from "react";
 import type { ConfigLogo } from "@/content/logos";
 import { beneficiosPorDefecto, linkWhatsapp, type ConfigWeb } from "@/content/web";
 import { LogoSvg, dibujosIconos, estilos, luz } from "@/components/logo";
+import { alternarFavorito, salirCliente } from "@/app/t/acciones";
+
+// "$5.000" → 5000. Si no tiene números, no se puede sumar.
+function aNumero(precio: string) {
+  const n = Number(String(precio).replace(/[^\d]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+const pesos = (n: number) => `$${n.toLocaleString("es-CO")}`;
 
 // La página web de un emprendimiento. Se usa en la vista previa y en el link público (/t/...).
 // Usa "@container" para verse bien tanto en la vista previa pequeña como en el celular.
 // Tiene barra de menú, portada, franja animada, producto estrella, productos, beneficios,
-// cómo pedir, nosotros, contacto, pie de página y botón flotante de WhatsApp.
+// cómo pedir, nosotros, preguntas, contacto, pie de página, carrito de pedido y botón de WhatsApp.
+// Los clientes pueden entrar con su cuenta y guardar sus productos favoritos ❤️.
 export function PaginaWeb({
   config,
   logo,
   vistaPrevia = false,
+  slug,
+  cliente = null,
+  favoritosIniciales = [],
 }: {
   config: ConfigWeb;
   logo?: ConfigLogo | null;
   vistaPrevia?: boolean;
+  slug?: string;
+  cliente?: { nombre: string } | null;
+  favoritosIniciales?: string[];
 }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [carrito, setCarrito] = useState<Record<string, number>>({});
+  const [carritoAbierto, setCarritoAbierto] = useState(false);
+  const [favoritos, setFavoritos] = useState<string[]>(favoritosIniciales);
+  const [, iniciarFavorito] = useTransition();
   const e = estilos[config.estilo];
   const Icono = dibujosIconos[config.icono];
   const Corazon = dibujosIconos.corazon;
@@ -75,6 +94,36 @@ export function PaginaWeb({
       nav: "#111111ee",
       navTexto: "#FFFFFF",
     },
+    profesional: {
+      fondo: "#FFFFFF",
+      texto: oscuro,
+      suave: "#F5F6F8",
+      heroFondo: "#F5F6F8",
+      heroTexto: oscuro,
+      acento: color1,
+      acentoTexto: color2,
+      contraste: oscuro,
+      contrasteTexto: "#FFFFFF",
+      tarjeta: "#FFFFFF",
+      borde: `${oscuro}1a`,
+      nav: "#FFFFFFee",
+      navTexto: oscuro,
+    },
+    fiesta: {
+      fondo: "#FFFFFF",
+      texto: oscuro,
+      suave: `${color1}1a`,
+      heroFondo: `radial-gradient(circle at 12% 18%, #FFFFFF55 0, transparent 32%), radial-gradient(circle at 88% 85%, ${color2}40 0, transparent 38%), linear-gradient(135deg, ${color1}, ${color1}cc)`,
+      heroTexto: color2,
+      acento: color1,
+      acentoTexto: color2,
+      contraste: oscuro,
+      contrasteTexto: "#FFFFFF",
+      tarjeta: "#FFFFFF",
+      borde: `${oscuro}12`,
+      nav: "#FFFFFFee",
+      navTexto: oscuro,
+    },
   } as const;
   const t = temas[config.plantilla];
 
@@ -87,7 +136,12 @@ export function PaginaWeb({
     lineHeight: 1.05,
   };
   const r = Math.round(e.redondez * 64);
-  const redondo = config.plantilla === "tarjetas" ? Math.max(r, 28) : r;
+  const redondo =
+    config.plantilla === "tarjetas" || config.plantilla === "fiesta"
+      ? Math.max(r, 28)
+      : config.plantilla === "profesional"
+        ? Math.min(r, 10)
+        : r;
   const pildora = redondo === 0 ? 4 : 9999;
   const wa = config.whatsapp;
   const productos = config.productos.length
@@ -117,12 +171,89 @@ export function PaginaWeb({
   const pedir = (texto: string) => (wa ? linkWhatsapp(wa, texto) : undefined);
   const pedidoGeneral = `¡Hola, ${config.nombre}! Quiero hacer un pedido.`;
 
+  // Carrito: el cliente arma su pedido y lo manda completo por WhatsApp.
+  const enCarrito = Object.entries(carrito).filter(([, n]) => n > 0);
+  const cuantos = enCarrito.reduce((a, [, n]) => a + n, 0);
+  const precioDe = (nombre: string) => config.productos.find((p) => p.nombre === nombre)?.precio ?? "";
+  const total = enCarrito.reduce((a, [nombre, n]) => a + (aNumero(precioDe(nombre)) ?? 0) * n, 0);
+  const todosConPrecio = enCarrito.every(([nombre]) => aNumero(precioDe(nombre)) !== null);
+  const cambiar = (nombre: string, mas: number) => {
+    if (vistaPrevia) return;
+    setCarrito((c) => ({ ...c, [nombre]: Math.max(0, (c[nombre] ?? 0) + mas) }));
+  };
+  const agregar = (nombre: string) => {
+    if (vistaPrevia) return;
+    cambiar(nombre, 1);
+    setCarritoAbierto(true);
+  };
+  const mensajePedido = [
+    `¡Hola, ${config.nombre}! Quiero hacer este pedido:`,
+    ...enCarrito.map(([nombre, n]) => `• ${n} x ${nombre}${precioDe(nombre) ? ` (${precioDe(nombre)})` : ""}`),
+    total > 0 ? `Total${todosConPrecio ? "" : " aproximado"}: ${pesos(total)}` : "",
+    cliente ? `Mi nombre: ${cliente.nombre}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  // Favoritos ❤️: solo con sesión iniciada. Si no ha entrado, lo llevamos a entrar.
+  const origen = process.env.NEXT_PUBLIC_WORKOS_REDIRECT_URI
+    ? new URL(process.env.NEXT_PUBLIC_WORKOS_REDIRECT_URI).origin
+    : "";
+  const linkEntrar = slug ? `${origen}/t/${slug}/entrar` : "#";
+  const esFavorito = (nombre: string) => favoritos.includes(nombre);
+  const tocarFavorito = (nombre: string) => {
+    if (vistaPrevia || !slug) return;
+    if (!cliente) {
+      window.location.assign(linkEntrar);
+      return;
+    }
+    setFavoritos((f) => (f.includes(nombre) ? f.filter((x) => x !== nombre) : [...f, nombre]));
+    iniciarFavorito(async () => {
+      const guardados = await alternarFavorito(slug, nombre).catch(() => null);
+      if (guardados) setFavoritos(guardados);
+    });
+  };
+  const misFavoritos = config.productos.filter((p) => favoritos.includes(p.nombre));
+
   const secciones = [
     { id: "productos", nombre: "Productos" },
     { id: "nosotros", nombre: "Nosotros" },
     { id: "como-pedir", nombre: "Cómo pedir" },
+    { id: "preguntas", nombre: "Preguntas" },
     { id: "contacto", nombre: "Contacto" },
   ];
+  const preguntas = [
+    { p: "¿Cómo hago un pedido?", r: "Agrega tus productos al carrito 🛒 y toca “Enviar pedido”. Te llega un WhatsApp con todo listo para mandarnos." },
+    { p: "¿Hacen domicilios?", r: config.zona ? `Sí, llegamos a ${config.zona}. Escríbenos y acordamos la entrega.` : "Escríbenos por WhatsApp y acordamos cómo te lo hacemos llegar." },
+    { p: "¿En qué horario atienden?", r: config.horario || "Escríbenos cuando quieras y te respondemos lo antes posible." },
+    { p: "¿Cómo puedo pagar?", r: "Cuando nos escribas te contamos las formas de pago disponibles." },
+    { p: "¿Para qué creo una cuenta?", r: "Con tu cuenta guardas tus productos favoritos ❤️ y los encuentras rápido la próxima vez." },
+  ];
+
+  // Botón de cuenta del cliente: "Entrar" o su nombre.
+  const cuenta = () =>
+    cliente ? (
+      <span className="flex items-center gap-2">
+        <a {...interno("favoritos")} className="hidden whitespace-nowrap font-bold @md:inline" title="Mis favoritos">
+          👋 Hola, {cliente.nombre}
+        </a>
+        <form action={salirCliente}>
+          <button type="submit" className="whitespace-nowrap px-3 py-2 text-sm font-bold opacity-70 transition hover:opacity-100">
+            Salir
+          </button>
+        </form>
+      </span>
+    ) : (
+      <a
+        href={vistaPrevia ? "#" : linkEntrar}
+        onClick={vistaPrevia ? bloquear : undefined}
+        tabIndex={vistaPrevia ? -1 : undefined}
+        className="whitespace-nowrap px-4 py-2 text-sm font-extrabold transition hover:opacity-70"
+        style={{ border: `2px solid ${t.navTexto}`, borderRadius: pildora }}
+      >
+        👤 Entrar
+      </a>
+    );
 
   const marca = ({ tam }: { tam: number }) =>
     logo ? (
@@ -215,6 +346,12 @@ export function PaginaWeb({
 
   return (
     <div className="@container relative min-h-full" style={{ background: t.fondo, color: t.texto }}>
+      {/* Barra de anuncios */}
+      <div className="px-5 py-2 text-center text-sm font-bold" style={{ background: t.contraste, color: t.contrasteTexto }}>
+        {config.zona ? `🛵 Domicilios en ${config.zona}` : "🛵 Pide fácil y rápido"} · 💬 Atención por WhatsApp
+        {cliente ? ` · ¡Hola, ${cliente.nombre}! 👋` : ""}
+      </div>
+
       {/* Barra de menú */}
       <nav
         className={`${vistaPrevia ? "relative" : "sticky"} top-0 z-30 backdrop-blur`}
@@ -235,6 +372,7 @@ export function PaginaWeb({
             ))}
           </div>
           <div className="flex items-center gap-2">
+            {(slug || vistaPrevia) && cuenta()}
             <span className="hidden @md:inline-flex">
               {botonPedir({ texto: pedidoGeneral })}
             </span>
@@ -276,6 +414,18 @@ export function PaginaWeb({
         {config.plantilla === "vitrina" && (
           <span className="absolute -right-32 top-10 h-96 w-96 rounded-full opacity-20 blur-3xl" style={{ background: color1 }} />
         )}
+        {config.plantilla === "fiesta" &&
+          ["8% 12%", "22% 78%", "48% 8%", "70% 88%", "90% 20%", "60% 45%", "35% 40%", "82% 60%"].map((pos, i) => {
+            const [x, y] = pos.split(" ");
+            return (
+              <span
+                key={i}
+                aria-hidden
+                className="absolute h-3 w-6 rounded-sm"
+                style={{ left: x, top: y, background: i % 2 ? color2 : "#FFFFFF", opacity: 0.55, transform: `rotate(${i * 37}deg)` }}
+              />
+            );
+          })}
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 @3xl:grid-cols-2 @3xl:py-24">
           <div className="text-center @3xl:text-left">
             <span
@@ -375,13 +525,36 @@ export function PaginaWeb({
                       {p.precio}
                     </span>
                   )}
+                  {config.productos.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => tocarFavorito(p.nombre)}
+                      tabIndex={vistaPrevia ? -1 : undefined}
+                      aria-label={esFavorito(p.nombre) ? `Quitar ${p.nombre} de favoritos` : `Guardar ${p.nombre} en favoritos`}
+                      title={cliente ? "Guardar en mis favoritos" : "Entra para guardar tus favoritos"}
+                      className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg shadow transition hover:scale-110"
+                    >
+                      {esFavorito(p.nombre) ? "❤️" : "🤍"}
+                    </button>
+                  )}
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-6">
                   <h3 className="text-2xl" style={titulo}>
                     {p.nombre}
                   </h3>
                   {p.descripcion && <p className="flex-1 opacity-75">{p.descripcion}</p>}
-                  <div className="mt-3">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {config.productos.length > 0 && wa && (
+                      <button
+                        type="button"
+                        onClick={() => agregar(p.nombre)}
+                        tabIndex={vistaPrevia ? -1 : undefined}
+                        className="inline-flex items-center gap-2 whitespace-nowrap px-5 py-2 text-sm font-extrabold transition hover:scale-[1.04]"
+                        style={{ border: `2px solid ${t.texto}`, borderRadius: pildora }}
+                      >
+                        🛒 Agregar{carrito[p.nombre] ? ` (${carrito[p.nombre]})` : ""}
+                      </button>
+                    )}
                     {botonPedir({ texto: `¡Hola! Quiero pedir: ${p.nombre}` })}
                   </div>
                 </div>
@@ -390,6 +563,34 @@ export function PaginaWeb({
           })}
         </div>
       </section>
+
+      {/* Mis favoritos (solo para el cliente que entró) */}
+      {cliente && (
+        <section id="favoritos" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-20">
+          <div className="p-8" style={{ background: t.suave, borderRadius: redondo, border: `1px solid ${t.borde}` }}>
+            <h2 className="mb-2 text-3xl" style={titulo}>
+              ❤️ Tus favoritos, {cliente.nombre}
+            </h2>
+            {misFavoritos.length ? (
+              <div className="mt-4 flex flex-wrap gap-3">
+                {misFavoritos.map((p) => (
+                  <button
+                    key={p.nombre}
+                    type="button"
+                    onClick={() => agregar(p.nombre)}
+                    className="px-5 py-3 font-bold shadow-sm transition hover:scale-[1.03]"
+                    style={{ background: t.tarjeta, borderRadius: pildora, border: `1px solid ${t.borde}` }}
+                  >
+                    {p.nombre} {p.precio && <span className="opacity-60">· {p.precio}</span>} 🛒
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="opacity-75">Toca el 🤍 de un producto para guardarlo aquí.</p>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Por qué elegirnos */}
       <section className="py-20" style={{ background: t.suave }}>
@@ -464,6 +665,26 @@ export function PaginaWeb({
         </div>
       </section>
 
+      {/* Preguntas frecuentes */}
+      <section id="preguntas" className="mx-auto max-w-3xl scroll-mt-20 px-5 pb-20">
+        {encabezado({ antetitulo: "Preguntas", texto: "Preguntas frecuentes", centrado: true })}
+        <div className="flex flex-col gap-3">
+          {preguntas.map((q) => (
+            <details
+              key={q.p}
+              className="group p-5"
+              style={{ background: t.tarjeta, borderRadius: Math.min(redondo, 20), border: `1px solid ${t.borde}` }}
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-extrabold">
+                {q.p}
+                <span className="text-2xl transition group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-3 opacity-80">{q.r}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       {/* Contacto */}
       <section id="contacto" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-20">
         {encabezado({ antetitulo: "Contacto", texto: "¿Hablamos?", centrado: true })}
@@ -525,6 +746,80 @@ export function PaginaWeb({
         </div>
         <p className="mt-8 text-center text-sm opacity-60">© {config.nombre} · Página creada con Disco 💿</p>
       </footer>
+
+      {/* Carrito de pedido */}
+      {cuantos > 0 && !vistaPrevia && (
+        <button
+          type="button"
+          onClick={() => setCarritoAbierto(true)}
+          aria-label="Ver mi pedido"
+          className="fixed bottom-24 right-5 z-40 flex h-16 items-center gap-2 rounded-full px-5 text-lg font-extrabold shadow-2xl transition hover:scale-105"
+          style={{ background: t.contraste, color: t.contrasteTexto }}
+        >
+          🛒 {cuantos}
+        </button>
+      )}
+      {carritoAbierto && !vistaPrevia && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={() => setCarritoAbierto(false)}>
+          <aside
+            className="flex h-full w-full max-w-sm flex-col gap-4 overflow-y-auto p-6 shadow-2xl"
+            style={{ background: "#FFFFFF", color: "#111111" }}
+            onClick={(ev) => ev.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl" style={titulo}>
+                🛒 Tu pedido
+              </h2>
+              <button type="button" onClick={() => setCarritoAbierto(false)} aria-label="Cerrar" className="text-2xl">
+                ✕
+              </button>
+            </div>
+            {enCarrito.length === 0 ? (
+              <p className="opacity-70">Tu carrito está vacío. Toca “🛒 Agregar” en un producto.</p>
+            ) : (
+              <>
+                <ul className="flex flex-col gap-3">
+                  {enCarrito.map(([nombre, n]) => (
+                    <li key={nombre} className="flex items-center justify-between gap-3 rounded-2xl border p-3">
+                      <span>
+                        <span className="block font-bold">{nombre}</span>
+                        <span className="text-sm opacity-60">{precioDe(nombre)}</span>
+                      </span>
+                      <span className="flex items-center gap-2">
+                        <button type="button" onClick={() => cambiar(nombre, -1)} aria-label={`Quitar un ${nombre}`} className="h-9 w-9 rounded-full border text-lg font-bold">
+                          −
+                        </button>
+                        <span className="w-6 text-center font-extrabold">{n}</span>
+                        <button type="button" onClick={() => cambiar(nombre, 1)} aria-label={`Agregar otro ${nombre}`} className="h-9 w-9 rounded-full border text-lg font-bold">
+                          +
+                        </button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {total > 0 && (
+                  <p className="flex justify-between text-xl font-extrabold">
+                    <span>Total{todosConPrecio ? "" : " aprox."}</span>
+                    <span>{pesos(total)}</span>
+                  </p>
+                )}
+                <a
+                  href={pedir(mensajePedido)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-auto flex items-center justify-center gap-2 rounded-full px-6 py-4 text-lg font-extrabold text-white shadow-lg transition hover:scale-[1.02]"
+                  style={{ background: "#25D366" }}
+                >
+                  💬 Enviar pedido por WhatsApp
+                </a>
+                <button type="button" onClick={() => setCarrito({})} className="text-sm font-bold underline opacity-60">
+                  Vaciar carrito
+                </button>
+              </>
+            )}
+          </aside>
+        </div>
+      )}
 
       {/* Botón flotante de WhatsApp */}
       {wa && !vistaPrevia && (

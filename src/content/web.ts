@@ -6,6 +6,8 @@ export const plantillasWeb = [
   { id: "clasica", nombre: "Clásica", detalle: "Portada de color y fondo blanco" },
   { id: "tarjetas", nombre: "Divertida", detalle: "Formas redondas y colores suaves" },
   { id: "vitrina", nombre: "Oscura", detalle: "Moderna y elegante, con fondo negro" },
+  { id: "profesional", nombre: "Profesional", detalle: "Limpia y seria, como la de una empresa" },
+  { id: "fiesta", nombre: "Fiesta", detalle: "Colores vivos, degradado y confeti" },
 ] as const;
 
 export type PlantillaWeb = (typeof plantillasWeb)[number]["id"];

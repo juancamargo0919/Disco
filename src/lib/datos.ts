@@ -91,3 +91,14 @@ export async function leerPaginaPublica(slug: string) {
     .maybeSingle();
   return { pausada: false as const, config: data.datos as ConfigWeb, logo: (logo as ConfigLogo | null) ?? null };
 }
+
+// Los productos que un cliente marcó con ❤️ en la página de un emprendimiento.
+export async function leerFavoritos(userId: string, slug: string): Promise<string[]> {
+  const { data } = await supabaseServidor()
+    .from("favoritos_clientes")
+    .select("producto")
+    .eq("user_id", userId)
+    .eq("slug", slug)
+    .order("creado_en");
+  return (data ?? []).map((f) => f.producto as string);
+}
