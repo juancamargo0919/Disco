@@ -19,6 +19,7 @@ export const opcionesMenu = [
   { href: "/mi-espacio/vender", nombre: "Dónde vender", icono: "📍" },
   { href: "/mi-espacio/guardados", nombre: "Guardados", icono: "⭐" },
   { href: "/mi-espacio/plan", nombre: "Mi plan", icono: "💳" },
+  { href: "/mi-espacio/configuracion", nombre: "Configuración", icono: "⚙️" },
 ];
 
 // El menú de Mi espacio: un botón ☰ que abre un panel con letras grandes.

@@ -106,6 +106,7 @@ export function MiEspacio({
   pruebaInicial = null,
   pagoDemoUsado = false,
   materiasIniciales,
+  monedaPreferida = "COP",
 }: {
   emprendimientoInicial: Emprendimiento | null;
   guardadosIniciales: string[];
@@ -117,6 +118,7 @@ export function MiEspacio({
   pruebaInicial?: HerramientaPrueba | null;
   pagoDemoUsado?: boolean;
   materiasIniciales: string[];
+  monedaPreferida?: string;
   seccion: Seccion;
 }) {
   const [nombre, setNombre] = useState(emprendimientoInicial?.nombre ?? "");
@@ -355,7 +357,7 @@ export function MiEspacio({
       {/* Creador de página web */}
       {seccion === "web" && puedeUsar("web") &&
         (enviado ? (
-          <CreadorWeb nombreInicial={enviado.nombre} logo={miLogo} webGuardada={webInicial} soloPrueba={!plan.esPro} />
+          <CreadorWeb nombreInicial={enviado.nombre} logo={miLogo} webGuardada={webInicial} soloPrueba={!plan.esPro} monedaPreferida={monedaPreferida} />
         ) : (
           <FaltaEmprendimiento que="crear tu página web" />
         ))}

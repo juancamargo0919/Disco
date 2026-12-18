@@ -48,3 +48,21 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .web-cinta { animation: none; }
 }
+
+/* Modo oscuro de Mi espacio (Configuración → Apariencia). Solo pinta Mi espacio. */
+.disco-oscuro { --background: #0B1F4D; --foreground: #EAF0FF; --muted: #A9B8D9; --card: #132B63; --border: #2A4785; background: #0B1F4D; color: #EAF0FF !important; color-scheme: dark; }
+.disco-oscuro .bg-white, .disco-oscuro .bg-card { background-color: #132B63 !important; }
+.disco-oscuro .bg-\[\#EEF4FD\] { background-color: #1A3A7A !important; }
+.disco-oscuro [style*="#0B1F4D" i]:not([style*="background"]),
+.disco-oscuro [style*="rgb(11, 31, 77)"]:not([style*="background"]) { color: #EAF0FF !important; }
+.disco-oscuro [style*="background"][style*="#E8F7EE" i], .disco-oscuro [style*="background"][style*="#FDECEC" i],
+.disco-oscuro [style*="background"][style*="rgb(232, 247, 238)"], .disco-oscuro [style*="background"][style*="rgb(253, 236, 236)"] { color: #0B1F4D; }
+@media (prefers-color-scheme: dark) {
+  .disco-auto { --background: #0B1F4D; --foreground: #EAF0FF; --muted: #A9B8D9; --card: #132B63; --border: #2A4785; background: #0B1F4D; color: #EAF0FF !important; color-scheme: dark; }
+  .disco-auto .bg-white, .disco-auto .bg-card { background-color: #132B63 !important; }
+  .disco-auto .bg-\[\#EEF4FD\] { background-color: #1A3A7A !important; }
+  .disco-auto [style*="#0B1F4D" i]:not([style*="background"]),
+  .disco-auto [style*="rgb(11, 31, 77)"]:not([style*="background"]) { color: #EAF0FF !important; }
+  .disco-auto [style*="background"][style*="#E8F7EE" i], .disco-auto [style*="background"][style*="#FDECEC" i],
+  .disco-auto [style*="background"][style*="rgb(232, 247, 238)"], .disco-auto [style*="background"][style*="rgb(253, 236, 236)"] { color: #0B1F4D; }
+}

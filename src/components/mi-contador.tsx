@@ -19,9 +19,17 @@ function fechaBonita(f: string) {
 }
 
 // Mi contador: anotas ventas y gastos, y Disco suma cuánto vendiste, gastaste y ganaste.
-export function MiContador({ iniciales, hoy }: { iniciales: Movimiento[]; hoy: string }) {
+export function MiContador({
+  iniciales,
+  hoy,
+  monedaPreferida,
+}: {
+  iniciales: Movimiento[];
+  hoy: string;
+  monedaPreferida?: string;
+}) {
   const [lista, setLista] = useState<Movimiento[]>(iniciales);
-  const [moneda, setMoneda] = useState<string>(iniciales[0]?.moneda ?? "COP");
+  const [moneda, setMoneda] = useState<string>(monedaPreferida ?? iniciales[0]?.moneda ?? "COP");
   const [filtro, setFiltro] = useState<"mes" | "todo">("todo");
   const [tipo, setTipo] = useState<TipoMovimiento>("venta");
   const [descripcion, setDescripcion] = useState("");

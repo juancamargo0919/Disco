@@ -12,6 +12,43 @@ import { MisEmprendimientos } from "@/components/mis-emprendimientos";
 import { darBienvenida } from "@/lib/bienvenida";
 import { leerMovimientos } from "@/lib/contador";
 import { MiContador } from "@/components/mi-contador";
+import { leerPreferencias } from "@/lib/preferencias";
+import { claseApariencia } from "@/content/preferencias";
+import { Configuracion } from "@/components/configuracion";
+
+// Configuración: la cuenta, el plan, los emprendimientos y las preferencias de la persona.
+async function ConfiguracionConDatos({ user }: { user: { id: string; email: string; firstName: string | null; lastName: string | null } }) {
+  await connection();
+  const [prefs, plan, lista, activa] = await Promise.all([
+    leerPreferencias(user.id),
+    leerPlan(user.id),
+    listarEspacios(user.id),
+    claveActiva(user.id),
+  ]);
+  const nombrePlan = !plan.esPro
+    ? "Gratis"
+    : plan.tipo === "business"
+      ? "Business"
+      : plan.tipo === "prueba"
+        ? "Pro · prueba gratis"
+        : "Pro";
+  const vence =
+    plan.esPro && plan.vence
+      ? `Activo hasta el ${new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeStyle: "short", timeZone: "America/Bogota" }).format(new Date(plan.vence))}`
+      : null;
+  return (
+    <Configuracion
+      nombre={[user.firstName, user.lastName].filter(Boolean).join(" ") || "Emprendedor"}
+      correo={user.email}
+      plan={{ nombre: nombrePlan, vence, esPro: plan.esPro }}
+      emprendimientos={{
+        actual: lista.find((e) => e.clave === activa)?.nombre ?? "Nuevo emprendimiento",
+        cantidad: Math.max(1, lista.length),
+      }}
+      inicial={prefs}
+    />
+  );
+}
 
 // Mi contador: las ventas y los gastos del emprendimiento activo.
 async function ContadorConDatos({ userId }: { userId: string }) {
@@ -19,15 +56,20 @@ async function ContadorConDatos({ userId }: { userId: string }) {
   const movimientos = await leerMovimientos(await claveActiva(userId));
   // La fecha de hoy en Colombia, para el formulario y el filtro "Este mes".
   const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
-  return <MiContador iniciales={movimientos} hoy={hoy} />;
+  const { moneda } = await leerPreferencias(userId);
+  return <MiContador iniciales={movimientos} hoy={hoy} monedaPreferida={moneda} />;
 }
 
 // Trae de Supabase el emprendimiento, las ⭐ y el logo de esta persona, en cada visita.
 async function EspacioConDatos({ userId, seccion }: { userId: string; seccion: Seccion }) {
   await connection();
-  const misDatos = await leerMisDatos(await claveActiva(userId), userId);
+  const [misDatos, prefs] = await Promise.all([
+    claveActiva(userId).then((clave) => leerMisDatos(clave, userId)),
+    leerPreferencias(userId),
+  ]);
   return (
     <MiEspacio
+      monedaPreferida={prefs.moneda}
       seccion={seccion}
       emprendimientoInicial={misDatos.emprendimiento}
       guardadosIniciales={misDatos.guardados}
@@ -79,7 +121,7 @@ export async function PaginaEspacio({
   titulo,
   subtitulo,
 }: {
-  seccion: Seccion | "emprendimientos" | "contador";
+  seccion: Seccion | "emprendimientos" | "contador" | "configuracion";
   titulo: (nombre: string) => string;
   subtitulo: string;
 }) {
@@ -89,9 +131,11 @@ export async function PaginaEspacio({
   after(() => darBienvenida(user));
   const { principal, secundario, oscuro } = producto.colores;
   const nombre = user.firstName || "emprendedor";
+  // Clara, oscura o automática: se pinta desde el servidor para que no "parpadee".
+  const { apariencia } = await leerPreferencias(user.id);
 
   return (
-    <div className="flex min-h-screen flex-col" style={{ color: oscuro }}>
+    <div data-espacio className={`flex min-h-screen flex-col ${claseApariencia(apariencia)}`} style={{ color: oscuro }}>
       <header
         className="text-white"
         style={{ background: `linear-gradient(135deg, ${secundario}, ${oscuro})` }}
@@ -123,6 +167,8 @@ export async function PaginaEspacio({
             <ListaEmprendimientos userId={user.id} />
           ) : seccion === "contador" ? (
             <ContadorConDatos userId={user.id} />
+          ) : seccion === "configuracion" ? (
+            <ConfiguracionConDatos user={user} />
           ) : (
             <EspacioConDatos userId={user.id} seccion={seccion} />
           )}

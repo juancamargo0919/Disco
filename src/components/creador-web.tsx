@@ -61,12 +61,15 @@ export function CreadorWeb({
   logo,
   webGuardada,
   soloPrueba = false,
+  monedaPreferida = "COP",
 }: {
   nombreInicial: string;
   logo: ConfigLogo | null;
   webGuardada: { slug: string; config: ConfigWeb; numeros?: { visitas: number; whatsapp: number } } | null;
   // Prueba gratis: puede diseñar su web, pero no publicarla.
   soloPrueba?: boolean;
+  // La moneda de Configuración: sale elegida al crear una web nueva.
+  monedaPreferida?: string;
 }) {
   const g = webGuardada?.config;
   const [nombre, setNombre] = useState(g?.nombre ?? logo?.nombre ?? nombreInicial);
@@ -87,7 +90,7 @@ export function CreadorWeb({
   const [color2, setColor2] = useState(g?.color2 ?? logo?.color2 ?? "#0B1F4D");
   const [icono, setIcono] = useState<IconoLogo>(g?.icono ?? logo?.icono ?? "tienda");
   const [elegida, setElegida] = useState<PlantillaWeb | null>(g?.plantilla ?? null);
-  const [moneda, setMoneda] = useState<MonedaWeb>(g?.moneda ?? "COP");
+  const [moneda, setMoneda] = useState<MonedaWeb>(g?.moneda ?? (monedasWeb.some((m) => m.id === monedaPreferida) ? (monedaPreferida as MonedaWeb) : "COP"));
   const [iconos3D, setIconos3D] = useState(g?.iconos3D ?? false);
   // Fotos reales de los productos: para qué producto está abierta la cámara y cuál se está subiendo.
   const [camaraPara, setCamaraPara] = useState<number | null>(null);
