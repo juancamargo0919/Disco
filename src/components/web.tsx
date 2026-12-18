@@ -814,7 +814,7 @@ export function PaginaWeb({
       </section>
 
       {/* Pie de página */}
-      <footer className="px-6 pt-16 pb-8 @3xl:px-10" style={{ background: config.plantilla === "vitrina" ? "#000000" : oscuro, color: "#FFFFFF" }}>
+      <footer className="px-6 pt-16 pb-28 @3xl:px-10" style={{ background: config.plantilla === "vitrina" ? "#000000" : oscuro, color: "#FFFFFF" }}>
         <div className="mx-auto grid max-w-6xl gap-10 @3xl:grid-cols-[1.5fr_1fr_1fr]">
           <div>
             <span className="flex items-center gap-3 text-2xl" style={titulo}>
@@ -857,9 +857,19 @@ export function PaginaWeb({
             </ul>
           </div>
         </div>
-        <div className="mx-auto mt-12 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-xs opacity-60 @md:flex-row">
-          <span>© {config.nombre}. Todos los derechos reservados.</span>
-          <span>Página creada con Disco 💿</span>
+        <div className="mx-auto mt-12 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-xs @md:flex-row">
+          <span className="opacity-60">© {config.nombre}. Todos los derechos reservados.</span>
+          <a
+            href="https://disco-r3vb.vercel.app/?desde=web-cliente"
+            {...externo}
+            className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[#0B1F4D] shadow-sm transition hover:scale-105"
+            aria-label="Hecho con Disco: crea tu página gratis"
+          >
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FFC93C] text-[11px] font-extrabold">D</span>
+            <span>
+              Hecho con Disco <span className="font-semibold opacity-60">· Crea la tuya gratis</span>
+            </span>
+          </a>
         </div>
       </footer>
 

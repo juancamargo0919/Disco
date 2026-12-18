@@ -9,6 +9,7 @@ export type EventoDisco =
   | "pago_demo"
   | "web_compartida"
   | "movimiento_anotado"
+  | "llego_desde_web_cliente"
   | "foto_producto_subida"
   | "logo_elegido"
   | "logo_descargado"

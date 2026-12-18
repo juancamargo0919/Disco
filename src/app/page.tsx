@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AgenteDeVoz } from "@/components/agente-de-voz";
+import { ContarLlegada } from "@/components/contar-llegada";
 import { producto } from "@/content/producto";
 import { fotosEmprendimientos } from "@/content/fotos";
 import { FotoConCredito } from "@/components/foto-con-credito";
@@ -58,6 +59,7 @@ export default function Home() {
       </div>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6">
+        <ContarLlegada />
         {/* Cómo funciona */}
         <section id="como-funciona" className="scroll-mt-6 py-20">
           <h2 className="mb-10 text-3xl font-extrabold md:text-4xl">Cómo funciona</h2>
