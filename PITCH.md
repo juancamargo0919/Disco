@@ -34,6 +34,30 @@ Ya con la sesión abierta en **Mi espacio**, en este orden:
   - **"Hola Sofía, vendo galletas. Hazme un logo con una galleta, color café y estilo divertido."**
 - Cuando diga que los armó, abre **Mi logo** y muestra los 3 logos: "En segundos, 3 logos para mi negocio. Y hay **11 estilos y más de 140 dibujos**." 🎨
 
+## Extra: cómo se crean los logos y la web 🎨🌐
+
+> Úsalo si te sobra tiempo, si el jurado pregunta "¿cómo se hace?" o en la feria cuando alguien se acerque a tu puesto.
+
+**🎨 Crear tu logo (pantalla Mi logo)**
+- "Tienes 3 formas de crear tu logo:"
+  1. **Tú mismo:** eliges el **estilo** (11 estilos: divertido, elegante, fiesta, profesional, lujo, retro, tierno, urbano, natural…), los **colores** (40 combinaciones o los tuyos) y el **dibujo** (más de 140, en 8 categorías como comida, moda, tecnología o fiestas).
+  2. **"Créalo por mí":** Disco lee de qué es tu negocio y te propone un logo al instante. Si no te gusta, lo tocas otra vez y sale otro.
+  3. **Hablando con Sofía:** le dices tu idea con tus palabras y te arma **3 logos distintos** para que escojas.
+- "Escoges la forma (sello, horizontal o con tu inicial), lo guardas y lo **descargas en PNG** con fondo transparente, listo para Instagram o tus empaques."
+
+**🌐 Crear tu página web (pantalla Mi web)**
+- "Llenas lo básico: nombre, frase, productos con precio y tu WhatsApp. O le dices a Sofía 'hazme mi página web' y ella la llena por ti."
+- "Disco te muestra **5 diseños**: clásica, divertida, oscura, profesional y fiesta. Tocas tu favorito y das **Publicar**."
+- "En segundos tienes **tu propio link** para compartir. Tu página ya trae:"
+  - 🛒 **Carrito:** el cliente arma su pedido y te llega completo por WhatsApp, con el total.
+  - 👤 **Cuentas para tus clientes:** entran y guardan sus productos favoritos ❤️.
+  - ❓ **Preguntas frecuentes**, horario, zona de entrega e Instagram.
+  - Tu **logo y tus colores** en toda la página.
+- "Y si cambias algo, das **Guardar cambios** y tu página se actualiza sola."
+
+**Frase corta para decir en el pitch (10 s):**
+> "Con Disco creas tu logo y tu página web en minutos, sin saber diseñar ni programar: lo eliges tú, lo crea Disco o se lo pides a Sofía hablando."
+
 ## 5. Qué sigue (20 s)
 
 - "Los tips, Dani y Sofía son **gratis**. Con **Disco Pro**, a **$9.99 al mes**, creas tu logo, tu publicidad y tu página web."
@@ -76,6 +100,8 @@ Ya con la sesión abierta en **Mi espacio**, en este orden:
 - **"¿En qué se diferencia de buscar en Google o preguntarle a ChatGPT?"** → "Disco ya sabe de qué es tu negocio: los tips, los logos y la web son para **ti**. Y todo queda guardado en un solo lugar."
 - **"¿Cuánto cuesta?"** → "Los tips, Dani y Sofía son **gratis**. **Disco Pro** cuesta **$9.99 al mes** (o $79 al año)."
 - **"¿Mis datos están seguros?"** → "Sí. Entras con tu cuenta, cada persona ve solo lo suyo y las claves secretas no están en el código."
+- **"¿Necesito saber diseñar o programar?"** → "No. Eliges con botones, tocas 'Créalo por mí' o se lo pides a Sofía hablando. En minutos tienes tu logo y tu web publicada."
+- **"¿El logo es mío?"** → "Sí. Lo descargas en PNG con fondo transparente y lo usas donde quieras: Instagram, empaques o stickers."
 - **"¿Para qué sirve que los clientes entren a la web?"** → "Para que guarden sus productos favoritos y vuelvan a pedir rápido. Así el emprendedor tiene clientes que regresan."
 - **"¿Cómo sabes si la gente lo usa?"** → "Con PostHog mido cuántos entran, cuántos cuentan su emprendimiento y cuántos guardan tips."
 - **"¿Cuál es la diferencia entre Dani y Sofía?"** → "Sofía es para **hablar** y crea logos y webs. Dani es para **escribir** cuando no puedes hablar en voz alta."
