@@ -382,7 +382,7 @@ export function CreadorWeb({
         >
           {guardando ? "Publicando…" : slug ? "Guardar cambios" : "Publicar mi web 🚀"}
         </button>
-        <span className="text-sm text-muted">⭐ Incluido en Disco Pro · 1 web por cuenta · hasta {cambiosWebPorDia} cambios al día.</span>
+        <span className="text-sm text-muted">⭐ Incluido en Disco Pro · 1 web por emprendimiento · hasta {cambiosWebPorDia} cambios al día.</span>
       </div>
       {mensaje && (
         <p className={`mt-3 font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>

@@ -62,18 +62,28 @@ export const producto = {
   // Los planes de Disco.
   planes: [
     {
+      id: "gratis",
       nombre: "Gratis",
       precio: "$0",
       periodo: "para siempre",
-      incluye: ["Tips personalizados", "Ideas de productos nuevos", "Dónde comprar tu materia prima", "Socio de marketing con IA"],
+      incluye: ["Hasta 3 emprendimientos", "Tips personalizados", "Ideas de productos nuevos", "Dónde comprar tu materia prima", "Socio de marketing con IA"],
       destacado: false,
     },
     {
+      id: "pro",
       nombre: "Disco Pro",
       precio: "$9.99",
       periodo: "al mes",
-      incluye: ["Todo lo del plan Gratis", "Creador de logos", "Imágenes de publicidad", "1 página web con link propio (hasta 20 cambios al día)", "Tu socio te arma la web"],
+      incluye: ["Todo lo del plan Gratis", "Hasta 3 emprendimientos", "Creador de logos", "Imágenes de publicidad", "1 página web por emprendimiento (hasta 20 cambios al día)", "Tu socio te arma la web"],
       destacado: true,
+    },
+    {
+      id: "business",
+      nombre: "Disco Business",
+      precio: "$19.99",
+      periodo: "al mes",
+      incluye: ["Todo lo de Disco Pro", "Hasta 5 emprendimientos", "1 página web por cada emprendimiento", "Ideal si manejas varios negocios"],
+      destacado: false,
     },
   ],
   planAnual: "O paga el año completo por $79 (te sale a $6.60 al mes).",

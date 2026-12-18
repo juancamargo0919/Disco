@@ -5,7 +5,7 @@ import type { ConfigWeb } from "@/content/web";
 
 export type Emprendimiento = { nombre: string; tipo: string; necesidad: Necesidad };
 // El plan de una persona. esPro es verdadero mientras su prueba o su plan no haya vencido.
-export type MiPlan = { tipo: "prueba" | "pro" | null; esPro: boolean; diasRestantes: number; vence: string | null };
+export type MiPlan = { tipo: "prueba" | "pro" | "business" | null; esPro: boolean; diasRestantes: number; vence: string | null };
 
 const unDia = 24 * 60 * 60 * 1000;
 
@@ -13,11 +13,18 @@ export function calcularPlan(fila: { tipo: string; vence: string } | null): MiPl
   if (!fila) return { tipo: null, esPro: false, diasRestantes: 0, vence: null };
   const faltan = new Date(fila.vence).getTime() - Date.now();
   return {
-    tipo: fila.tipo as "prueba" | "pro",
+    tipo: fila.tipo as "prueba" | "pro" | "business",
     esPro: faltan > 0,
     diasRestantes: Math.max(0, Math.ceil(faltan / unDia)),
     vence: fila.vence,
   };
+}
+
+// Cuántos emprendimientos puede tener cada persona: 3, o 5 con Disco Business.
+export const emprendimientosNormal = 3;
+export const emprendimientosBusiness = 5;
+export function limiteEmprendimientos(plan: MiPlan) {
+  return plan.esPro && plan.tipo === "business" ? emprendimientosBusiness : emprendimientosNormal;
 }
 
 // Lee el plan de una persona (solo desde el servidor).
@@ -36,22 +43,22 @@ import type { TipIA } from "@/content/tips-ia";
 export type TipoGuardado = "tip" | "logo" | "texto" | "producto" | "materia";
 
 // Lee el emprendimiento, las estrellas y el logo de una persona.
-// Solo se llama desde el servidor, con el id de la sesión de WorkOS.
-export async function leerMisDatos(userId: string) {
+// Solo se llama desde el servidor. "clave" es el emprendimiento elegido; el plan es de la cuenta (userId).
+export async function leerMisDatos(clave: string, userId: string) {
   const supabase = supabaseServidor();
   const [emp, guard, logo, web, plan] = await Promise.all([
     supabase
       .from("emprendimientos")
       .select("nombre, tipo, necesidad, materias, tips_ia")
-      .eq("user_id", userId)
+      .eq("user_id", clave)
       .maybeSingle(),
-    supabase.from("guardados").select("item_id, titulo, texto").eq("user_id", userId),
+    supabase.from("guardados").select("item_id, titulo, texto").eq("user_id", clave),
     supabase
       .from("logos")
       .select("nombre, estilo, color1, color2, icono, plantilla")
-      .eq("user_id", userId)
+      .eq("user_id", clave)
       .maybeSingle(),
-    supabase.from("paginas").select("slug, datos").eq("user_id", userId).maybeSingle(),
+    supabase.from("paginas").select("slug, datos").eq("user_id", clave).maybeSingle(),
     supabase.from("planes").select("tipo, vence").eq("user_id", userId).maybeSingle(),
   ]);
   if (emp.error) throw emp.error;
@@ -83,7 +90,9 @@ export async function leerPaginaPublica(slug: string) {
   if (error) throw error;
   if (!data) return null;
   // Si el plan Pro de su dueño venció, la página queda pausada.
-  if (!(await leerPlan(data.user_id)).esPro) return { pausada: true as const };
+  // (La clave de un emprendimiento extra es "idDeLaCuenta~algo": el plan es de la cuenta.)
+  const dueno = String(data.user_id).split("~")[0];
+  if (!(await leerPlan(dueno)).esPro) return { pausada: true as const };
   const { data: logo } = await supabase
     .from("logos")
     .select("nombre, estilo, color1, color2, icono, plantilla")

@@ -3,6 +3,7 @@
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { necesidades } from "@/content/ejemplo";
 import { leerMisDatos } from "@/lib/datos";
+import { claveActiva } from "@/lib/espacio";
 import { supabaseServidor } from "@/lib/supabase";
 import { preguntarIA } from "@/lib/ia";
 import { idDeTipIA, limpiarTipIA, type TipIA } from "@/content/tips-ia";
@@ -11,7 +12,7 @@ import { idDeTipIA, limpiarTipIA, type TipIA } from "@/content/tips-ia";
 // Si no responde, devuelve null y la pantalla muestra los tips de respaldo.
 export async function crearTipsConIA(yaVistos: string[] = []): Promise<TipIA[] | null> {
   const { user } = await withAuth({ ensureSignedIn: true });
-  const { emprendimiento } = await leerMisDatos(user.id);
+  const { emprendimiento } = await leerMisDatos(await claveActiva(user.id), user.id);
   if (!emprendimiento) return null;
   const necesidad = necesidades.find((n) => n.id === emprendimiento.necesidad)?.nombre ?? "Vender más";
 
@@ -62,7 +63,7 @@ export async function crearTipsConIA(yaVistos: string[] = []): Promise<TipIA[] |
       .map((t) => ({ ...t, id: idDeTipIA(t.titulo, t.texto) }));
     if (!tips.length) return null;
     // Los guardamos para mostrarlos al instante la próxima vez.
-    await supabaseServidor().from("emprendimientos").update({ tips_ia: tips }).eq("user_id", user.id);
+    await supabaseServidor().from("emprendimientos").update({ tips_ia: tips }).eq("user_id", await claveActiva(user.id));
     return tips;
   } catch {
     console.error("[Tips IA] la respuesta no era JSON:", r.texto.slice(0, 200));

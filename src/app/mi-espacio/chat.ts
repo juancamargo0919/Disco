@@ -3,6 +3,7 @@
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { producto } from "@/content/producto";
 import { leerMisDatos } from "@/lib/datos";
+import { claveActiva } from "@/lib/espacio";
 import { preguntarIA } from "@/lib/ia";
 
 export type MensajeChat = { rol: "yo" | "disco"; texto: string };
@@ -36,7 +37,7 @@ function instrucciones(emprendimiento: { nombre: string; tipo: string; necesidad
 
 export async function preguntarADisco(historial: MensajeChat[]): Promise<string> {
   const { user } = await withAuth({ ensureSignedIn: true });
-  const { emprendimiento } = await leerMisDatos(user.id);
+  const { emprendimiento } = await leerMisDatos(await claveActiva(user.id), user.id);
   // Solo los últimos mensajes, cortos, para no gastar cupo.
   const mensajes = historial.slice(-8).map((m) => ({
     role: m.rol === "yo" ? ("user" as const) : ("assistant" as const),

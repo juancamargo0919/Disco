@@ -6,12 +6,15 @@ import { producto } from "@/content/producto";
 import { MenuEspacio } from "@/components/menu-espacio";
 import { MiEspacio, type Seccion } from "@/components/mi-espacio";
 import { leerMisDatos } from "@/lib/datos";
+import { claveActiva, listarEspacios } from "@/lib/espacio";
+import { leerPlan, limiteEmprendimientos } from "@/lib/datos";
+import { MisEmprendimientos } from "@/components/mis-emprendimientos";
 import { darBienvenida } from "@/lib/bienvenida";
 
 // Trae de Supabase el emprendimiento, las ⭐ y el logo de esta persona, en cada visita.
 async function EspacioConDatos({ userId, seccion }: { userId: string; seccion: Seccion }) {
   await connection();
-  const misDatos = await leerMisDatos(userId);
+  const misDatos = await leerMisDatos(await claveActiva(userId), userId);
   return (
     <MiEspacio
       seccion={seccion}
@@ -27,13 +30,43 @@ async function EspacioConDatos({ userId, seccion }: { userId: string; seccion: S
   );
 }
 
+// La lista de emprendimientos de la persona, con cuál está elegido y su límite.
+async function ListaEmprendimientos({ userId }: { userId: string }) {
+  await connection();
+  const [lista, activa, plan] = await Promise.all([listarEspacios(userId), claveActiva(userId), leerPlan(userId)]);
+  return (
+    <MisEmprendimientos
+      lista={lista}
+      activa={activa}
+      limite={limiteEmprendimientos(plan)}
+      esBusiness={plan.esPro && plan.tipo === "business"}
+    />
+  );
+}
+
+// Arriba de todo: en qué emprendimiento está trabajando. Al tocarlo, va a "Mis emprendimientos".
+async function EmprendimientoActual({ userId }: { userId: string }) {
+  await connection();
+  const [lista, activa] = await Promise.all([listarEspacios(userId), claveActiva(userId)]);
+  const actual = lista.find((e) => e.clave === activa);
+  return (
+    <Link
+      href="/mi-espacio/emprendimientos"
+      className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-bold transition hover:bg-white/25"
+    >
+      🏪 {actual?.nombre ?? "Nuevo emprendimiento"}
+      <span className="opacity-70">· {lista.length > 1 ? `${lista.length} emprendimientos` : "Cambiar"} ▾</span>
+    </Link>
+  );
+}
+
 // El marco que comparten las 4 pantallas de Mi espacio: cabecera con menú, contenido y pie.
 export async function PaginaEspacio({
   seccion,
   titulo,
   subtitulo,
 }: {
-  seccion: Seccion;
+  seccion: Seccion | "emprendimientos";
   titulo: (nombre: string) => string;
   subtitulo: string;
 }) {
@@ -63,14 +96,21 @@ export async function PaginaEspacio({
           <MenuEspacio />
         </div>
         <div className="mx-auto w-full max-w-5xl px-6 pb-12 pt-4">
-          <h1 className="text-4xl font-extrabold md:text-5xl">{titulo(nombre)}</h1>
+          <Suspense fallback={null}>
+            <EmprendimientoActual userId={user.id} />
+          </Suspense>
+          <h1 className="mt-4 text-4xl font-extrabold md:text-5xl">{titulo(nombre)}</h1>
           <p className="mt-3 text-lg text-white/85">{subtitulo}</p>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
         <Suspense fallback={<p className="text-muted">Cargando tu espacio…</p>}>
-          <EspacioConDatos userId={user.id} seccion={seccion} />
+          {seccion === "emprendimientos" ? (
+            <ListaEmprendimientos userId={user.id} />
+          ) : (
+            <EspacioConDatos userId={user.id} seccion={seccion} />
+          )}
         </Suspense>
       </main>
 

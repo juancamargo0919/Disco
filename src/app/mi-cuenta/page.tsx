@@ -67,7 +67,7 @@ export default async function MiCuenta() {
         </div>
 
         <div className="mt-6 rounded-3xl p-7" style={{ background: `${principal}26` }}>
-          <h2 className="mb-2 text-xl font-bold">Muy pronto aquí 🚀</h2>
+          <h2 className="mb-2 text-xl font-bold">Todo está en Mi espacio 🚀</h2>
           <p className="text-muted">
             Tu emprendimiento, tus tips personalizados y tus ⭐ favoritos.
           </p>

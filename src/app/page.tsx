@@ -138,7 +138,7 @@ export default function Home() {
         <section id="planes" className="scroll-mt-6 pb-20">
           <h2 className="mb-2 text-3xl font-extrabold md:text-4xl">Planes 💰</h2>
           <p className="mb-10 text-lg text-muted">Empieza gratis y pásate a Pro cuando quieras crecer más.</p>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-3">
             {producto.planes.map((plan) => (
               <div
                 key={plan.nombre}
@@ -170,6 +170,11 @@ export default function Home() {
                     </li>
                   ))}
                 </ul>
+                {plan.id === "business" && (
+                  <p className="mt-6 rounded-full border-2 px-6 py-3 text-center font-bold text-muted" style={{ borderColor: `${secundario}33` }}>
+                    No disponible
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -195,7 +200,7 @@ export default function Home() {
                       : { background: principal, color: oscuro }
                   }
                 >
-                  {"listo" in idea && idea.listo ? "¡Ya disponible!" : "Muy pronto"}
+                  {"listo" in idea && idea.listo ? "¡Ya disponible!" : "No disponible"}
                 </span>
                 <span className="mb-3 block text-3xl">{idea.icono}</span>
                 <h3 className="mb-1 pr-28 text-lg font-bold">{idea.titulo}</h3>

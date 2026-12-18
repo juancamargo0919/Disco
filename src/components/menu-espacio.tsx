@@ -8,6 +8,7 @@ import { producto } from "@/content/producto";
 const { principal, secundario, oscuro } = producto.colores;
 
 export const opcionesMenu = [
+  { href: "/mi-espacio/emprendimientos", nombre: "Mis emprendimientos", icono: "🏪" },
   { href: "/mi-espacio", nombre: "Mis tips", icono: "💡" },
   { href: "/mi-espacio/proyecto", nombre: "Mi proyecto", icono: "🗂️" },
   { href: "/mi-espacio/logo", nombre: "Mi logo", icono: "🎨" },

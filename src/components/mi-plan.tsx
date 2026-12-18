@@ -102,7 +102,7 @@ export function PantallaPlan({ plan, alCambiar }: { plan: MiPlan; alCambiar: (p:
       </section>
 
       {/* Planes */}
-      <section className="grid gap-6 md:grid-cols-2">
+      <section className="grid gap-6 md:grid-cols-3">
         {producto.planes.map((p) => (
           <div
             key={p.nombre}
@@ -149,11 +149,11 @@ export function PantallaPlan({ plan, alCambiar }: { plan: MiPlan; alCambiar: (p:
                   disabled
                   className="cursor-not-allowed rounded-full border-2 border-white/50 px-8 py-3 font-bold text-white/80"
                 >
-                  💳 Pagar $9.99 al mes · muy pronto
+                  💳 Pagar $9.99 al mes · No disponible
                 </button>
                 <p className="text-center text-sm text-white/70">{producto.planAnual}</p>
                 <div>
-                  <p className="mb-2 text-center text-xs font-bold uppercase tracking-widest text-white/70">Pronto podrás pagar con</p>
+                  <p className="mb-2 text-center text-xs font-bold uppercase tracking-widest text-white/70">Formas de pago · No disponible</p>
                   <div className="flex flex-wrap justify-center gap-2">
                     {formasDePago.map((f) => (
                       <span key={f.nombre} className="rounded-full px-3 py-1 text-xs font-extrabold" style={{ background: f.color, color: f.texto }}>
@@ -163,6 +163,15 @@ export function PantallaPlan({ plan, alCambiar }: { plan: MiPlan; alCambiar: (p:
                   </div>
                 </div>
               </div>
+            ) : p.id === "business" ? (
+              <button
+                type="button"
+                disabled
+                className="mt-8 cursor-not-allowed rounded-full border-2 px-6 py-3 text-center font-bold text-muted"
+                style={{ borderColor: borde }}
+              >
+                {plan.tipo === "business" && plan.esPro ? "Tu plan actual" : "💳 Pagar $19.99 al mes · No disponible"}
+              </button>
             ) : (
               <p className="mt-8 rounded-full border-2 px-6 py-3 text-center font-bold" style={{ borderColor: borde }}>
                 {plan.esPro ? "Incluido en tu plan" : "Tu plan actual"}
@@ -173,7 +182,7 @@ export function PantallaPlan({ plan, alCambiar }: { plan: MiPlan; alCambiar: (p:
       </section>
       {mensaje && <p className={`font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>}
       <p className="text-sm text-muted">
-        Los pagos con tarjeta llegan muy pronto. Mientras tanto, cada persona puede probar Disco Pro gratis una vez por 7 días.
+        Los pagos con tarjeta todavía no están disponibles. Mientras tanto, cada persona puede probar Disco Pro gratis una vez por 7 días.
       </p>
     </div>
   );

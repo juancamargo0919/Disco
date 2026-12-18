@@ -690,8 +690,8 @@ export function PaginaWeb({
         {encabezado({ antetitulo: "Contacto", texto: "¿Hablamos?", centrado: true })}
         <div className="grid gap-5 @md:grid-cols-2 @3xl:grid-cols-4">
           {[
-            { icono: "💬", t: "WhatsApp", d: wa ? `+${wa}` : "Pronto" },
-            { icono: "📸", t: "Instagram", d: config.instagram ? `@${config.instagram}` : "Pronto" },
+            { icono: "💬", t: "WhatsApp", d: wa ? `+${wa}` : "No disponible" },
+            { icono: "📸", t: "Instagram", d: config.instagram ? `@${config.instagram}` : "No disponible" },
             { icono: "🕐", t: "Horario", d: config.horario || "Escríbenos y te respondemos" },
             { icono: "📍", t: "Dónde estamos", d: config.zona || "Entregas en tu ciudad" },
           ].map((c) => (

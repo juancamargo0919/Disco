@@ -2,6 +2,7 @@
 
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { supabaseServidor } from "@/lib/supabase";
+import { claveActiva } from "@/lib/espacio";
 import { ideasLogo, necesidades, textosRedes, tips } from "@/content/ejemplo";
 
 import { todaLaMateriaPrima, todasLasIdeasProductos } from "@/content/crecer";
@@ -14,16 +15,17 @@ import { leerPlan, type Emprendimiento, type MiPlan, type TipoGuardado } from "@
 // Guarda (o actualiza) el emprendimiento de quien inició sesión.
 export async function guardarEmprendimiento(datos: Emprendimiento) {
   const { user } = await withAuth({ ensureSignedIn: true });
+  const clave = await claveActiva(user.id);
   const nombre = datos.nombre.trim().slice(0, 100);
   const tipo = datos.tipo.trim().slice(0, 100);
   if (!nombre || !tipo || !necesidades.some((n) => n.id === datos.necesidad)) {
     throw new Error("Datos del emprendimiento incompletos.");
   }
   const supabase = supabaseServidor();
-  const { data: antes } = await supabase.from("emprendimientos").select("id").eq("user_id", user.id).maybeSingle();
+  const { data: antes } = await supabase.from("emprendimientos").select("id").eq("user_id", clave).maybeSingle();
   const { error } = await supabase
     .from("emprendimientos")
-    .upsert({ user_id: user.id, nombre, tipo, necesidad: datos.necesidad, tips_ia: null }, { onConflict: "user_id" });
+    .upsert({ user_id: clave, nombre, tipo, necesidad: datos.necesidad, tips_ia: null }, { onConflict: "user_id" });
   if (error) throw error;
   // Si es nuevo, le avisamos al dueño de Disco (solo el nombre del emprendimiento, sin datos personales).
   if (!antes) {
@@ -46,6 +48,7 @@ const catalogo: Record<TipoGuardado, { id: string }[]> = {
 // Los tips que crea la IA (id "ia-…") se guardan con su título y su texto.
 export async function alternarGuardado(itemId: string, tipo: TipoGuardado, contenido?: { titulo: string; texto: string }) {
   const { user } = await withAuth({ ensureSignedIn: true });
+  const clave = await claveActiva(user.id);
   const tipIA = tipo === "tip" && /^ia-[a-z0-9]{1,13}$/.test(itemId) ? limpiarTipIA(contenido) : null;
   if (!tipIA && !catalogo[tipo]?.some((item) => item.id === itemId)) {
     throw new Error("Ese elemento no existe.");
@@ -54,7 +57,7 @@ export async function alternarGuardado(itemId: string, tipo: TipoGuardado, conte
   const { data: borrados, error } = await supabase
     .from("guardados")
     .delete()
-    .eq("user_id", user.id)
+    .eq("user_id", clave)
     .eq("item_id", itemId)
     .select("id");
   if (error) throw error;
@@ -62,7 +65,7 @@ export async function alternarGuardado(itemId: string, tipo: TipoGuardado, conte
 
   const { error: errorInsertar } = await supabase
     .from("guardados")
-    .upsert({ user_id: user.id, item_id: itemId, tipo, ...(tipIA ?? {}) }, { onConflict: "user_id,item_id", ignoreDuplicates: true });
+    .upsert({ user_id: clave, item_id: itemId, tipo, ...(tipIA ?? {}) }, { onConflict: "user_id,item_id", ignoreDuplicates: true });
   if (errorInsertar) throw errorInsertar;
   return true;
 }
@@ -70,12 +73,13 @@ export async function alternarGuardado(itemId: string, tipo: TipoGuardado, conte
 // Guarda el logo que eligió quien inició sesión. Cada persona tiene uno solo: el nuevo reemplaza al anterior.
 export async function guardarLogo(datos: ConfigLogo) {
   const { user } = await withAuth({ ensureSignedIn: true });
+  const clave = await claveActiva(user.id);
   await exigirPro(user.id);
   const logo = limpiarLogo(datos);
   if (!logo) throw new Error("Ese logo no es válido.");
   const { error } = await supabaseServidor()
     .from("logos")
-    .upsert({ user_id: user.id, ...logo, actualizado: new Date().toISOString() }, { onConflict: "user_id" });
+    .upsert({ user_id: clave, ...logo, actualizado: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) throw error;
   return logo;
 }
@@ -83,6 +87,7 @@ export async function guardarLogo(datos: ConfigLogo) {
 // Guarda la página web de quien inició sesión y le da un link único (por ejemplo /t/postres-luna).
 export async function guardarWeb(datos: ConfigWeb) {
   const { user } = await withAuth({ ensureSignedIn: true });
+  const clave = await claveActiva(user.id);
   await exigirPro(user.id);
   const config = limpiarWeb(datos);
   if (!config) throw new Error("A tu página le falta información.");
@@ -92,7 +97,7 @@ export async function guardarWeb(datos: ConfigWeb) {
   const { data: actual } = await supabase
     .from("paginas")
     .select("slug, cambios_dia, dia_cambios")
-    .eq("user_id", user.id)
+    .eq("user_id", clave)
     .maybeSingle();
   let slug = actual?.slug as string | undefined;
 
@@ -114,7 +119,7 @@ export async function guardarWeb(datos: ConfigWeb) {
     .from("paginas")
     .upsert(
       {
-        user_id: user.id,
+        user_id: clave,
         slug,
         datos: config,
         actualizado: new Date().toISOString(),
@@ -135,6 +140,7 @@ async function exigirPro(userId: string) {
 // Activa la prueba gratis de Disco Pro por 7 días. Cada persona la puede usar una sola vez.
 export async function activarPrueba(): Promise<MiPlan> {
   const { user } = await withAuth({ ensureSignedIn: true });
+  const clave = await claveActiva(user.id);
   const supabase = supabaseServidor();
   const { data: actual, error: errorLeer } = await supabase.from("planes").select("id").eq("user_id", user.id).maybeSingle();
   if (errorLeer) throw errorLeer;
@@ -142,7 +148,7 @@ export async function activarPrueba(): Promise<MiPlan> {
   const vence = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
   const { error } = await supabase.from("planes").insert({ user_id: user.id, tipo: "prueba", vence });
   if (error) throw error;
-  const { data: emp } = await supabase.from("emprendimientos").select("nombre").eq("user_id", user.id).maybeSingle();
+  const { data: emp } = await supabase.from("emprendimientos").select("nombre").eq("user_id", clave).maybeSingle();
   await avisarAlDueno("⭐ Alguien activó la prueba de Disco Pro", "¡Nueva prueba de Disco Pro!", [
     `Emprendimiento: ${emp?.nombre ?? "sin nombre todavía"}`,
     "Tiene 7 días gratis para crear su logo, sus imágenes y su página web.",
@@ -153,11 +159,12 @@ export async function activarPrueba(): Promise<MiPlan> {
 // Guarda la lista de materia prima que compra el emprendimiento (por ejemplo: harina, tela).
 export async function guardarMaterias(lista: string[]): Promise<string[]> {
   const { user } = await withAuth({ ensureSignedIn: true });
+  const clave = await claveActiva(user.id);
   const limpia = [...new Set(lista.map((m) => m.trim().toLowerCase().slice(0, 40)).filter(Boolean))].slice(0, 12);
   const { data, error } = await supabaseServidor()
     .from("emprendimientos")
     .update({ materias: limpia })
-    .eq("user_id", user.id)
+    .eq("user_id", clave)
     .select("materias")
     .maybeSingle();
   if (error) throw error;
