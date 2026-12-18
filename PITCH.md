@@ -23,7 +23,7 @@ Ya con la sesión abierta en **Mi espacio**, en este orden:
 2. **Dani** (15 s): "Si tengo una duda, le escribo a **Dani**, el chat de Disco." → abre Dani y toca el botón **💡 Dame ideas de productos nuevos**.
    - Mientras responde, di: "Ya trae preguntas rápidas: vender en internet, publicidad, dónde comprar materia prima…"
 3. **Crecer y Dónde vender** (10 s): "Y aquí tengo ideas de productos, dónde comprar mi materia prima y ferias para vender, con botón a Google Maps."
-4. **Mi web** (10 s): "Con Disco Pro tengo mi propia página web. Mis clientes arman su pedido en el **carrito 🛒** y me llega completo por WhatsApp. Y pueden **entrar con su cuenta** y guardar sus favoritos ❤️." → abre tu web, toca **🛒 Agregar** en un producto y muestra el carrito con el total.
+4. **Mi logo y Mi web** (10 s): "Con Disco Pro creo mi logo y mi página web en minutos, sin saber diseñar ni programar. Mis clientes arman su pedido en el **carrito 🛒** y me llega completo por WhatsApp. Y pueden **entrar con su cuenta** y guardar sus favoritos ❤️." → abre tu web, toca **🛒 Agregar** en un producto y muestra el carrito con el total.
 
 **Si Dani se demora:** no esperes. Di "Dani está pensando…" y sigue con Crecer. Vuelve a mirarlo al final.
 
