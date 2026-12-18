@@ -21,6 +21,9 @@ Hecho el 18 de diciembre de 2026. Son **estimaciones** para planear, no promesas
 | 100 | 1.000 | 4.000.000 | 316.000 | 160.000 | **3.524.000** |
 | 500 | 5.000 | 20.000.000 | 900.000 | 800.000 | **18.300.000** |
 | 1.000 | 10.000 | 40.000.000 | 1.780.000 | 1.600.000 | **36.620.000** |
+| 10.000 | 100.000 | 400.000.000 | ~15.000.000 | 16.000.000 | **~369.000.000** |
+
+Con 10.000 clientes los números son más aproximados: a ese tamaño también habría que pagar personas (soporte, programadores), contadores e impuestos.
 
 ## Qué hay en "Servicios"
 
