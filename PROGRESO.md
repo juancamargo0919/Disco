@@ -14,6 +14,7 @@ Las skills de cada capa actualizan este archivo. Escribe `/mi-progreso` para ver
 - [x] Capa 7 · Correos (Resend) — bienvenida al entrar (una sola vez) y avisos al dueño; enviada el 17 dic
 - [x] Capa 8 · Imágenes (Openverse) — 5 fotos con crédito en la landing
 - [x] Capa 9 · Agente con IA gratis (OpenRouter) — Dani, chat por texto en Mi espacio (5 modelos gratis :free con respaldo, 6 preguntas rápidas, llave secreta en Vercel)
+- [x] Capa 10 · Diapositivas del pitch — pitch/Disco-pitch.pptx, 8 diapositivas con la marca de Disco y notas de qué decir (faltan 2 pantallazos de Mi espacio por pegar)
 
 ## Link publicado
 
