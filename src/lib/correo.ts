@@ -55,7 +55,7 @@ export async function enviarBienvenida(correo: string, nombre: string | null) {
       <h1 style="font-size:28px;margin:20px 0 8px">${saludo} Bienvenido a Disco 🎉</h1>
       <p style="font-size:18px;margin:0 0 16px;color:#FFE7A3"><b>Tu idea merece crecer.</b></p>
       <p style="font-size:16px;line-height:1.5">En Disco tienes tips hechos para tu emprendimiento, ideas para crecer, dónde vender y comprar tu materia prima, y un socio de marketing que te habla por voz.</p>
-      <p style="font-size:16px;line-height:1.5">Con <b>Disco Pro</b> creas tu logo, tus imágenes de publicidad y tu propia página web. ¡Pruébalo gratis 7 días!</p>
+      <p style="font-size:16px;line-height:1.5">Con <b>Disco Pro</b> creas tu logo, tus imágenes de publicidad y tu propia página web. Con el plan Gratis puedes probar el creador de logos o el de páginas web.</p>
       <p style="text-align:center;margin:28px 0">
         <a href="${linkDisco}" style="display:inline-block;background:#FFC93C;color:#0B1F4D;font-size:18px;font-weight:800;text-decoration:none;padding:14px 32px;border-radius:999px">Entrar a mi espacio en Disco 🚀</a>
       </p>

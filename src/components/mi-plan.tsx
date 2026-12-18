@@ -3,9 +3,9 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { producto } from "@/content/producto";
-import { activarPrueba } from "@/app/mi-espacio/acciones";
+import { usarPruebaGratis } from "@/app/mi-espacio/acciones";
 import { contar } from "@/lib/metricas";
-import type { MiPlan } from "@/lib/datos";
+import type { HerramientaPrueba, MiPlan } from "@/lib/datos";
 
 const { principal, secundario, oscuro } = producto.colores;
 const borde = `${secundario}33`;
@@ -20,8 +20,84 @@ const formasDePago = [
   { nombre: "Efecty", color: "#FFD100", texto: "#1A1A1A" },
 ];
 
+// Prueba gratis: el plan Gratis puede probar UNA herramienta (logo o web), sin guardar ni publicar.
+export function PruebaGratis({
+  herramienta,
+  alUsar,
+}: {
+  herramienta: HerramientaPrueba;
+  alUsar: (h: HerramientaPrueba) => void;
+}) {
+  const [usando, iniciar] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const nombre = herramienta === "logo" ? "el creador de logos" : "el creador de páginas web";
+  const otra = herramienta === "logo" ? "el de páginas web" : "el de logos";
+  const usar = () =>
+    iniciar(async () => {
+      try {
+        alUsar(await usarPruebaGratis(herramienta));
+        contar("prueba_pro_activada", { herramienta });
+      } catch {
+        setError("No pudimos activar tu prueba. Puede que ya la hayas usado en otra herramienta.");
+      }
+    });
+  return (
+    <section
+      className="flex flex-col items-center gap-4 rounded-3xl p-10 text-center text-white"
+      style={{ background: `linear-gradient(135deg, ${secundario}, ${oscuro})` }}
+    >
+      <span className="flex h-20 w-20 items-center justify-center rounded-full text-4xl" style={{ background: principal }}>
+        🎁
+      </span>
+      <h2 className="text-3xl font-extrabold">Prueba gratis {nombre}</h2>
+      <p className="max-w-lg text-lg text-white/85">
+        Con el plan Gratis puedes probar <strong>una sola</strong> herramienta: {nombre} o {otra}. Diseñas todo lo que quieras,
+        pero para <strong>guardar, descargar o publicar</strong> necesitas Disco Pro.
+      </p>
+      <p className="text-sm font-bold text-white/70">⚠️ Si eliges esta, ya no podrás probar {otra}.</p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          onClick={usar}
+          disabled={usando}
+          className="rounded-full px-8 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.04]"
+          style={{ background: principal, color: oscuro }}
+        >
+          {usando ? "Un momento…" : "Probar esta herramienta 🚀"}
+        </button>
+        <Link href="/mi-espacio/plan" className="rounded-full border-2 border-white/50 px-8 py-3 text-lg font-bold">
+          Ver Disco Pro ⭐
+        </Link>
+      </div>
+      {error && <p className="font-semibold text-red-200">{error}</p>}
+    </section>
+  );
+}
+
+// Aviso que se muestra en modo prueba, en vez del botón de guardar o publicar.
+export function BotonSoloPro({ que }: { que: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        disabled
+        className="cursor-not-allowed rounded-full border-2 px-8 py-3 text-lg font-extrabold opacity-80"
+        style={{ borderColor: borde }}
+      >
+        🔒 {que}
+      </button>
+      <span className="text-sm text-muted">
+        Estás en la prueba gratis: puedes diseñar, pero para {que.toLowerCase()} necesitas{" "}
+        <Link href="/mi-espacio/plan" className="font-bold underline">
+          Disco Pro ⭐
+        </Link>
+      </span>
+    </div>
+  );
+}
+
 // Aviso con candado para las funciones de Disco Pro.
-export function CandadoPro({ que }: { que: string }) {
+export function CandadoPro({ que, detalle }: { que: string; detalle?: string }) {
   return (
     <section
       className="flex flex-col items-center gap-4 rounded-3xl p-10 text-center text-white"
@@ -32,8 +108,9 @@ export function CandadoPro({ que }: { que: string }) {
       </span>
       <h2 className="text-3xl font-extrabold">{que} es parte de Disco Pro</h2>
       <p className="max-w-lg text-lg text-white/85">
-        Crea tu logo, tus imágenes de publicidad y tu página web con link propio. Pruébalo gratis 7 días.
+        Crea tu logo, tus imágenes de publicidad y tu página web con link propio.
       </p>
+      {detalle && <p className="max-w-lg font-bold text-white/80">{detalle}</p>}
       <Link
         href="/mi-espacio/plan"
         className="rounded-full px-8 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.04]"
@@ -46,22 +123,7 @@ export function CandadoPro({ que }: { que: string }) {
 }
 
 // La pantalla "Mi plan": los planes, el estado actual y la prueba gratis.
-export function PantallaPlan({ plan, alCambiar }: { plan: MiPlan; alCambiar: (p: MiPlan) => void }) {
-  const [activando, iniciar] = useTransition();
-  const [mensaje, setMensaje] = useState<{ texto: string; bien: boolean } | null>(null);
-
-  const probar = () =>
-    iniciar(async () => {
-      try {
-        const nuevo = await activarPrueba();
-        alCambiar(nuevo);
-        contar("prueba_pro_activada");
-        setMensaje({ texto: "🎉 ¡Listo! Ya tienes Disco Pro por 7 días. Ve a Mi logo, Imágenes o Mi web.", bien: true });
-      } catch {
-        setMensaje({ texto: "No pudimos activar tu prueba. Puede que ya la hayas usado.", bien: false });
-      }
-    });
-
+export function PantallaPlan({ plan }: { plan: MiPlan }) {
   return (
     <div className="flex flex-col gap-8">
       {/* Estado actual */}
@@ -133,17 +195,6 @@ export function PantallaPlan({ plan, alCambiar }: { plan: MiPlan; alCambiar: (p:
             </ul>
             {p.destacado ? (
               <div className="mt-8 flex flex-col gap-3">
-                {!plan.tipo && (
-                  <button
-                    type="button"
-                    onClick={probar}
-                    disabled={activando}
-                    className="rounded-full px-8 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.03]"
-                    style={{ background: principal, color: oscuro }}
-                  >
-                    {activando ? "Activando…" : "Probar gratis 7 días 🚀"}
-                  </button>
-                )}
                 <button
                   type="button"
                   disabled
@@ -180,9 +231,9 @@ export function PantallaPlan({ plan, alCambiar }: { plan: MiPlan; alCambiar: (p:
           </div>
         ))}
       </section>
-      {mensaje && <p className={`font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>}
       <p className="text-sm text-muted">
-        Los pagos con tarjeta todavía no están disponibles. Mientras tanto, cada persona puede probar Disco Pro gratis una vez por 7 días.
+        Los pagos con tarjeta todavía no están disponibles. Mientras tanto, con el plan Gratis puedes probar el creador de logos o
+        el de páginas web (uno de los dos): diseñas gratis, y para guardar, descargar o publicar necesitas Disco Pro.
       </p>
     </div>
   );

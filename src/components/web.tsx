@@ -2,16 +2,10 @@
 
 import { useState, useTransition, type CSSProperties, type MouseEvent } from "react";
 import type { ConfigLogo } from "@/content/logos";
-import { beneficiosPorDefecto, linkWhatsapp, type ConfigWeb } from "@/content/web";
+import { beneficiosPorDefecto, formatearMoneda, linkWhatsapp, precioANumero, type ConfigWeb } from "@/content/web";
 import { LogoSvg, dibujosIconos, estilos, luz } from "@/components/logo";
 import { alternarFavorito, salirCliente } from "@/app/t/acciones";
 
-// "$5.000" → 5000. Si no tiene números, no se puede sumar.
-function aNumero(precio: string) {
-  const n = Number(String(precio).replace(/[^\d]/g, ""));
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-const pesos = (n: number) => `$${n.toLocaleString("es-CO")}`;
 
 // La página web de un emprendimiento. Se usa en la vista previa y en el link público (/t/...).
 // Usa "@container" para verse bien tanto en la vista previa pequeña como en el celular.
@@ -44,6 +38,9 @@ export function PaginaWeb({
   const Envios = dibujosIconos.envios;
   const Estrella = dibujosIconos.estrella;
   const { color1, color2 } = config;
+  // "$ 5.000 COP" → 5000, para sumar el carrito en la moneda de la página.
+  const aNumero = (precio: string) => precioANumero(precio, config.moneda);
+  const pesos = (n: number) => formatearMoneda(n, config.moneda);
   const oscuro = luz(color1) < luz(color2) ? color1 : color2;
   const claro = oscuro === color1 ? color2 : color1;
 
@@ -333,9 +330,16 @@ export function PaginaWeb({
           className="relative flex aspect-[4/3] items-center justify-center"
           style={{ background: `linear-gradient(135deg, ${color1}, ${color1}cc 55%, ${color2}66)` }}
         >
-          <span aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-20" style={{ background: color2 }} />
-          <span aria-hidden className="absolute -bottom-12 -left-8 h-32 w-32 rounded-full opacity-15" style={{ background: "#FFFFFF" }} />
-          <Icono size={140} color={color2} strokeWidth={e.trazo} />
+          {estrella.foto ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={estrella.foto} alt={estrella.nombre} className="absolute inset-0 h-full w-full object-cover" />
+          ) : (
+            <>
+              <span aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-20" style={{ background: color2 }} />
+              <span aria-hidden className="absolute -bottom-12 -left-8 h-32 w-32 rounded-full opacity-15" style={{ background: "#FFFFFF" }} />
+              <Icono size={140} color={color2} strokeWidth={e.trazo} />
+            </>
+          )}
           <span
             className="absolute left-4 top-4 px-3 py-1 text-xs font-extrabold shadow"
             style={{ background: "#FFFFFF", color: oscuro, borderRadius: pildora }}
@@ -514,10 +518,15 @@ export function PaginaWeb({
           style={{ background: config.plantilla === "vitrina" ? t.suave : t.acento, color: config.plantilla === "vitrina" ? "#FFFFFF" : t.acentoTexto, borderRadius: redondo }}
         >
           <div
-            className="flex aspect-square items-center justify-center"
-            style={{ background: config.plantilla === "vitrina" ? color1 : "#FFFFFF55", borderRadius: redondo === 0 ? 0 : "50%" }}
+            className="relative flex aspect-square items-center justify-center overflow-hidden"
+            style={{ background: config.plantilla === "vitrina" ? color1 : "#FFFFFF55", borderRadius: redondo === 0 ? 0 : estrella.foto ? Math.min(redondo, 32) : "50%" }}
           >
-            <Icono size={180} color={config.plantilla === "vitrina" ? color2 : t.acentoTexto} strokeWidth={e.trazo} />
+            {estrella.foto ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={estrella.foto} alt={estrella.nombre} className="absolute inset-0 h-full w-full object-cover" />
+            ) : (
+              <Icono size={180} color={config.plantilla === "vitrina" ? color2 : t.acentoTexto} strokeWidth={e.trazo} />
+            )}
           </div>
           <div>
             <span className="mb-4 inline-block px-4 py-1 text-sm font-extrabold" style={{ background: "#FFFFFF", color: oscuro, borderRadius: pildora }}>
@@ -553,10 +562,22 @@ export function PaginaWeb({
                   className="relative flex aspect-[4/3] items-center justify-center overflow-hidden"
                   style={{ background: `linear-gradient(135deg, ${topFondo}, ${topFondo}d9)` }}
                 >
-                  <span aria-hidden className="absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-15" style={{ background: topTinta }} />
-                  <span className="transition duration-300 group-hover:scale-110">
-                    <Icono size={84} color={topTinta} strokeWidth={e.trazo} />
-                  </span>
+                  {p.foto ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={p.foto}
+                      alt={p.nombre}
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <>
+                      <span aria-hidden className="absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-15" style={{ background: topTinta }} />
+                      <span className="transition duration-300 group-hover:scale-110">
+                        <Icono size={84} color={topTinta} strokeWidth={e.trazo} />
+                      </span>
+                    </>
+                  )}
                   {i === 0 && config.productos.length > 1 && (
                     <span
                       className="absolute bottom-4 left-4 px-3 py-1 text-xs font-extrabold"
@@ -816,7 +837,7 @@ export function PaginaWeb({
           </div>
         </div>
         <div className="mx-auto mt-12 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-xs opacity-60 @md:flex-row">
-          <span>© {new Date().getFullYear()} {config.nombre}. Todos los derechos reservados.</span>
+          <span>© {config.nombre}. Todos los derechos reservados.</span>
           <span>Página creada con Disco 💿</span>
         </div>
       </footer>

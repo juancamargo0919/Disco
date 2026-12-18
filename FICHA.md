@@ -44,7 +44,7 @@ El emprendedor cuenta de qué es su emprendimiento y qué necesita, y Disco le m
 - ✅ Ideas de productos nuevos (ya en Mi espacio).
 - ✅ Dónde comprar la materia prima (ya en Mi espacio).
 - ✅ Creador de logos e imágenes con plantillas. Que la IA los dibuje necesita el plan Pro de ElevenLabs ($99 al mes).
-- ✅ Disco Pro con prueba gratis de 7 días (pantalla Mi plan). Falta cobrar de verdad con un servicio de pagos.
+- ✅ Disco Pro. Con el plan Gratis se prueba el creador de logos o el de páginas web (uno), sin guardar ni publicar. Falta cobrar de verdad con un servicio de pagos.
 - Que el socio de marketing publique solo en el Instagram de los clientes, con su permiso (necesita aprobación de Meta).
 - Logos e imágenes más completos, con más plantillas.
 - ✅ Mi proyecto (logo + web juntos), el socio cambia el logo, logo del cliente en la pestaña de su web y link corto midisco.vercel.app.

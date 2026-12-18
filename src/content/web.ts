@@ -12,7 +12,55 @@ export const plantillasWeb = [
 
 export type PlantillaWeb = (typeof plantillasWeb)[number]["id"];
 
-export type ProductoWeb = { nombre: string; precio: string; descripcion: string };
+export type ProductoWeb = { nombre: string; precio: string; descripcion: string; foto?: string };
+
+// Monedas para los precios. Disco pone los puntos, las comas y el nombre de la moneda.
+export const monedasWeb = [
+  { id: "COP", nombre: "Peso colombiano", local: "es-CO", decimales: 0 },
+  { id: "USD", nombre: "Dólar", local: "en-US", decimales: 2 },
+  { id: "MXN", nombre: "Peso mexicano", local: "es-MX", decimales: 2 },
+  { id: "EUR", nombre: "Euro", local: "es-ES", decimales: 2 },
+  { id: "PEN", nombre: "Sol peruano", local: "es-PE", decimales: 2 },
+  { id: "CLP", nombre: "Peso chileno", local: "es-CL", decimales: 0 },
+  { id: "ARS", nombre: "Peso argentino", local: "es-AR", decimales: 2 },
+] as const;
+export type MonedaWeb = (typeof monedasWeb)[number]["id"];
+const datosMoneda = (m?: string) => monedasWeb.find((x) => x.id === m) ?? monedasWeb[0];
+
+// Lee el número de un precio escrito de cualquier forma: "5000", "$5.000", "12,50", "$ 5.000 COP".
+export function precioANumero(texto: string, moneda?: string): number | null {
+  const limpio = String(texto ?? "").replace(/[A-Za-z$€/\s]/g, "");
+  if (!/\d/.test(limpio) || /[^\d.,]/.test(limpio)) return null;
+  const m = datosMoneda(moneda);
+  let n: number;
+  if (m.decimales === 0) {
+    n = Number(limpio.replace(/[.,]/g, ""));
+  } else {
+    // Si al final hay un punto o una coma con 1 o 2 números, son los centavos.
+    const partes = limpio.match(/^(.*?)(?:[.,](\d{1,2}))?$/);
+    const entero = (partes?.[1] ?? limpio).replace(/[.,]/g, "");
+    n = Number(`${entero}.${partes?.[2] ?? "0"}`);
+  }
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+// Escribe un número como precio bonito: 5000 → "$ 5.000 COP".
+export function formatearMoneda(n: number, moneda?: string) {
+  const m = datosMoneda(moneda);
+  const texto = new Intl.NumberFormat(m.local, {
+    style: "currency",
+    currency: m.id,
+    minimumFractionDigits: Number.isInteger(n) ? 0 : m.decimales,
+    maximumFractionDigits: m.decimales,
+  }).format(n);
+  return `${texto} ${m.id}`;
+}
+
+// Convierte lo que escribió el cliente en un precio bonito. Si no son números, devuelve null.
+export function formatearPrecio(texto: string, moneda?: string) {
+  const n = precioANumero(texto, moneda);
+  return n === null ? null : formatearMoneda(n, moneda);
+}
 
 export type ConfigWeb = {
   nombre: string;
@@ -25,6 +73,7 @@ export type ConfigWeb = {
   beneficios: string[];
   productos: ProductoWeb[];
   plantilla: PlantillaWeb;
+  moneda?: MonedaWeb;
   estilo: EstiloLogo;
   color1: string;
   color2: string;
@@ -46,6 +95,17 @@ export function limpiarWhatsapp(t: string) {
   return n.length >= 8 && n.length <= 15 ? n : "";
 }
 
+// Solo se aceptan fotos que Disco subió a su propio almacén ("fotos-web").
+function fotoValida(foto: unknown) {
+  const base = process.env.SUPABASE_URL;
+  return (
+    typeof foto === "string" &&
+    !!base &&
+    /^[a-f0-9]{32}\.jpg$/.test(foto.split("/").pop() ?? "") &&
+    foto === `${base.replace(/\/$/, "")}/storage/v1/object/public/fotos-web/${foto.split("/").pop()}`
+  );
+}
+
 // Revisa que la página solo use opciones que existen (se usa en el servidor antes de guardar).
 export function limpiarWeb(c: ConfigWeb): ConfigWeb | null {
   const nombre = corto(c?.nombre, 40);
@@ -55,7 +115,12 @@ export function limpiarWeb(c: ConfigWeb): ConfigWeb | null {
   if (!iconosLogo.some((i) => i.id === c.icono)) return null;
   if (!colorValido.test(c.color1) || !colorValido.test(c.color2)) return null;
   const productos = (Array.isArray(c.productos) ? c.productos : [])
-    .map((p) => ({ nombre: corto(p?.nombre, 40), precio: corto(p?.precio, 14), descripcion: corto(p?.descripcion, 90) }))
+    .map((p) => ({
+      nombre: corto(p?.nombre, 40),
+      precio: corto(p?.precio, 24),
+      descripcion: corto(p?.descripcion, 90),
+      ...(fotoValida(p?.foto) ? { foto: String(p.foto) } : {}),
+    }))
     .filter((p) => p.nombre)
     .slice(0, maxProductos);
   return {
@@ -69,6 +134,7 @@ export function limpiarWeb(c: ConfigWeb): ConfigWeb | null {
     beneficios: (Array.isArray(c.beneficios) ? c.beneficios : []).map((b) => corto(b, 50)).filter(Boolean).slice(0, 3),
     productos,
     plantilla: c.plantilla,
+    moneda: monedasWeb.some((m) => m.id === c.moneda) ? c.moneda : "COP",
     estilo: c.estilo,
     color1: c.color1,
     color2: c.color2,

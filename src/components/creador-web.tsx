@@ -9,6 +9,10 @@ import {
   beneficiosPorDefecto,
   cambiosWebPorDia,
   maxProductos,
+  monedasWeb,
+  formatearPrecio,
+  precioANumero,
+  type MonedaWeb,
   plantillasWeb,
   eventoArmarWeb,
   guardadoArmarWeb,
@@ -19,6 +23,9 @@ import {
   type ProductoWeb,
 } from "@/content/web";
 import { PaginaWeb } from "@/components/web";
+import { BotonSoloPro } from "@/components/mi-plan";
+import { CamaraFoto } from "@/components/camara-foto";
+import { subirFotoProducto } from "@/app/mi-espacio/fotos";
 import { Paso, SelectorColores, SelectorEstilo, SelectorIcono } from "@/components/creador-logo";
 
 const { principal, secundario, oscuro } = producto.colores;
@@ -53,10 +60,13 @@ export function CreadorWeb({
   nombreInicial,
   logo,
   webGuardada,
+  soloPrueba = false,
 }: {
   nombreInicial: string;
   logo: ConfigLogo | null;
   webGuardada: { slug: string; config: ConfigWeb } | null;
+  // Prueba gratis: puede diseñar su web, pero no publicarla.
+  soloPrueba?: boolean;
 }) {
   const g = webGuardada?.config;
   const [nombre, setNombre] = useState(g?.nombre ?? logo?.nombre ?? nombreInicial);
@@ -77,6 +87,10 @@ export function CreadorWeb({
   const [color2, setColor2] = useState(g?.color2 ?? logo?.color2 ?? "#0B1F4D");
   const [icono, setIcono] = useState<IconoLogo>(g?.icono ?? logo?.icono ?? "tienda");
   const [elegida, setElegida] = useState<PlantillaWeb | null>(g?.plantilla ?? null);
+  const [moneda, setMoneda] = useState<MonedaWeb>(g?.moneda ?? "COP");
+  // Fotos reales de los productos: para qué producto está abierta la cámara y cuál se está subiendo.
+  const [camaraPara, setCamaraPara] = useState<number | null>(null);
+  const [subiendo, setSubiendo] = useState<number | null>(null);
   const [slug, setSlug] = useState(webGuardada?.slug ?? null);
   const [guardando, iniciar] = useTransition();
   const [mensaje, setMensaje] = useState<{ texto: string; bien: boolean } | null>(null);
@@ -94,6 +108,7 @@ export function CreadorWeb({
     beneficios: beneficios.map((b) => b.trim()).filter(Boolean),
     productos: productos.filter((p) => p.nombre.trim()),
     plantilla,
+    moneda,
     estilo,
     color1,
     color2,
@@ -114,7 +129,7 @@ export function CreadorWeb({
       setProductos(
         p.productos.slice(0, maxProductos).map((x) => ({
           nombre: String(x.nombre ?? ""),
-          precio: String(x.precio ?? ""),
+          precio: formatearPrecio(String(x.precio ?? ""), moneda) ?? String(x.precio ?? ""),
           descripcion: String(x.descripcion ?? ""),
         })),
       );
@@ -148,6 +163,40 @@ export function CreadorWeb({
 
   const cambiarProducto = (i: number, campo: keyof ProductoWeb, valor: string) =>
     setProductos((ps) => ps.map((p, j) => (j === i ? { ...p, [campo]: valor } : p)));
+
+  // Cuando toma la foto: en la prueba gratis solo se ve aquí; con Pro se sube y queda en la web.
+  const usarFoto = async (i: number, foto: Blob) => {
+    setCamaraPara(null);
+    if (soloPrueba) {
+      cambiarProducto(i, "foto", URL.createObjectURL(foto));
+      return;
+    }
+    setSubiendo(i);
+    try {
+      const datos = new FormData();
+      datos.append("foto", new File([foto], "foto.jpg", { type: "image/jpeg" }));
+      cambiarProducto(i, "foto", await subirFotoProducto(datos));
+      contar("foto_producto_subida");
+    } catch {
+      setMensaje({ texto: "No pudimos subir la foto. Intenta otra vez.", bien: false });
+    } finally {
+      setSubiendo(null);
+    }
+  };
+
+  // Disco pone los puntos, las comas y la moneda cuando el cliente termina de escribir el precio.
+  const arreglarPrecio = (i: number, m: MonedaWeb = moneda) =>
+    setProductos((ps) => ps.map((p, j) => (j === i && p.precio.trim() ? { ...p, precio: formatearPrecio(p.precio, m) ?? p.precio } : p)));
+  const cambiarMoneda = (m: MonedaWeb) => {
+    // Al cambiar la moneda, se vuelven a escribir todos los precios con la nueva.
+    setProductos((ps) =>
+      ps.map((p) => {
+        const n = precioANumero(p.precio, moneda);
+        return n === null ? p : { ...p, precio: formatearPrecio(String(n).replace(".", ","), m) ?? p.precio };
+      }),
+    );
+    setMoneda(m);
+  };
 
   const publicar = () => {
     if (!elegida) {
@@ -279,11 +328,38 @@ export function CreadorWeb({
 
           <Paso numero={2} titulo="Tus productos">
             <div className="flex flex-col gap-3">
+              <p className="text-sm text-muted">
+                💱 Escribe el precio con números y elige tu moneda al lado. Disco le pone los puntos y las comas por ti.
+              </p>
               {productos.map((p, i) => (
                 <div key={i} className="flex flex-col gap-2 rounded-xl border-2 p-3" style={{ borderColor: borde }}>
-                  <div className="flex gap-2">
-                    <input value={p.nombre} onChange={(e) => cambiarProducto(i, "nombre", e.target.value)} maxLength={40} placeholder="Producto" className={`${input} min-w-0 flex-1 py-2`} style={{ borderColor: borde }} />
-                    <input value={p.precio} onChange={(e) => cambiarProducto(i, "precio", e.target.value)} maxLength={14} placeholder="$ Precio" className={`${input} w-28 py-2`} style={{ borderColor: borde }} />
+                  <div className="flex flex-wrap gap-2">
+                    <input value={p.nombre} onChange={(e) => cambiarProducto(i, "nombre", e.target.value)} maxLength={40} placeholder="Producto" className={`${input} min-w-[10rem] flex-1 py-2`} style={{ borderColor: borde }} />
+                    <input
+                      value={p.precio}
+                      onChange={(e) => cambiarProducto(i, "precio", e.target.value)}
+                      onBlur={() => arreglarPrecio(i)}
+                      maxLength={24}
+                      inputMode="decimal"
+                      placeholder="Precio"
+                      aria-label={`Precio de ${p.nombre || "este producto"}`}
+                      className={`${input} w-32 py-2`}
+                      style={{ borderColor: borde }}
+                    />
+                    <select
+                      value={moneda}
+                      onChange={(e) => cambiarMoneda(e.target.value as MonedaWeb)}
+                      aria-label="Moneda de los precios"
+                      title="Moneda de tus precios"
+                      className="shrink-0 cursor-pointer rounded-xl border-2 bg-white px-2 py-2 text-sm font-extrabold"
+                      style={{ borderColor: borde }}
+                    >
+                      {monedasWeb.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.id}
+                        </option>
+                      ))}
+                    </select>
                     <button
                       type="button"
                       aria-label="Quitar producto"
@@ -293,6 +369,36 @@ export function CreadorWeb({
                       🗑️
                     </button>
                   </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {p.foto && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={p.foto} alt={`Foto de ${p.nombre}`} className="h-14 w-14 rounded-xl object-cover" />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setCamaraPara(i)}
+                      disabled={subiendo === i}
+                      className="rounded-full px-4 py-2 text-sm font-extrabold text-white transition hover:scale-[1.03]"
+                      style={{ background: secundario }}
+                    >
+                      {subiendo === i ? "Subiendo foto…" : p.foto ? "📷 Cambiar foto" : "📷 Activar cámara"}
+                    </button>
+                    {p.foto && (
+                      <button
+                        type="button"
+                        onClick={() => cambiarProducto(i, "foto", "")}
+                        className="text-sm font-bold text-muted underline"
+                      >
+                        Quitar foto
+                      </button>
+                    )}
+                    {!p.foto && <span className="text-xs text-muted">Pon una foto real de tu producto (opcional)</span>}
+                  </div>
+                  {p.precio.trim() && precioANumero(p.precio, moneda) === null && (
+                    <p className="text-sm font-semibold text-amber-700">
+                      ✍️ Escribe el precio solo con números (por ejemplo 25000). Disco le pone los puntos y la moneda.
+                    </p>
+                  )}
                   <input value={p.descripcion} onChange={(e) => cambiarProducto(i, "descripcion", e.target.value)} maxLength={90} placeholder="Descripción corta (opcional)" className={`${input} py-2 text-sm`} style={{ borderColor: borde }} />
                 </div>
               ))}
@@ -373,19 +479,34 @@ export function CreadorWeb({
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <button
-          type="button"
-          onClick={publicar}
-          disabled={guardando}
-          className="rounded-full px-8 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.03]"
-          style={{ background: principal, color: oscuro }}
-        >
-          {guardando ? "Publicando…" : slug ? "Guardar cambios" : "Publicar mi web 🚀"}
-        </button>
-        <span className="text-sm text-muted">⭐ Incluido en Disco Pro · 1 web por emprendimiento · hasta {cambiosWebPorDia} cambios al día.</span>
+        {soloPrueba ? (
+          <BotonSoloPro que="Publicar tu web" />
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={publicar}
+              disabled={guardando}
+              className="rounded-full px-8 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.03]"
+              style={{ background: principal, color: oscuro }}
+            >
+              {guardando ? "Publicando…" : slug ? "Guardar cambios" : "Publicar mi web 🚀"}
+            </button>
+            <span className="text-sm text-muted">
+              ⭐ Incluido en Disco Pro · 1 web por emprendimiento · hasta {cambiosWebPorDia} cambios al día.
+            </span>
+          </>
+        )}
       </div>
       {mensaje && (
         <p className={`mt-3 font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>
+      )}
+      {camaraPara !== null && (
+        <CamaraFoto
+          producto={productos[camaraPara]?.nombre ?? ""}
+          alListo={(foto) => usarFoto(camaraPara, foto)}
+          alCerrar={() => setCamaraPara(null)}
+        />
       )}
     </section>
   );

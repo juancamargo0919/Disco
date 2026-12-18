@@ -6,6 +6,7 @@ export type EventoDisco =
   | "formulario_completado"
   | "tip_guardado"
   | "precios_revisados"
+  | "foto_producto_subida"
   | "logo_elegido"
   | "logo_descargado"
   | "imagen_descargada"

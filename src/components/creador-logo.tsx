@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { producto } from "@/content/producto";
+import { BotonSoloPro } from "@/components/mi-plan";
 import { guardarLogo } from "@/app/mi-espacio/acciones";
 import { contar } from "@/lib/metricas";
 import {
@@ -166,17 +167,21 @@ export function CreadorLogo({
   tipoEmprendimiento,
   logoGuardado,
   alGuardar,
+  soloPrueba = false,
 }: {
   nombreInicial: string;
   tipoEmprendimiento: string;
   logoGuardado: ConfigLogo | null;
   alGuardar: (logo: ConfigLogo) => void;
+  // Prueba gratis: puede diseñar, pero no guardar ni descargar.
+  soloPrueba?: boolean;
 }) {
   const [nombre, setNombre] = useState(logoGuardado?.nombre ?? nombreInicial);
   const [estilo, setEstilo] = useState<EstiloLogo>(logoGuardado?.estilo ?? "divertido");
   const [color1, setColor1] = useState(logoGuardado?.color1 ?? paletasLogo[0][0]);
   const [color2, setColor2] = useState(logoGuardado?.color2 ?? paletasLogo[0][1]);
   const [icono, setIcono] = useState<IconoLogo>(logoGuardado?.icono ?? "pastel");
+  const [tresD, setTresD] = useState(logoGuardado?.tresD ?? false);
   const [elegida, setElegida] = useState<PlantillaLogo | null>(null);
   const [ideas, setIdeas] = useState<IdeaLogo[]>([]);
   const [guardando, iniciar] = useTransition();
@@ -189,6 +194,7 @@ export function CreadorLogo({
     color2,
     icono,
     plantilla,
+    tresD,
   });
 
   // Pone en el creador una de las ideas del socio de marketing.
@@ -303,6 +309,33 @@ export function CreadorLogo({
           <Paso numero={2} titulo="Colores">
             <SelectorColores color1={color1} color2={color2} alCambiar={(a, b) => { setColor1(a); setColor2(b); }} />
           </Paso>
+
+          <div className="rounded-2xl border-2 bg-white p-4" style={{ borderColor: borde }}>
+            <p className="mb-3 font-bold">¿Cómo lo quieres?</p>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Logo en 2D o 3D">
+              {[
+                { v: false, t: "▢ 2D", d: "Plano y limpio" },
+                { v: true, t: "🧊 3D", d: "Con volumen y sombra" },
+              ].map((o) => (
+                <button
+                  key={o.t}
+                  type="button"
+                  role="radio"
+                  aria-checked={tresD === o.v}
+                  onClick={() => setTresD(o.v)}
+                  className="flex flex-col items-center rounded-xl border-2 px-3 py-3 transition hover:scale-[1.02]"
+                  style={
+                    tresD === o.v
+                      ? { borderColor: secundario, background: secundario, color: "#fff" }
+                      : { borderColor: borde }
+                  }
+                >
+                  <span className="text-lg font-extrabold">{o.t}</span>
+                  <span className="text-xs opacity-80">{o.d}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         <Paso numero={3} titulo="Ícono">
@@ -360,16 +393,22 @@ export function CreadorLogo({
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <button
-          type="button"
-          onClick={elegir}
-          disabled={guardando}
-          className="rounded-full px-8 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.03]"
-          style={{ background: principal, color: oscuro }}
-        >
-          {guardando ? "Guardando…" : "Elegir este logo"}
-        </button>
-        <span className="text-sm text-muted">⭐ Incluido en Disco Pro</span>
+        {soloPrueba ? (
+          <BotonSoloPro que="Guardar y descargar tu logo" />
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={elegir}
+              disabled={guardando}
+              className="rounded-full px-8 py-3 text-lg font-extrabold shadow-lg transition hover:scale-[1.03]"
+              style={{ background: principal, color: oscuro }}
+            >
+              {guardando ? "Guardando…" : "Elegir este logo"}
+            </button>
+            <span className="text-sm text-muted">⭐ Incluido en Disco Pro</span>
+          </>
+        )}
       </div>
       {mensaje && (
         <p className={`mt-3 font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>

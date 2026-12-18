@@ -6,7 +6,7 @@ import { producto } from "@/content/producto";
 import { alternarGuardado, guardarEmprendimiento } from "@/app/mi-espacio/acciones";
 import { crearTipsConIA } from "@/app/mi-espacio/tips-ia";
 import type { TipIA } from "@/content/tips-ia";
-import type { Emprendimiento, MiPlan, TipoGuardado } from "@/lib/datos";
+import type { Emprendimiento, HerramientaPrueba, MiPlan, TipoGuardado } from "@/lib/datos";
 import { contar } from "@/lib/metricas";
 import { detectarCategoria, type ConfigLogo } from "@/content/logos";
 import {
@@ -19,7 +19,7 @@ import { CreadorLogo } from "@/components/creador-logo";
 import { CreadorImagen } from "@/components/creador-imagen";
 import { CreadorWeb } from "@/components/creador-web";
 import type { ConfigWeb } from "@/content/web";
-import { CandadoPro, PantallaPlan } from "@/components/mi-plan";
+import { CandadoPro, PantallaPlan, PruebaGratis } from "@/components/mi-plan";
 import { DondeVender, MiProyecto } from "@/components/mi-proyecto";
 import { MisMaterias } from "@/components/mis-materias";
 import { LogoSvg, descargarLogo } from "@/components/logo";
@@ -103,6 +103,7 @@ export function MiEspacio({
   logoInicial,
   webInicial,
   planInicial,
+  pruebaInicial = null,
   materiasIniciales,
 }: {
   emprendimientoInicial: Emprendimiento | null;
@@ -112,6 +113,7 @@ export function MiEspacio({
   logoInicial: ConfigLogo | null;
   webInicial: { slug: string; config: ConfigWeb } | null;
   planInicial: MiPlan;
+  pruebaInicial?: HerramientaPrueba | null;
   materiasIniciales: string[];
   seccion: Seccion;
 }) {
@@ -132,7 +134,10 @@ export function MiEspacio({
   const [aviso, setAviso] = useState<string | null>(null);
   const [miLogo, setMiLogo] = useState<ConfigLogo | null>(logoInicial);
   const logoRef = useRef<SVGSVGElement>(null);
-  const [plan, setPlan] = useState<MiPlan>(planInicial);
+  const [plan] = useState<MiPlan>(planInicial);
+  // Sin Pro: qué herramienta eligió para probar gratis (logo o web). Solo puede una.
+  const [prueba, setPrueba] = useState<HerramientaPrueba | null>(pruebaInicial);
+  const puedeUsar = (h: HerramientaPrueba) => plan.esPro || prueba === h;
 
   // Tips que crea la IA para este emprendimiento (null = todavía no llegan).
   const [tipsIA, setTipsIA] = useState<TipIA[] | null>(tipsIAIniciales);
@@ -305,7 +310,7 @@ export function MiEspacio({
       )}
 
       {/* Creador de logos */}
-      {seccion === "plan" && <PantallaPlan plan={plan} alCambiar={setPlan} />}
+      {seccion === "plan" && <PantallaPlan plan={plan} />}
 
       {seccion === "proyecto" && !plan.esPro && <CandadoPro que="Mi proyecto" />}
       {seccion === "proyecto" && plan.esPro &&
@@ -313,13 +318,26 @@ export function MiEspacio({
 
       {seccion === "vender" && <DondeVender categoria={detectarCategoria(enviado?.nombre ?? nombre, tipo)} />}
 
-      {(seccion === "logo" || seccion === "imagenes" || seccion === "web") && !plan.esPro && (
-        <CandadoPro que={seccion === "logo" ? "Crear tu logo" : seccion === "imagenes" ? "Crear imágenes" : "Tu página web"} />
+      {seccion === "imagenes" && !plan.esPro && <CandadoPro que="Crear imágenes" />}
+      {(seccion === "logo" || seccion === "web") && !plan.esPro && !prueba && (
+        <PruebaGratis herramienta={seccion} alUsar={setPrueba} />
+      )}
+      {(seccion === "logo" || seccion === "web") && !plan.esPro && prueba && prueba !== seccion && (
+        <CandadoPro
+          que={seccion === "logo" ? "Crear tu logo" : "Tu página web"}
+          detalle={`Ya usaste tu prueba gratis en ${prueba === "logo" ? "el creador de logos" : "el creador de páginas web"}.`}
+        />
       )}
 
-      {seccion === "logo" && plan.esPro &&
+      {seccion === "logo" && puedeUsar("logo") &&
         (enviado ? (
-          <CreadorLogo nombreInicial={enviado.nombre} tipoEmprendimiento={tipo} logoGuardado={miLogo} alGuardar={setMiLogo} />
+          <CreadorLogo
+            nombreInicial={enviado.nombre}
+            tipoEmprendimiento={tipo}
+            logoGuardado={miLogo}
+            alGuardar={setMiLogo}
+            soloPrueba={!plan.esPro}
+          />
         ) : (
           <FaltaEmprendimiento que="crear tu logo" />
         ))}
@@ -333,9 +351,9 @@ export function MiEspacio({
         ))}
 
       {/* Creador de página web */}
-      {seccion === "web" && plan.esPro &&
+      {seccion === "web" && puedeUsar("web") &&
         (enviado ? (
-          <CreadorWeb nombreInicial={enviado.nombre} logo={miLogo} webGuardada={webInicial} />
+          <CreadorWeb nombreInicial={enviado.nombre} logo={miLogo} webGuardada={webInicial} soloPrueba={!plan.esPro} />
         ) : (
           <FaltaEmprendimiento que="crear tu página web" />
         ))}

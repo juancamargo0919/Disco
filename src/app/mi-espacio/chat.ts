@@ -17,7 +17,7 @@ function instrucciones(emprendimiento: { nombre: string; tipo: string; necesidad
     "Mi web (Pro): tu página web con tus productos y pedidos por WhatsApp.",
     "Dónde vender: ferias, mercados, lugares con botón a Google Maps e ideas de apps para vender (como Rappi o Uber Eats; Disco no te inscribe, pero te explica cómo).",
     "Crecer: ideas de productos nuevos según tu emprendimiento y Mi materia prima (Disco revisa precios reales en Carulla, Olímpica y Jumbo y te dice cuál es el más barato. Tiene la calculadora “Mi ganancia”: suma la materia prima, pide cuántos productos hace y a cuánto los vende, y calcula la ganancia y el porcentaje; también hay botones a D1, Éxito, Carulla, Olímpica, Mercado Libre, Homecenter, Rappi y Google Maps).",
-    "Mi proyecto (Pro), Mi plan (prueba gratis de Pro) y Guardados.",
+    "Mi proyecto (Pro), Mi plan (con el plan Gratis puedes probar el creador de logos o el de páginas web, uno de los dos, sin guardar ni publicar) y Guardados.",
     "Sofía: la socia de marketing por voz, botón 'Hablar con mi socio' abajo a la derecha. Arma 3 logos con 3 ideas.",
   ];
   return [

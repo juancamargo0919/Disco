@@ -3,6 +3,9 @@ import type { Necesidad } from "@/content/ejemplo";
 import type { ConfigLogo } from "@/content/logos";
 import type { ConfigWeb } from "@/content/web";
 
+// La herramienta que una cuenta gratis eligió para probar (solo una).
+export type HerramientaPrueba = "logo" | "web";
+
 export type Emprendimiento = { nombre: string; tipo: string; necesidad: Necesidad };
 // El plan de una persona. esPro es verdadero mientras su prueba o su plan no haya vencido.
 export type MiPlan = { tipo: "prueba" | "pro" | "business" | null; esPro: boolean; diasRestantes: number; vence: string | null };
@@ -27,6 +30,12 @@ export function limiteEmprendimientos(plan: MiPlan) {
   return plan.esPro && plan.tipo === "business" ? emprendimientosBusiness : emprendimientosNormal;
 }
 
+// Convierte la fila de la tabla "logos" en la forma que usa el dibujo (tres_d → tresD).
+function aLogo(fila: Record<string, unknown>): ConfigLogo {
+  const { tres_d, ...resto } = fila;
+  return { ...(resto as unknown as ConfigLogo), tresD: tres_d === true };
+}
+
 // Lee el plan de una persona (solo desde el servidor).
 export async function leerPlan(userId: string): Promise<MiPlan> {
   const { data, error } = await supabaseServidor()
@@ -46,7 +55,7 @@ export type TipoGuardado = "tip" | "logo" | "texto" | "producto" | "materia";
 // Solo se llama desde el servidor. "clave" es el emprendimiento elegido; el plan es de la cuenta (userId).
 export async function leerMisDatos(clave: string, userId: string) {
   const supabase = supabaseServidor();
-  const [emp, guard, logo, web, plan] = await Promise.all([
+  const [emp, guard, logo, web, plan, prueba] = await Promise.all([
     supabase
       .from("emprendimientos")
       .select("nombre, tipo, necesidad, materias, tips_ia")
@@ -55,11 +64,12 @@ export async function leerMisDatos(clave: string, userId: string) {
     supabase.from("guardados").select("item_id, titulo, texto").eq("user_id", clave),
     supabase
       .from("logos")
-      .select("nombre, estilo, color1, color2, icono, plantilla")
+      .select("nombre, estilo, color1, color2, icono, plantilla, tres_d")
       .eq("user_id", clave)
       .maybeSingle(),
     supabase.from("paginas").select("slug, datos").eq("user_id", clave).maybeSingle(),
     supabase.from("planes").select("tipo, vence").eq("user_id", userId).maybeSingle(),
+    supabase.from("pruebas_gratis").select("herramienta").eq("user_id", userId).maybeSingle(),
   ]);
   if (emp.error) throw emp.error;
   if (guard.error) throw guard.error;
@@ -76,9 +86,10 @@ export async function leerMisDatos(clave: string, userId: string) {
     tipsIA: (guard.data ?? [])
       .filter((g) => g.titulo && g.texto)
       .map((g) => ({ id: g.item_id as string, titulo: g.titulo as string, texto: g.texto as string })),
-    logo: (logo.data as ConfigLogo | null) ?? null,
+    logo: logo.data ? aLogo(logo.data) : null,
     web: web.data ? { slug: web.data.slug as string, config: web.data.datos as ConfigWeb } : null,
     plan: calcularPlan(plan.data),
+    pruebaGratis: ((prueba.data?.herramienta as HerramientaPrueba | undefined) ?? null) as HerramientaPrueba | null,
   };
 }
 
@@ -95,10 +106,10 @@ export async function leerPaginaPublica(slug: string) {
   if (!(await leerPlan(dueno)).esPro) return { pausada: true as const };
   const { data: logo } = await supabase
     .from("logos")
-    .select("nombre, estilo, color1, color2, icono, plantilla")
+    .select("nombre, estilo, color1, color2, icono, plantilla, tres_d")
     .eq("user_id", data.user_id)
     .maybeSingle();
-  return { pausada: false as const, config: data.datos as ConfigWeb, logo: (logo as ConfigLogo | null) ?? null };
+  return { pausada: false as const, config: data.datos as ConfigWeb, logo: logo ? aLogo(logo) : null };
 }
 
 // Los productos que un cliente marcó con ❤️ en la página de un emprendimiento.

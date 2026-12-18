@@ -1,52 +1,302 @@
 "use client";
 
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import {
-  Apple, Baby, BookOpen, Bike, Bird, Brush, Cake, CakeSlice, Camera, Candy, Car, Cat, Cherry,
-  Clapperboard, Code, Coffee, Cookie, Croissant, Crown, CupSoda, Dog, Donut, Dumbbell, Fish,
-  Flower2, Footprints, Gamepad2, Gem, Gift, Glasses, GraduationCap, Guitar, Hammer, Headphones,
-  Heart, House, IceCreamCone, Laptop, Leaf, Lightbulb, Mic, Moon, Music, Palette, PawPrint,
-  PenTool, Pencil, Pizza, Plane, Popcorn, Ribbon, Rocket, Salad, Sandwich, Scissors, Shell, Shirt,
-  ShoppingBag, Smartphone, Smile, Sofa, Soup, Sparkles, Sprout, Star, Stethoscope, Store, Sun,
-  Trophy, Truck, Utensils, Volleyball, Watch, Wrench, Zap,
-  Activity, Anchor, Atom, Backpack, Banana, Bath, Bed, Beef, Bone, Bot, Briefcase, Bus, Calculator,
-  ChartLine, ChefHat, Citrus, Cloud, Clover, CookingPot, Cpu, Diamond, Dice5, Disc3, Drama, Drum,
-  Drumstick, Egg, Carrot, Feather, Film, Flame, FlaskConical, Globe, Grape, HandHeart, Handshake,
-  Headset, IceCreamBowl, Key, Lamp, Lollipop, Map as Mapa, Medal, Megaphone, Microscope, Milk, Mountain,
-  Package, Paintbrush, PartyPopper, Piano, Pill, Puzzle, Rabbit, Radio, Rainbow, Sailboat, Scale,
-  Shield, ShoppingCart, Shrimp, Snowflake, SprayCan, Tag, Target, Tent, Ticket, TreePine, Turtle,
+  Apple,
+  Baby,
+  BookOpen,
+  Bike,
+  Bird,
+  Brush,
+  Cake,
+  CakeSlice,
+  Camera,
+  Candy,
+  Car,
+  Cat,
+  Cherry,
+  Clapperboard,
+  Code,
+  Coffee,
+  Cookie,
+  Croissant,
+  Crown,
+  CupSoda,
+  Dog,
+  Donut,
+  Dumbbell,
+  Fish,
+  Flower2,
+  Footprints,
+  Gamepad2,
+  Gem,
+  Gift,
+  Glasses,
+  GraduationCap,
+  Guitar,
+  Hammer,
+  Headphones,
+  Heart,
+  House,
+  IceCreamCone,
+  Laptop,
+  Leaf,
+  Lightbulb,
+  Mic,
+  Moon,
+  Music,
+  Palette,
+  PawPrint,
+  PenTool,
+  Pencil,
+  Pizza,
+  Plane,
+  Popcorn,
+  Ribbon,
+  Rocket,
+  Salad,
+  Sandwich,
+  Scissors,
+  Shell,
+  Shirt,
+  ShoppingBag,
+  Smartphone,
+  Smile,
+  Sofa,
+  Soup,
+  Sparkles,
+  Sprout,
+  Star,
+  Stethoscope,
+  Store,
+  Sun,
+  Trophy,
+  Truck,
+  Utensils,
+  Volleyball,
+  Watch,
+  Wrench,
+  Zap,
+  Activity,
+  Anchor,
+  Atom,
+  Backpack,
+  Banana,
+  Bath,
+  Bed,
+  Beef,
+  Bone,
+  Bot,
+  Briefcase,
+  Bus,
+  Calculator,
+  ChartLine,
+  ChefHat,
+  Citrus,
+  Cloud,
+  Clover,
+  CookingPot,
+  Cpu,
+  Diamond,
+  Dice5,
+  Disc3,
+  Drama,
+  Drum,
+  Drumstick,
+  Egg,
+  Carrot,
+  Feather,
+  Film,
+  Flame,
+  FlaskConical,
+  Globe,
+  Grape,
+  HandHeart,
+  Handshake,
+  Headset,
+  IceCreamBowl,
+  Key,
+  Lamp,
+  Lollipop,
+  Map as Mapa,
+  Medal,
+  Megaphone,
+  Microscope,
+  Milk,
+  Mountain,
+  Package,
+  Paintbrush,
+  PartyPopper,
+  Piano,
+  Pill,
+  Puzzle,
+  Rabbit,
+  Radio,
+  Rainbow,
+  Sailboat,
+  Scale,
+  Shield,
+  ShoppingCart,
+  Shrimp,
+  Snowflake,
+  SprayCan,
+  Tag,
+  Target,
+  Tent,
+  Ticket,
+  TreePine,
+  Turtle,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
 import type { ConfigLogo, EstiloLogo, IconoLogo } from "@/content/logos";
 
 export const dibujosIconos: Record<IconoLogo, LucideIcon> = {
-  pastel: Cake, postre: CakeSlice, helado: IceCreamCone, galleta: Cookie, dona: Donut, dulces: Candy,
-  pan: Croissant, pizza: Pizza, sandwich: Sandwich, comida: Utensils, sopa: Soup, ensalada: Salad,
-  fruta: Apple, cereza: Cherry, cafe: Coffee, bebidas: CupSoda, crispetas: Popcorn,
-  ropa: Shirt, zapatos: Footprints, bolsos: ShoppingBag, joyas: Gem, corona: Crown, lazo: Ribbon,
-  gafas: Glasses, relojes: Watch, belleza: Sparkles, brocha: Brush, peluqueria: Scissors,
-  mascotas: PawPrint, perro: Dog, gato: Cat, pez: Fish, pajaro: Bird, flor: Flower2, planta: Sprout,
-  hoja: Leaf, hogar: House, muebles: Sofa, concha: Shell,
-  arte: Palette, diseno: PenTool, lapiz: Pencil, musica: Music, guitarra: Guitar, audifonos: Headphones,
-  microfono: Mic, fotos: Camera, video: Clapperboard, libros: BookOpen,
-  tecnologia: Laptop, celular: Smartphone, codigo: Code, videojuegos: Gamepad2, cohete: Rocket,
-  rayo: Zap, deporte: Dumbbell, bici: Bike, balon: Volleyball, trofeo: Trophy,
-  tienda: Store, envios: Truck, regalo: Gift, clases: GraduationCap, ideas: Lightbulb,
-  arreglos: Wrench, herramientas: Hammer, autos: Car, viajes: Plane, salud: Stethoscope, bebe: Baby,
-  corazon: Heart, estrella: Star, sonrisa: Smile, sol: Sun, luna: Moon,
-  chupeta: Lollipop, cholado: IceCreamBowl, leche: Milk, huevo: Egg, verduras: Carrot, citricos: Citrus,
-  uvas: Grape, banano: Banana, pollo: Drumstick, carne: Beef, mariscos: Shrimp, olla: CookingPot, chef: ChefHat,
-  perfume: SprayCan, diamante: Diamond, mochila: Backpack, etiqueta: Tag,
-  lampara: Lamp, cama: Bed, bano: Bath, llave: Key, conejo: Rabbit, tortuga: Turtle, hueso: Bone, trebol: Clover,
-  pincel: Paintbrush, piano: Piano, tambor: Drum, disco: Disc3, radio: Radio, teatro: Drama, cine: Film, boletas: Ticket,
-  robot: Bot, chip: Cpu, ciencia: FlaskConical, microscopio: Microscope, atomo: Atom, diadema: Headset, dados: Dice5,
-  rompecabezas: Puzzle, medalla: Medal, diana: Target,
-  pastilla: Pill, pulso: Activity, cuidado: HandHeart,
-  fiesta: PartyPopper, megafono: Megaphone, maletin: Briefcase, acuerdo: Handshake, grafica: ChartLine,
-  calculadora: Calculator, billetera: Wallet, carrito: ShoppingCart, paquete: Package, escudo: Shield, balanza: Scale,
-  arbol: TreePine, montana: Mountain, carpa: Tent, velero: Sailboat, ancla: Anchor, nube: Cloud, arcoiris: Rainbow,
-  copo: Snowflake, fuego: Flame, pluma: Feather, mapa: Mapa, mundo: Globe, bus: Bus,
+  pastel: Cake,
+  postre: CakeSlice,
+  helado: IceCreamCone,
+  galleta: Cookie,
+  dona: Donut,
+  dulces: Candy,
+  pan: Croissant,
+  pizza: Pizza,
+  sandwich: Sandwich,
+  comida: Utensils,
+  sopa: Soup,
+  ensalada: Salad,
+  fruta: Apple,
+  cereza: Cherry,
+  cafe: Coffee,
+  bebidas: CupSoda,
+  crispetas: Popcorn,
+  ropa: Shirt,
+  zapatos: Footprints,
+  bolsos: ShoppingBag,
+  joyas: Gem,
+  corona: Crown,
+  lazo: Ribbon,
+  gafas: Glasses,
+  relojes: Watch,
+  belleza: Sparkles,
+  brocha: Brush,
+  peluqueria: Scissors,
+  mascotas: PawPrint,
+  perro: Dog,
+  gato: Cat,
+  pez: Fish,
+  pajaro: Bird,
+  flor: Flower2,
+  planta: Sprout,
+  hoja: Leaf,
+  hogar: House,
+  muebles: Sofa,
+  concha: Shell,
+  arte: Palette,
+  diseno: PenTool,
+  lapiz: Pencil,
+  musica: Music,
+  guitarra: Guitar,
+  audifonos: Headphones,
+  microfono: Mic,
+  fotos: Camera,
+  video: Clapperboard,
+  libros: BookOpen,
+  tecnologia: Laptop,
+  celular: Smartphone,
+  codigo: Code,
+  videojuegos: Gamepad2,
+  cohete: Rocket,
+  rayo: Zap,
+  deporte: Dumbbell,
+  bici: Bike,
+  balon: Volleyball,
+  trofeo: Trophy,
+  tienda: Store,
+  envios: Truck,
+  regalo: Gift,
+  clases: GraduationCap,
+  ideas: Lightbulb,
+  arreglos: Wrench,
+  herramientas: Hammer,
+  autos: Car,
+  viajes: Plane,
+  salud: Stethoscope,
+  bebe: Baby,
+  corazon: Heart,
+  estrella: Star,
+  sonrisa: Smile,
+  sol: Sun,
+  luna: Moon,
+  chupeta: Lollipop,
+  cholado: IceCreamBowl,
+  leche: Milk,
+  huevo: Egg,
+  verduras: Carrot,
+  citricos: Citrus,
+  uvas: Grape,
+  banano: Banana,
+  pollo: Drumstick,
+  carne: Beef,
+  mariscos: Shrimp,
+  olla: CookingPot,
+  chef: ChefHat,
+  perfume: SprayCan,
+  diamante: Diamond,
+  mochila: Backpack,
+  etiqueta: Tag,
+  lampara: Lamp,
+  cama: Bed,
+  bano: Bath,
+  llave: Key,
+  conejo: Rabbit,
+  tortuga: Turtle,
+  hueso: Bone,
+  trebol: Clover,
+  pincel: Paintbrush,
+  piano: Piano,
+  tambor: Drum,
+  disco: Disc3,
+  radio: Radio,
+  teatro: Drama,
+  cine: Film,
+  boletas: Ticket,
+  robot: Bot,
+  chip: Cpu,
+  ciencia: FlaskConical,
+  microscopio: Microscope,
+  atomo: Atom,
+  diadema: Headset,
+  dados: Dice5,
+  rompecabezas: Puzzle,
+  medalla: Medal,
+  diana: Target,
+  pastilla: Pill,
+  pulso: Activity,
+  cuidado: HandHeart,
+  fiesta: PartyPopper,
+  megafono: Megaphone,
+  maletin: Briefcase,
+  acuerdo: Handshake,
+  grafica: ChartLine,
+  calculadora: Calculator,
+  billetera: Wallet,
+  carrito: ShoppingCart,
+  paquete: Package,
+  escudo: Shield,
+  balanza: Scale,
+  arbol: TreePine,
+  montana: Mountain,
+  carpa: Tent,
+  velero: Sailboat,
+  ancla: Anchor,
+  nube: Cloud,
+  arcoiris: Rainbow,
+  copo: Snowflake,
+  fuego: Flame,
+  pluma: Feather,
+  mapa: Mapa,
+  mundo: Globe,
+  bus: Bus,
 };
 
 // Cada estilo cambia la letra y las formas.
@@ -172,24 +422,74 @@ export const estilos: Record<
 };
 
 // Adornos de cada estilo alrededor del sello (confeti, rayos, puntos…).
-function AdornoSello({ estilo, c1, c2 }: { estilo: EstiloLogo; c1: string; c2: string }) {
-  const vueltas = (n: number) => Array.from({ length: n }, (_, i) => (i * 2 * Math.PI) / n);
+function AdornoSello({
+  estilo,
+  c1,
+  c2,
+}: {
+  estilo: EstiloLogo;
+  c1: string;
+  c2: string;
+}) {
+  const vueltas = (n: number) =>
+    Array.from({ length: n }, (_, i) => (i * 2 * Math.PI) / n);
   if (estilo === "divertido")
-    return <circle cx="200" cy="200" r="168" fill="none" stroke={c2} strokeWidth="8" strokeDasharray="20 14" strokeLinecap="round" />;
+    return (
+      <circle
+        cx="200"
+        cy="200"
+        r="168"
+        fill="none"
+        stroke={c2}
+        strokeWidth="8"
+        strokeDasharray="20 14"
+        strokeLinecap="round"
+      />
+    );
   if (estilo === "elegante")
     return (
       <>
-        <circle cx="200" cy="200" r="172" fill="none" stroke={c2} strokeWidth="2" />
-        <circle cx="200" cy="200" r="164" fill="none" stroke={c2} strokeWidth="1" />
+        <circle
+          cx="200"
+          cy="200"
+          r="172"
+          fill="none"
+          stroke={c2}
+          strokeWidth="2"
+        />
+        <circle
+          cx="200"
+          cy="200"
+          r="164"
+          fill="none"
+          stroke={c2}
+          strokeWidth="1"
+        />
       </>
     );
-  if (estilo === "moderno") return <circle cx="200" cy="200" r="166" fill="none" stroke={c2} strokeWidth="14" />;
+  if (estilo === "moderno")
+    return (
+      <circle
+        cx="200"
+        cy="200"
+        r="166"
+        fill="none"
+        stroke={c2}
+        strokeWidth="14"
+      />
+    );
   if (estilo === "fiesta")
     return (
       <>
         {vueltas(18).map((a, i) =>
           i % 3 === 0 ? (
-            <circle key={i} cx={200 + 168 * Math.cos(a)} cy={200 + 168 * Math.sin(a)} r="7" fill={c2} />
+            <circle
+              key={i}
+              cx={200 + 168 * Math.cos(a)}
+              cy={200 + 168 * Math.sin(a)}
+              r="7"
+              fill={c2}
+            />
           ) : (
             <rect
               key={i}
@@ -209,15 +509,44 @@ function AdornoSello({ estilo, c1, c2 }: { estilo: EstiloLogo; c1: string; c2: s
   if (estilo === "profesional")
     return (
       <>
-        <circle cx="200" cy="200" r="170" fill="none" stroke={c2} strokeWidth="3" />
-        <line x1="130" y1="248" x2="270" y2="248" stroke={c2} strokeWidth="2" opacity="0.6" />
+        <circle
+          cx="200"
+          cy="200"
+          r="170"
+          fill="none"
+          stroke={c2}
+          strokeWidth="3"
+        />
+        <line
+          x1="130"
+          y1="248"
+          x2="270"
+          y2="248"
+          stroke={c2}
+          strokeWidth="2"
+          opacity="0.6"
+        />
       </>
     );
   if (estilo === "lujo")
     return (
       <>
-        <circle cx="200" cy="200" r="174" fill="none" stroke={c2} strokeWidth="1.5" />
-        <circle cx="200" cy="200" r="166" fill="none" stroke={c2} strokeWidth="4" />
+        <circle
+          cx="200"
+          cy="200"
+          r="174"
+          fill="none"
+          stroke={c2}
+          strokeWidth="1.5"
+        />
+        <circle
+          cx="200"
+          cy="200"
+          r="166"
+          fill="none"
+          stroke={c2}
+          strokeWidth="4"
+        />
         {[0, Math.PI].map((a, i) => (
           <rect
             key={i}
@@ -254,18 +583,44 @@ function AdornoSello({ estilo, c1, c2 }: { estilo: EstiloLogo; c1: string; c2: s
     return (
       <>
         {vueltas(28).map((a, i) => (
-          <circle key={i} cx={200 + 168 * Math.cos(a)} cy={200 + 168 * Math.sin(a)} r="5" fill={c2} opacity="0.7" />
+          <circle
+            key={i}
+            cx={200 + 168 * Math.cos(a)}
+            cy={200 + 168 * Math.sin(a)}
+            r="5"
+            fill={c2}
+            opacity="0.7"
+          />
         ))}
       </>
     );
   if (estilo === "urbano")
     return (
       <>
-        <circle cx="200" cy="200" r="164" fill="none" stroke={c2} strokeWidth="18" strokeDasharray="60 18" />
+        <circle
+          cx="200"
+          cy="200"
+          r="164"
+          fill="none"
+          stroke={c2}
+          strokeWidth="18"
+          strokeDasharray="60 18"
+        />
       </>
     );
   if (estilo === "natural")
-    return <circle cx="200" cy="200" r="168" fill="none" stroke={c2} strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />;
+    return (
+      <circle
+        cx="200"
+        cy="200"
+        r="168"
+        fill="none"
+        stroke={c2}
+        strokeWidth="3"
+        strokeDasharray="2 10"
+        strokeLinecap="round"
+      />
+    );
   return null;
 }
 
@@ -276,10 +631,82 @@ export function luz(hex: string) {
 }
 
 // Tamaño de letra para que el nombre quepa en el ancho disponible.
-export function tamanoQueCabe(texto: string, base: number, ancho: number, espacio: number) {
+export function tamanoQueCabe(
+  texto: string,
+  base: number,
+  ancho: number,
+  espacio: number,
+) {
   const largo = Math.max(texto.length, 1);
   const cabe = ancho / (largo * 0.62 + (largo * espacio) / base);
   return Math.max(14, Math.min(base, cabe));
+}
+
+// Efecto 3D: el logo sale "en relieve" con volumen, brillo y sombra.
+// Es un filtro dentro del mismo dibujo, así que también sale al descargar el PNG.
+function Filtro3D({ id }: { id: string }) {
+  return (
+    <defs>
+      <filter
+        id={id}
+        x="-15%"
+        y="-15%"
+        width="130%"
+        height="140%"
+        colorInterpolationFilters="sRGB"
+      >
+        <feColorMatrix
+          in="SourceGraphic"
+          type="matrix"
+          values="0.55 0 0 0 0  0 0.55 0 0 0  0 0 0.55 0 0  0 0 0 1 0"
+          result="oscuro"
+        />
+        <feOffset in="oscuro" dy="2" result="c1" />
+        <feOffset in="oscuro" dy="4" result="c2" />
+        <feOffset in="oscuro" dy="6" result="c3" />
+        <feOffset in="oscuro" dy="8" result="c4" />
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="difuso" />
+        <feOffset in="difuso" dy="16" result="sombraMovida" />
+        <feComponentTransfer in="sombraMovida" result="sombra">
+          <feFuncA type="linear" slope="0.35" />
+        </feComponentTransfer>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="relieve" />
+        <feSpecularLighting
+          in="relieve"
+          surfaceScale="4"
+          specularConstant="0.9"
+          specularExponent="22"
+          lightingColor="#FFFFFF"
+          result="luzCruda"
+        >
+          <feDistantLight azimuth="235" elevation="45" />
+        </feSpecularLighting>
+        <feComposite
+          in="luzCruda"
+          in2="SourceAlpha"
+          operator="in"
+          result="luz"
+        />
+        <feMerge result="cuerpo">
+          <feMergeNode in="sombra" />
+          <feMergeNode in="c4" />
+          <feMergeNode in="c3" />
+          <feMergeNode in="c2" />
+          <feMergeNode in="c1" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+        <feComposite
+          in="luz"
+          in2="cuerpo"
+          operator="arithmetic"
+          k1="0"
+          k2="0.45"
+          k3="1"
+          k4="0"
+        />
+      </filter>
+    </defs>
+  );
 }
 
 export function LogoSvg({
@@ -305,6 +732,17 @@ export function LogoSvg({
     fontStyle: e.cursiva ? "italic" : "normal",
     letterSpacing: e.espacio,
   } as const;
+  // Si el logo es 3D, todo el dibujo va dentro del filtro de relieve.
+  const idFiltro = `relieve-${config.plantilla}-${color1.slice(1)}${color2.slice(1)}`;
+  const capa = (dibujo: ReactNode) =>
+    config.tresD ? (
+      <>
+        <Filtro3D id={idFiltro} />
+        <g filter={`url(#${idFiltro})`}>{dibujo}</g>
+      </>
+    ) : (
+      dibujo
+    );
   const comun = {
     ref: svgRef,
     xmlns: "http://www.w3.org/2000/svg",
@@ -317,16 +755,43 @@ export function LogoSvg({
     const t = tamanoQueCabe(nombre, 40, 270, e.espacio);
     return (
       <svg viewBox="0 0 400 400" {...comun}>
-        {e.relleno ? (
-          <circle cx="200" cy="200" r="190" fill={color1} />
-        ) : (
-          <circle cx="200" cy="200" r="186" fill="none" stroke={afuera} strokeWidth="6" />
+        {capa(
+          <>
+            {e.relleno ? (
+              <circle cx="200" cy="200" r="190" fill={color1} />
+            ) : (
+              <circle
+                cx="200"
+                cy="200"
+                r="186"
+                fill="none"
+                stroke={afuera}
+                strokeWidth="6"
+              />
+            )}
+            {e.relleno && (
+              <AdornoSello estilo={config.estilo} c1={color1} c2={color2} />
+            )}
+            <Icono
+              x={140}
+              y={78}
+              size={120}
+              color={tintaSello}
+              strokeWidth={e.trazo}
+            />
+            <text
+              x="200"
+              y="280"
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fill={tintaSello}
+              fontSize={t}
+              style={letra}
+            >
+              {nombre}
+            </text>
+          </>,
         )}
-        {e.relleno && <AdornoSello estilo={config.estilo} c1={color1} c2={color2} />}
-        <Icono x={140} y={78} size={120} color={tintaSello} strokeWidth={e.trazo} />
-        <text x="200" y="280" textAnchor="middle" dominantBaseline="middle" fill={tintaSello} fontSize={t} style={letra}>
-          {nombre}
-        </text>
       </svg>
     );
   }
@@ -336,16 +801,58 @@ export function LogoSvg({
     const radio = e.redondez * 200;
     return (
       <svg viewBox="0 0 640 240" {...comun}>
-        {e.relleno ? (
-          <rect x="20" y="20" width="200" height="200" rx={radio} fill={color1} />
-        ) : (
-          <rect x="24" y="24" width="192" height="192" fill="none" stroke={afuera} strokeWidth="6" />
+        {capa(
+          <>
+            {e.relleno ? (
+              <rect
+                x="20"
+                y="20"
+                width="200"
+                height="200"
+                rx={radio}
+                fill={color1}
+              />
+            ) : (
+              <rect
+                x="24"
+                y="24"
+                width="192"
+                height="192"
+                fill="none"
+                stroke={afuera}
+                strokeWidth="6"
+              />
+            )}
+            <Icono
+              x={60}
+              y={60}
+              size={120}
+              color={e.relleno ? color2 : afuera}
+              strokeWidth={e.trazo}
+            />
+            <text
+              x="250"
+              y="122"
+              dominantBaseline="middle"
+              fill={afuera}
+              fontSize={t}
+              style={letra}
+            >
+              {nombre}
+            </text>
+            <rect
+              x="252"
+              y={122 + t * 0.62}
+              width={Math.min(360, nombre.length * t * 0.62)}
+              height="6"
+              rx="3"
+              fill={e.relleno ? color1 : afuera}
+              opacity={
+                config.estilo === "elegante" || config.estilo === "lujo" ? 0 : 1
+              }
+            />
+          </>,
         )}
-        <Icono x={60} y={60} size={120} color={e.relleno ? color2 : afuera} strokeWidth={e.trazo} />
-        <text x="250" y="122" dominantBaseline="middle" fill={afuera} fontSize={t} style={letra}>
-          {nombre}
-        </text>
-        <rect x="252" y={122 + t * 0.62} width={Math.min(360, nombre.length * t * 0.62)} height="6" rx="3" fill={e.relleno ? color1 : afuera} opacity={config.estilo === "elegante" || config.estilo === "lujo" ? 0 : 1} />
       </svg>
     );
   }
@@ -356,26 +863,81 @@ export function LogoSvg({
   const radio = e.redondez * 240;
   return (
     <svg viewBox="0 0 400 420" {...comun}>
-      {e.relleno ? (
-        <rect x="80" y="20" width="240" height="240" rx={radio} fill={color1} />
-      ) : (
-        <rect x="84" y="24" width="232" height="232" fill="none" stroke={afuera} strokeWidth="6" />
+      {capa(
+        <>
+          {e.relleno ? (
+            <rect
+              x="80"
+              y="20"
+              width="240"
+              height="240"
+              rx={radio}
+              fill={color1}
+            />
+          ) : (
+            <rect
+              x="84"
+              y="24"
+              width="232"
+              height="232"
+              fill="none"
+              stroke={afuera}
+              strokeWidth="6"
+            />
+          )}
+          <text
+            x="200"
+            y="148"
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fill={e.relleno ? color2 : afuera}
+            fontSize="150"
+            style={{ ...letra, letterSpacing: 0 }}
+          >
+            {inicial}
+          </text>
+          <circle
+            cx="304"
+            cy="244"
+            r="40"
+            fill={afuera}
+            stroke={e.relleno ? color1 : "none"}
+            strokeWidth="6"
+          />
+          <Icono
+            x={280}
+            y={220}
+            size={48}
+            color={afuera === color1 ? color2 : color1}
+            strokeWidth={e.trazo}
+          />
+          <text
+            x="200"
+            y="350"
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fill={afuera}
+            fontSize={t}
+            style={letra}
+          >
+            {nombre}
+          </text>
+        </>,
       )}
-      <text x="200" y="148" textAnchor="middle" dominantBaseline="middle" fill={e.relleno ? color2 : afuera} fontSize="150" style={{ ...letra, letterSpacing: 0 }}>
-        {inicial}
-      </text>
-      <circle cx="304" cy="244" r="40" fill={afuera} stroke={e.relleno ? color1 : "none"} strokeWidth="6" />
-      <Icono x={280} y={220} size={48} color={afuera === color1 ? color2 : color1} strokeWidth={e.trazo} />
-      <text x="200" y="350" textAnchor="middle" dominantBaseline="middle" fill={afuera} fontSize={t} style={letra}>
-        {nombre}
-      </text>
     </svg>
   );
 }
 
 // Convierte el logo en una imagen PNG con fondo transparente y la descarga.
-export async function descargarLogo(svg: SVGSVGElement, nombre: string, prefijo = "logo", anchoFinal = 1200) {
-  const [, , ancho, alto] = (svg.getAttribute("viewBox") ?? "0 0 400 400").split(" ").map(Number);
+export async function descargarLogo(
+  svg: SVGSVGElement,
+  nombre: string,
+  prefijo = "logo",
+  anchoFinal = 1200,
+) {
+  const [, , ancho, alto] = (svg.getAttribute("viewBox") ?? "0 0 400 400")
+    .split(" ")
+    .map(Number);
   const escala = anchoFinal / ancho;
   const copia = svg.cloneNode(true) as SVGSVGElement;
   copia.setAttribute("width", String(ancho * escala));

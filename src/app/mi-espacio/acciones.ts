@@ -10,7 +10,7 @@ import { cambiosWebPorDia, crearSlug, limpiarWeb, type ConfigWeb } from "@/conte
 import { limpiarLogo, type ConfigLogo } from "@/content/logos";
 import { avisarAlDueno } from "@/lib/correo";
 import { limpiarTipIA } from "@/content/tips-ia";
-import { leerPlan, type Emprendimiento, type MiPlan, type TipoGuardado } from "@/lib/datos";
+import { leerPlan, type Emprendimiento, type HerramientaPrueba, type TipoGuardado } from "@/lib/datos";
 
 // Guarda (o actualiza) el emprendimiento de quien inició sesión.
 export async function guardarEmprendimiento(datos: Emprendimiento) {
@@ -79,7 +79,20 @@ export async function guardarLogo(datos: ConfigLogo) {
   if (!logo) throw new Error("Ese logo no es válido.");
   const { error } = await supabaseServidor()
     .from("logos")
-    .upsert({ user_id: clave, ...logo, actualizado: new Date().toISOString() }, { onConflict: "user_id" });
+    .upsert(
+      {
+        user_id: clave,
+        nombre: logo.nombre,
+        estilo: logo.estilo,
+        color1: logo.color1,
+        color2: logo.color2,
+        icono: logo.icono,
+        plantilla: logo.plantilla,
+        tres_d: logo.tresD === true,
+        actualizado: new Date().toISOString(),
+      },
+      { onConflict: "user_id" },
+    );
   if (error) throw error;
   return logo;
 }
@@ -137,23 +150,32 @@ async function exigirPro(userId: string) {
   if (!(await leerPlan(userId)).esPro) throw new Error("Necesitas Disco Pro para esto.");
 }
 
-// Activa la prueba gratis de Disco Pro por 7 días. Cada persona la puede usar una sola vez.
-export async function activarPrueba(): Promise<MiPlan> {
+// Prueba gratis: sin Disco Pro, cada cuenta puede probar UNA herramienta (el creador de logos o el de páginas web).
+// Puede diseñar todo lo que quiera, pero no guardar, descargar ni publicar (eso lo revisa exigirPro).
+// Es por cuenta, así que no cambia aunque cree otro emprendimiento.
+export async function usarPruebaGratis(herramienta: HerramientaPrueba): Promise<HerramientaPrueba> {
   const { user } = await withAuth({ ensureSignedIn: true });
-  const clave = await claveActiva(user.id);
+  if (herramienta !== "logo" && herramienta !== "web") throw new Error("Esa herramienta no existe.");
   const supabase = supabaseServidor();
-  const { data: actual, error: errorLeer } = await supabase.from("planes").select("id").eq("user_id", user.id).maybeSingle();
+  const { data: actual, error: errorLeer } = await supabase
+    .from("pruebas_gratis")
+    .select("herramienta")
+    .eq("user_id", user.id)
+    .maybeSingle();
   if (errorLeer) throw errorLeer;
-  if (actual) throw new Error("Ya usaste tu prueba gratis.");
-  const vence = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-  const { error } = await supabase.from("planes").insert({ user_id: user.id, tipo: "prueba", vence });
+  if (actual) {
+    if (actual.herramienta !== herramienta) throw new Error("Ya usaste tu prueba gratis en otra herramienta.");
+    return herramienta;
+  }
+  const { error } = await supabase.from("pruebas_gratis").insert({ user_id: user.id, herramienta });
   if (error) throw error;
+  const clave = await claveActiva(user.id);
   const { data: emp } = await supabase.from("emprendimientos").select("nombre").eq("user_id", clave).maybeSingle();
-  await avisarAlDueno("⭐ Alguien activó la prueba de Disco Pro", "¡Nueva prueba de Disco Pro!", [
+  await avisarAlDueno("🎁 Alguien está probando Disco gratis", "¡Nueva prueba gratis!", [
     `Emprendimiento: ${emp?.nombre ?? "sin nombre todavía"}`,
-    "Tiene 7 días gratis para crear su logo, sus imágenes y su página web.",
+    `Está probando el creador de ${herramienta === "logo" ? "logos" : "páginas web"}.`,
   ]);
-  return leerPlan(user.id);
+  return herramienta;
 }
 
 // Guarda la lista de materia prima que compra el emprendimiento (por ejemplo: harina, tela).

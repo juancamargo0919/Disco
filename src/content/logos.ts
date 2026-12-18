@@ -308,6 +308,8 @@ export type ConfigLogo = {
   color2: string;
   icono: IconoLogo;
   plantilla: PlantillaLogo;
+  // true = logo en 3D (con volumen y sombra). Si no está, es 2D.
+  tresD?: boolean;
 };
 
 const colorValido = /^#[0-9a-fA-F]{6}$/;
@@ -320,7 +322,7 @@ export function limpiarLogo(c: ConfigLogo): ConfigLogo | null {
   if (!plantillasLogo.some((p) => p.id === c.plantilla)) return null;
   if (!iconosLogo.some((i) => i.id === c.icono)) return null;
   if (!colorValido.test(c.color1) || !colorValido.test(c.color2)) return null;
-  return { nombre, estilo: c.estilo, color1: c.color1, color2: c.color2, icono: c.icono, plantilla: c.plantilla };
+  return { nombre, estilo: c.estilo, color1: c.color1, color2: c.color2, icono: c.icono, plantilla: c.plantilla, tresD: c.tresD === true };
 }
 
 function sinTildes(t: string) {
