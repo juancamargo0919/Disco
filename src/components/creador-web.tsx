@@ -7,6 +7,7 @@ import { contar } from "@/lib/metricas";
 import type { ConfigLogo, EstiloLogo, IconoLogo } from "@/content/logos";
 import {
   beneficiosPorDefecto,
+  cambiosWebPorDia,
   maxProductos,
   plantillasWeb,
   eventoArmarWeb,
@@ -161,10 +162,20 @@ export function CreadorWeb({
     iniciar(async () => {
       try {
         const r = await guardarWeb(config(elegida));
+        if ("limite" in r) {
+          setMensaje({
+            texto: `Llegaste al límite de ${cambiosWebPorDia} cambios por hoy. Mañana puedes seguir mejorando tu web. 🌙`,
+            bien: false,
+          });
+          return;
+        }
         setSlug(r.slug);
         setWhatsapp(r.config.whatsapp);
         contar("web_publicada", { plantilla: elegida, productos: String(r.config.productos.length) });
-        setMensaje({ texto: "🎉 ¡Tu web está publicada! Comparte el link con tus clientes.", bien: true });
+        setMensaje({
+          texto: `🎉 ¡Tu web está publicada! Comparte el link con tus clientes. Te quedan ${r.cambiosRestantes} cambios por hoy.`,
+          bien: true,
+        });
       } catch {
         setMensaje({ texto: "No pudimos publicar tu web. Revisa el WhatsApp e intenta de nuevo.", bien: false });
       }
@@ -371,7 +382,7 @@ export function CreadorWeb({
         >
           {guardando ? "Publicando…" : slug ? "Guardar cambios" : "Publicar mi web 🚀"}
         </button>
-        <span className="text-sm text-muted">⭐ Incluido en Disco Pro · Puedes cambiarla cuando quieras.</span>
+        <span className="text-sm text-muted">⭐ Incluido en Disco Pro · 1 web por cuenta · hasta {cambiosWebPorDia} cambios al día.</span>
       </div>
       {mensaje && (
         <p className={`mt-3 font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>

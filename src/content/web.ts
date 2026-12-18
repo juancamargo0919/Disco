@@ -32,6 +32,9 @@ export type ConfigWeb = {
 };
 
 export const maxProductos = 8;
+// Límites de Disco Pro: 1 página web por cuenta y hasta 20 cambios publicados al día.
+export const websPorCuenta = 1;
+export const cambiosWebPorDia = 20;
 export const beneficiosPorDefecto = ["Hecho con amor", "Te atendemos rápido por WhatsApp", "Precios justos"];
 const colorValido = /^#[0-9a-fA-F]{6}$/;
 const corto = (t: unknown, n: number) => String(t ?? "").trim().slice(0, n);

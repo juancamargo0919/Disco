@@ -5,7 +5,7 @@ import { supabaseServidor } from "@/lib/supabase";
 import { ideasLogo, necesidades, textosRedes, tips } from "@/content/ejemplo";
 
 import { todaLaMateriaPrima, todasLasIdeasProductos } from "@/content/crecer";
-import { crearSlug, limpiarWeb, type ConfigWeb } from "@/content/web";
+import { cambiosWebPorDia, crearSlug, limpiarWeb, type ConfigWeb } from "@/content/web";
 import { limpiarLogo, type ConfigLogo } from "@/content/logos";
 import { avisarAlDueno } from "@/lib/correo";
 import { limpiarTipIA } from "@/content/tips-ia";
@@ -88,9 +88,18 @@ export async function guardarWeb(datos: ConfigWeb) {
   if (!config) throw new Error("A tu página le falta información.");
   const supabase = supabaseServidor();
 
-  // Si ya tenía página, conserva su link.
-  const { data: actual } = await supabase.from("paginas").select("slug").eq("user_id", user.id).maybeSingle();
+  // Si ya tenía página, conserva su link (cada cuenta tiene 1 sola web).
+  const { data: actual } = await supabase
+    .from("paginas")
+    .select("slug, cambios_dia, dia_cambios")
+    .eq("user_id", user.id)
+    .maybeSingle();
   let slug = actual?.slug as string | undefined;
+
+  // Límite de cambios por día (día de Colombia).
+  const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
+  const cambiosHoy = actual?.dia_cambios === hoy ? Number(actual?.cambios_dia ?? 0) : 0;
+  if (cambiosHoy >= cambiosWebPorDia) return { limite: true as const };
   if (!slug) {
     const base = crearSlug(config.nombre);
     for (let i = 1; i <= 30 && !slug; i++) {
@@ -103,9 +112,19 @@ export async function guardarWeb(datos: ConfigWeb) {
 
   const { error } = await supabase
     .from("paginas")
-    .upsert({ user_id: user.id, slug, datos: config, actualizado: new Date().toISOString() }, { onConflict: "user_id" });
+    .upsert(
+      {
+        user_id: user.id,
+        slug,
+        datos: config,
+        actualizado: new Date().toISOString(),
+        cambios_dia: cambiosHoy + 1,
+        dia_cambios: hoy,
+      },
+      { onConflict: "user_id" },
+    );
   if (error) throw error;
-  return { slug, config };
+  return { slug, config, cambiosRestantes: cambiosWebPorDia - cambiosHoy - 1 };
 }
 
 // Las funciones de Disco Pro solo se guardan si la persona tiene el plan activo.

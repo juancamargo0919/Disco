@@ -72,7 +72,7 @@ export const producto = {
       nombre: "Disco Pro",
       precio: "$9.99",
       periodo: "al mes",
-      incluye: ["Todo lo del plan Gratis", "Creador de logos", "Imágenes de publicidad", "Tu página web con link propio", "Tu socio te arma la web"],
+      incluye: ["Todo lo del plan Gratis", "Creador de logos", "Imágenes de publicidad", "1 página web con link propio (hasta 20 cambios al día)", "Tu socio te arma la web"],
       destacado: true,
     },
   ],

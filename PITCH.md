@@ -101,6 +101,7 @@ Ya con la sesión abierta en **Mi espacio**, en este orden:
 - **"¿Cuánto cuesta?"** → "Los tips, Dani y Sofía son **gratis**. **Disco Pro** cuesta **$9.99 al mes** (o $79 al año)."
 - **"¿Mis datos están seguros?"** → "Sí. Entras con tu cuenta, cada persona ve solo lo suyo y las claves secretas no están en el código."
 - **"¿Necesito saber diseñar o programar?"** → "No. Eliges con botones, tocas 'Créalo por mí' o se lo pides a Sofía hablando. En minutos tienes tu logo y tu web publicada."
+- **"¿Y si alguien paga Pro y hace 50 páginas?"** → "No puede: Disco Pro incluye **1 página web por cuenta** y hasta **20 cambios al día**. Así el plan es justo y los servidores no se llenan."
 - **"¿El logo es mío?"** → "Sí. Lo descargas en PNG con fondo transparente y lo usas donde quieras: Instagram, empaques o stickers."
 - **"¿Para qué sirve que los clientes entren a la web?"** → "Para que guarden sus productos favoritos y vuelvan a pedir rápido. Así el emprendedor tiene clientes que regresan."
 - **"¿Cómo sabes si la gente lo usa?"** → "Con PostHog mido cuántos entran, cuántos cuentan su emprendimiento y cuántos guardan tips."
