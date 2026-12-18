@@ -26,7 +26,7 @@ import { PaginaWeb } from "@/components/web";
 import { BotonSoloPro } from "@/components/mi-plan";
 import { CamaraFoto } from "@/components/camara-foto";
 import { subirFotoProducto } from "@/app/mi-espacio/fotos";
-import { Paso, SelectorColores, SelectorEstilo, SelectorIcono } from "@/components/creador-logo";
+import { Paso, SelectorColores, SelectorDosTres, SelectorEstilo, SelectorIcono } from "@/components/creador-logo";
 
 const { principal, secundario, oscuro } = producto.colores;
 const borde = `${secundario}33`;
@@ -88,6 +88,7 @@ export function CreadorWeb({
   const [icono, setIcono] = useState<IconoLogo>(g?.icono ?? logo?.icono ?? "tienda");
   const [elegida, setElegida] = useState<PlantillaWeb | null>(g?.plantilla ?? null);
   const [moneda, setMoneda] = useState<MonedaWeb>(g?.moneda ?? "COP");
+  const [iconos3D, setIconos3D] = useState(g?.iconos3D ?? false);
   // Fotos reales de los productos: para qué producto está abierta la cámara y cuál se está subiendo.
   const [camaraPara, setCamaraPara] = useState<number | null>(null);
   const [subiendo, setSubiendo] = useState<number | null>(null);
@@ -109,6 +110,7 @@ export function CreadorWeb({
     productos: productos.filter((p) => p.nombre.trim()),
     plantilla,
     moneda,
+    iconos3D,
     estilo,
     color1,
     color2,
@@ -440,6 +442,9 @@ export function CreadorWeb({
           </Paso>
           <Paso numero={6} titulo="Ícono">
             <SelectorIcono icono={icono} alCambiar={setIcono} />
+            <div className="mt-3">
+              <SelectorDosTres titulo="¿Cómo quieres los íconos de tu web?" etiqueta="Íconos en 2D o 3D" valor={iconos3D} alCambiar={setIconos3D} />
+            </div>
           </Paso>
         </div>
       </div>

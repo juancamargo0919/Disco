@@ -74,6 +74,8 @@ export type ConfigWeb = {
   productos: ProductoWeb[];
   plantilla: PlantillaWeb;
   moneda?: MonedaWeb;
+  // Íconos de la web con volumen (3D) o planos (2D).
+  iconos3D?: boolean;
   estilo: EstiloLogo;
   color1: string;
   color2: string;
@@ -135,6 +137,7 @@ export function limpiarWeb(c: ConfigWeb): ConfigWeb | null {
     productos,
     plantilla: c.plantilla,
     moneda: monedasWeb.some((m) => m.id === c.moneda) ? c.moneda : "COP",
+    iconos3D: c.iconos3D === true,
     estilo: c.estilo,
     color1: c.color1,
     color2: c.color2,

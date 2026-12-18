@@ -30,10 +30,10 @@ export function limiteEmprendimientos(plan: MiPlan) {
   return plan.esPro && plan.tipo === "business" ? emprendimientosBusiness : emprendimientosNormal;
 }
 
-// Convierte la fila de la tabla "logos" en la forma que usa el dibujo (tres_d → tresD).
+// Convierte la fila de la tabla "logos" en la forma que usa el dibujo (tres_d → tresD, icono_3d → iconoTresD).
 function aLogo(fila: Record<string, unknown>): ConfigLogo {
-  const { tres_d, ...resto } = fila;
-  return { ...(resto as unknown as ConfigLogo), tresD: tres_d === true };
+  const { tres_d, icono_3d, ...resto } = fila;
+  return { ...(resto as unknown as ConfigLogo), tresD: tres_d === true, iconoTresD: icono_3d === true };
 }
 
 // Lee el plan de una persona (solo desde el servidor).
@@ -64,7 +64,7 @@ export async function leerMisDatos(clave: string, userId: string) {
     supabase.from("guardados").select("item_id, titulo, texto").eq("user_id", clave),
     supabase
       .from("logos")
-      .select("nombre, estilo, color1, color2, icono, plantilla, tres_d")
+      .select("nombre, estilo, color1, color2, icono, plantilla, tres_d, icono_3d")
       .eq("user_id", clave)
       .maybeSingle(),
     supabase.from("paginas").select("slug, datos").eq("user_id", clave).maybeSingle(),
@@ -106,7 +106,7 @@ export async function leerPaginaPublica(slug: string) {
   if (!(await leerPlan(dueno)).esPro) return { pausada: true as const };
   const { data: logo } = await supabase
     .from("logos")
-    .select("nombre, estilo, color1, color2, icono, plantilla, tres_d")
+    .select("nombre, estilo, color1, color2, icono, plantilla, tres_d, icono_3d")
     .eq("user_id", data.user_id)
     .maybeSingle();
   return { pausada: false as const, config: data.datos as ConfigWeb, logo: logo ? aLogo(logo) : null };

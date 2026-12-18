@@ -89,6 +89,7 @@ export async function guardarLogo(datos: ConfigLogo) {
         icono: logo.icono,
         plantilla: logo.plantilla,
         tres_d: logo.tresD === true,
+        icono_3d: logo.iconoTresD === true,
         actualizado: new Date().toISOString(),
       },
       { onConflict: "user_id" },

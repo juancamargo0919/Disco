@@ -147,6 +147,15 @@ export function PaginaWeb({
   const [estrella, ...resto] = productos;
   const beneficios = config.beneficios?.length ? config.beneficios : beneficiosPorDefecto;
   const iconosBeneficios = [Corazon, Envios, Estrella];
+  // Íconos en 3D: capas de sombra que les dan grosor, más una sombra suave abajo.
+  const relieve = (tam: number) => {
+    if (!config.iconos3D) return undefined;
+    const p = Math.max(1, Math.round(tam / 40));
+    const capa = "rgba(0,0,0,0.28)";
+    return {
+      filter: [1, 2, 3, 4].map((i) => `drop-shadow(0 ${i * p}px 0 ${capa})`).join(" ") + ` drop-shadow(0 ${p * 7}px ${p * 5}px rgba(0,0,0,0.25))`,
+    };
+  };
   const frase = config.frase || `Bienvenido a ${config.nombre}`;
   const sobre =
     config.sobre ||
@@ -262,7 +271,7 @@ export function PaginaWeb({
         className="flex shrink-0 items-center justify-center"
         style={{ width: tam, height: tam, borderRadius: redondo === 0 ? 4 : 9999, background: t.acento }}
       >
-        <Icono size={tam * 0.55} color={t.acentoTexto} strokeWidth={e.trazo} />
+        <Icono size={tam * 0.55} color={t.acentoTexto} strokeWidth={e.trazo} style={relieve(tam * 0.55)} />
       </span>
     );
 
@@ -337,7 +346,7 @@ export function PaginaWeb({
             <>
               <span aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-20" style={{ background: color2 }} />
               <span aria-hidden className="absolute -bottom-12 -left-8 h-32 w-32 rounded-full opacity-15" style={{ background: "#FFFFFF" }} />
-              <Icono size={140} color={color2} strokeWidth={e.trazo} />
+              <Icono size={140} color={color2} strokeWidth={e.trazo} style={relieve(140)} />
             </>
           )}
           <span
@@ -525,7 +534,7 @@ export function PaginaWeb({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={estrella.foto} alt={estrella.nombre} className="absolute inset-0 h-full w-full object-cover" />
             ) : (
-              <Icono size={180} color={config.plantilla === "vitrina" ? color2 : t.acentoTexto} strokeWidth={e.trazo} />
+              <Icono size={180} color={config.plantilla === "vitrina" ? color2 : t.acentoTexto} strokeWidth={e.trazo} style={relieve(180)} />
             )}
           </div>
           <div>
@@ -574,7 +583,7 @@ export function PaginaWeb({
                     <>
                       <span aria-hidden className="absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-15" style={{ background: topTinta }} />
                       <span className="transition duration-300 group-hover:scale-110">
-                        <Icono size={84} color={topTinta} strokeWidth={e.trazo} />
+                        <Icono size={84} color={topTinta} strokeWidth={e.trazo} style={relieve(84)} />
                       </span>
                     </>
                   )}
@@ -684,7 +693,7 @@ export function PaginaWeb({
                     className="flex h-14 w-14 items-center justify-center"
                     style={{ background: t.acento, borderRadius: Math.min(redondo, 16) }}
                   >
-                    <Dibujo size={28} color={t.acentoTexto} strokeWidth={e.trazo} />
+                    <Dibujo size={28} color={t.acentoTexto} strokeWidth={e.trazo} style={relieve(28)} />
                   </span>
                   <p className="text-xl @3xl:text-2xl" style={titulo}>
                     {b}

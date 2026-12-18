@@ -182,6 +182,7 @@ export function CreadorLogo({
   const [color2, setColor2] = useState(logoGuardado?.color2 ?? paletasLogo[0][1]);
   const [icono, setIcono] = useState<IconoLogo>(logoGuardado?.icono ?? "pastel");
   const [tresD, setTresD] = useState(logoGuardado?.tresD ?? false);
+  const [iconoTresD, setIconoTresD] = useState(logoGuardado?.iconoTresD ?? false);
   const [elegida, setElegida] = useState<PlantillaLogo | null>(null);
   const [ideas, setIdeas] = useState<IdeaLogo[]>([]);
   const [guardando, iniciar] = useTransition();
@@ -195,6 +196,7 @@ export function CreadorLogo({
     icono,
     plantilla,
     tresD,
+    iconoTresD,
   });
 
   // Pone en el creador una de las ideas del socio de marketing.
@@ -310,36 +312,19 @@ export function CreadorLogo({
             <SelectorColores color1={color1} color2={color2} alCambiar={(a, b) => { setColor1(a); setColor2(b); }} />
           </Paso>
 
-          <div className="rounded-2xl border-2 bg-white p-4" style={{ borderColor: borde }}>
-            <p className="mb-3 font-bold">¿Cómo lo quieres?</p>
-            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Logo en 2D o 3D">
-              {[
-                { v: false, t: "▢ 2D", d: "Plano y limpio" },
-                { v: true, t: "🧊 3D", d: "Con volumen y sombra" },
-              ].map((o) => (
-                <button
-                  key={o.t}
-                  type="button"
-                  role="radio"
-                  aria-checked={tresD === o.v}
-                  onClick={() => setTresD(o.v)}
-                  className="flex flex-col items-center rounded-xl border-2 px-3 py-3 transition hover:scale-[1.02]"
-                  style={
-                    tresD === o.v
-                      ? { borderColor: secundario, background: secundario, color: "#fff" }
-                      : { borderColor: borde }
-                  }
-                >
-                  <span className="text-lg font-extrabold">{o.t}</span>
-                  <span className="text-xs opacity-80">{o.d}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <SelectorDosTres
+            titulo="¿Cómo quieres el logo completo?"
+            etiqueta="Logo en 2D o 3D"
+            valor={tresD}
+            alCambiar={setTresD}
+          />
         </div>
 
         <Paso numero={3} titulo="Ícono">
           <SelectorIcono icono={icono} alCambiar={setIcono} />
+          <div className="mt-3">
+            <SelectorDosTres titulo="¿Y el ícono?" etiqueta="Ícono en 2D o 3D" valor={iconoTresD} alCambiar={setIconoTresD} />
+          </div>
         </Paso>
       </div>
 
@@ -414,5 +399,44 @@ export function CreadorLogo({
         <p className={`mt-3 font-semibold ${mensaje.bien ? "text-green-700" : "text-red-600"}`}>{mensaje.texto}</p>
       )}
     </section>
+  );
+}
+
+// Botones para elegir 2D (plano) o 3D (con volumen). Se usa para el logo, el ícono y los íconos de la web.
+export function SelectorDosTres({
+  titulo,
+  etiqueta,
+  valor,
+  alCambiar,
+}: {
+  titulo: string;
+  etiqueta: string;
+  valor: boolean;
+  alCambiar: (v: boolean) => void;
+}) {
+  const borde = `${secundario}33`;
+  return (
+    <div className="rounded-2xl border-2 bg-white p-4" style={{ borderColor: borde }}>
+      <p className="mb-3 font-bold">{titulo}</p>
+      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={etiqueta}>
+        {[
+          { v: false, t: "▢ 2D", d: "Plano y limpio" },
+          { v: true, t: "🧊 3D", d: "Con volumen y sombra" },
+        ].map((o) => (
+          <button
+            key={o.t}
+            type="button"
+            role="radio"
+            aria-checked={valor === o.v}
+            onClick={() => alCambiar(o.v)}
+            className="flex flex-col items-center rounded-xl border-2 px-3 py-3 transition hover:scale-[1.02]"
+            style={valor === o.v ? { borderColor: secundario, background: secundario, color: "#fff" } : { borderColor: borde }}
+          >
+            <span className="text-lg font-extrabold">{o.t}</span>
+            <span className="text-xs opacity-80">{o.d}</span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

@@ -644,7 +644,8 @@ export function tamanoQueCabe(
 
 // Efecto 3D: el logo sale "en relieve" con volumen, brillo y sombra.
 // Es un filtro dentro del mismo dibujo, así que también sale al descargar el PNG.
-function Filtro3D({ id }: { id: string }) {
+function Filtro3D({ id, escala = 1 }: { id: string; escala?: number }) {
+  const k = (n: number) => n * escala;
   return (
     <defs>
       <filter
@@ -661,19 +662,19 @@ function Filtro3D({ id }: { id: string }) {
           values="0.55 0 0 0 0  0 0.55 0 0 0  0 0 0.55 0 0  0 0 0 1 0"
           result="oscuro"
         />
-        <feOffset in="oscuro" dy="2" result="c1" />
-        <feOffset in="oscuro" dy="4" result="c2" />
-        <feOffset in="oscuro" dy="6" result="c3" />
-        <feOffset in="oscuro" dy="8" result="c4" />
-        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="difuso" />
-        <feOffset in="difuso" dy="16" result="sombraMovida" />
+        <feOffset in="oscuro" dy={k(2)} result="c1" />
+        <feOffset in="oscuro" dy={k(4)} result="c2" />
+        <feOffset in="oscuro" dy={k(6)} result="c3" />
+        <feOffset in="oscuro" dy={k(8)} result="c4" />
+        <feGaussianBlur in="SourceAlpha" stdDeviation={k(9)} result="difuso" />
+        <feOffset in="difuso" dy={k(16)} result="sombraMovida" />
         <feComponentTransfer in="sombraMovida" result="sombra">
           <feFuncA type="linear" slope="0.35" />
         </feComponentTransfer>
-        <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="relieve" />
+        <feGaussianBlur in="SourceAlpha" stdDeviation={k(3)} result="relieve" />
         <feSpecularLighting
           in="relieve"
-          surfaceScale="4"
+          surfaceScale={k(4)}
           specularConstant="0.9"
           specularExponent="22"
           lightingColor="#FFFFFF"
@@ -743,6 +744,17 @@ export function LogoSvg({
     ) : (
       dibujo
     );
+  // Si solo el ícono es 3D, el dibujito lleva su propio relieve (más chico si el ícono es pequeño).
+  const ico = (dibujo: ReactNode, tam: number) => {
+    if (!config.iconoTresD) return dibujo;
+    const id = `${idFiltro}-icono-${tam}`;
+    return (
+      <>
+        <Filtro3D id={id} escala={tam / 160} />
+        <g filter={`url(#${id})`}>{dibujo}</g>
+      </>
+    );
+  };
   const comun = {
     ref: svgRef,
     xmlns: "http://www.w3.org/2000/svg",
@@ -772,13 +784,16 @@ export function LogoSvg({
             {e.relleno && (
               <AdornoSello estilo={config.estilo} c1={color1} c2={color2} />
             )}
-            <Icono
-              x={140}
-              y={78}
-              size={120}
-              color={tintaSello}
-              strokeWidth={e.trazo}
-            />
+            {ico(
+              <Icono
+                x={140}
+                y={78}
+                size={120}
+                color={tintaSello}
+                strokeWidth={e.trazo}
+              />,
+              120,
+            )}
             <text
               x="200"
               y="280"
@@ -823,13 +838,16 @@ export function LogoSvg({
                 strokeWidth="6"
               />
             )}
-            <Icono
-              x={60}
-              y={60}
-              size={120}
-              color={e.relleno ? color2 : afuera}
-              strokeWidth={e.trazo}
-            />
+            {ico(
+              <Icono
+                x={60}
+                y={60}
+                size={120}
+                color={e.relleno ? color2 : afuera}
+                strokeWidth={e.trazo}
+              />,
+              120,
+            )}
             <text
               x="250"
               y="122"
@@ -904,13 +922,16 @@ export function LogoSvg({
             stroke={e.relleno ? color1 : "none"}
             strokeWidth="6"
           />
-          <Icono
-            x={280}
-            y={220}
-            size={48}
-            color={afuera === color1 ? color2 : color1}
-            strokeWidth={e.trazo}
-          />
+          {ico(
+            <Icono
+              x={280}
+              y={220}
+              size={48}
+              color={afuera === color1 ? color2 : color1}
+              strokeWidth={e.trazo}
+            />,
+            48,
+          )}
           <text
             x="200"
             y="350"
