@@ -9,13 +9,13 @@ export function BotonesSinSesion() {
   return (
     <nav className="flex items-center gap-2">
       <a
-        href="/sign-in"
+        href="/entrar"
         className="rounded-full border border-white/40 px-4 py-2 text-sm font-semibold transition hover:bg-white/10"
       >
         Iniciar sesión
       </a>
       <a
-        href="/sign-up"
+        href="/entrar"
         className="rounded-full px-4 py-2 text-sm font-bold transition hover:scale-[1.04]"
         style={{ background: principal, color: oscuro }}
       >
