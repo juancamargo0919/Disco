@@ -23,7 +23,7 @@ Ya con la sesión abierta en **Mi espacio**, en este orden:
 2. **Dani** (15 s): "Si tengo una duda, le escribo a **Dani**, el chat de Disco." → abre Dani y toca el botón **💡 Dame ideas de productos nuevos**.
    - Mientras responde, di: "Ya trae preguntas rápidas: vender en internet, publicidad, dónde comprar materia prima…"
 3. **Crecer y Dónde vender** (10 s): "Y aquí tengo ideas de productos, dónde comprar mi materia prima y ferias para vender, con botón a Google Maps."
-4. **Mi web** (10 s): "Con Disco Pro tengo hasta mi propia página web, con pedidos por WhatsApp." → muestra tu web.
+4. **Mi web** (10 s): "Con Disco Pro tengo mi propia página web. Mis clientes arman su pedido en el **carrito 🛒** y me llega completo por WhatsApp. Y pueden **entrar con su cuenta** y guardar sus favoritos ❤️." → abre tu web, toca **🛒 Agregar** en un producto y muestra el carrito con el total.
 
 **Si Dani se demora:** no esperes. Di "Dani está pensando…" y sigue con Crecer. Vuelve a mirarlo al final.
 
@@ -32,7 +32,7 @@ Ya con la sesión abierta en **Mi espacio**, en este orden:
 - "Y lo mejor: Disco tiene una **socia de marketing que te habla**. Se llama Sofía."
 - Toca **"Hablar con mi socio"** y dile en voz alta y clarito:
   - **"Hola Sofía, vendo galletas. Hazme un logo con una galleta, color café y estilo divertido."**
-- Cuando diga que los armó, abre **Mi logo** y muestra los 3 logos: "En segundos, 3 logos para mi negocio." 🎨
+- Cuando diga que los armó, abre **Mi logo** y muestra los 3 logos: "En segundos, 3 logos para mi negocio. Y hay **11 estilos y más de 140 dibujos**." 🎨
 
 ## 5. Qué sigue (20 s)
 
@@ -48,6 +48,7 @@ Ya con la sesión abierta en **Mi espacio**, en este orden:
 - [ ] Revisar que ya tengo un emprendimiento guardado y tips en pantalla.
 - [ ] Probar a **Dani** con una pregunta (así queda "despierto").
 - [ ] Probar el micrófono con **Sofía**: dar permiso al micrófono en el navegador.
+- [ ] Abrir **mi web** en otra pestaña con el carrito vacío (para mostrarlo desde cero).
 - [ ] Subir el volumen del computador.
 - [ ] Cerrar pestañas y notificaciones que no necesito.
 - [ ] Tener las capturas de respaldo abiertas en otra pestaña.
@@ -67,13 +68,15 @@ Ya con la sesión abierta en **Mi espacio**, en este orden:
 2. Mi espacio con tips.
 3. Dani respondiendo una pregunta.
 4. Los 3 logos que creó Sofía.
-5. Tu página web.
+5. Tu página web con el carrito abierto.
 
 ## Preguntas que te pueden hacer (responde en 20 s)
 
+- **"¿Tienes competencia?"** → "Sí: hay apps que hacen logos, como Canva; otras que hacen páginas web, como Wix; y otras que enseñan a emprender, como Emprende Plus. En Colombia está SaleADS, que hace anuncios con IA. Pero ninguna junta todo para un joven que está empezando, y ninguna tiene una socia de marketing que te habla. Eso es Disco."
 - **"¿En qué se diferencia de buscar en Google o preguntarle a ChatGPT?"** → "Disco ya sabe de qué es tu negocio: los tips, los logos y la web son para **ti**. Y todo queda guardado en un solo lugar."
 - **"¿Cuánto cuesta?"** → "Los tips, Dani y Sofía son **gratis**. **Disco Pro** cuesta **$9.99 al mes** (o $79 al año)."
 - **"¿Mis datos están seguros?"** → "Sí. Entras con tu cuenta, cada persona ve solo lo suyo y las claves secretas no están en el código."
+- **"¿Para qué sirve que los clientes entren a la web?"** → "Para que guarden sus productos favoritos y vuelvan a pedir rápido. Así el emprendedor tiene clientes que regresan."
 - **"¿Cómo sabes si la gente lo usa?"** → "Con PostHog mido cuántos entran, cuántos cuentan su emprendimiento y cuántos guardan tips."
 - **"¿Cuál es la diferencia entre Dani y Sofía?"** → "Sofía es para **hablar** y crea logos y webs. Dani es para **escribir** cuando no puedes hablar en voz alta."
-- **"¿Qué fue lo más difícil?"** → "Que la IA gratis respondiera rápido. Hice que Dani pruebe varios cerebros hasta que uno conteste."
+- **"¿Qué fue lo más difícil?"** → "Que la IA gratis respondiera rápido. Hice que Dani pruebe varios cerebros hasta que uno conteste, y que los tips queden guardados para que salgan al instante."
