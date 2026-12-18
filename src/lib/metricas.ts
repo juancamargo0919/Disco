@@ -5,6 +5,7 @@ export type EventoDisco =
   | "boton_empieza_tocado"
   | "formulario_completado"
   | "tip_guardado"
+  | "precios_revisados"
   | "logo_elegido"
   | "logo_descargado"
   | "imagen_descargada"
