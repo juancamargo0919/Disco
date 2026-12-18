@@ -15,6 +15,7 @@ export const opcionesMenu = [
   { href: "/mi-espacio/imagenes", nombre: "Imágenes", icono: "🖼️" },
   { href: "/mi-espacio/web", nombre: "Mi web", icono: "🌐" },
   { href: "/mi-espacio/crecer", nombre: "Crecer", icono: "🚀" },
+  { href: "/mi-espacio/contador", nombre: "Mi contador", icono: "💰" },
   { href: "/mi-espacio/vender", nombre: "Dónde vender", icono: "📍" },
   { href: "/mi-espacio/guardados", nombre: "Guardados", icono: "⭐" },
   { href: "/mi-espacio/plan", nombre: "Mi plan", icono: "💳" },

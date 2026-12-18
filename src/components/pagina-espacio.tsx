@@ -10,6 +10,17 @@ import { claveActiva, listarEspacios } from "@/lib/espacio";
 import { leerPlan, limiteEmprendimientos } from "@/lib/datos";
 import { MisEmprendimientos } from "@/components/mis-emprendimientos";
 import { darBienvenida } from "@/lib/bienvenida";
+import { leerMovimientos } from "@/lib/contador";
+import { MiContador } from "@/components/mi-contador";
+
+// Mi contador: las ventas y los gastos del emprendimiento activo.
+async function ContadorConDatos({ userId }: { userId: string }) {
+  await connection();
+  const movimientos = await leerMovimientos(await claveActiva(userId));
+  // La fecha de hoy en Colombia, para el formulario y el filtro "Este mes".
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+  return <MiContador iniciales={movimientos} hoy={hoy} />;
+}
 
 // Trae de Supabase el emprendimiento, las ⭐ y el logo de esta persona, en cada visita.
 async function EspacioConDatos({ userId, seccion }: { userId: string; seccion: Seccion }) {
@@ -68,7 +79,7 @@ export async function PaginaEspacio({
   titulo,
   subtitulo,
 }: {
-  seccion: Seccion | "emprendimientos";
+  seccion: Seccion | "emprendimientos" | "contador";
   titulo: (nombre: string) => string;
   subtitulo: string;
 }) {
@@ -110,6 +121,8 @@ export async function PaginaEspacio({
         <Suspense fallback={<p className="text-muted">Cargando tu espacio…</p>}>
           {seccion === "emprendimientos" ? (
             <ListaEmprendimientos userId={user.id} />
+          ) : seccion === "contador" ? (
+            <ContadorConDatos userId={user.id} />
           ) : (
             <EspacioConDatos userId={user.id} seccion={seccion} />
           )}

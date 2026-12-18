@@ -8,6 +8,7 @@ export type EventoDisco =
   | "precios_revisados"
   | "pago_demo"
   | "web_compartida"
+  | "movimiento_anotado"
   | "foto_producto_subida"
   | "logo_elegido"
   | "logo_descargado"
