@@ -34,3 +34,11 @@ export async function salirCliente() {
   const inicio = new URL("/", process.env.NEXT_PUBLIC_WORKOS_REDIRECT_URI).toString();
   await signOut({ returnTo: inicio });
 }
+
+// Cuenta una visita a la web o un toque en "Pedir por WhatsApp" (para "Mis números").
+// No guarda nada de quién visita: solo suma 1.
+export async function contarEnWeb(slug: string, que: "visita" | "whatsapp") {
+  if (!/^[a-z0-9-]{1,50}$/.test(slug) || (que !== "visita" && que !== "whatsapp")) return;
+  const { error } = await supabaseServidor().rpc("contar_en_web", { p_slug: slug, p_que: que });
+  if (error) console.error("No se pudo contar en la web", error.message);
+}

@@ -55,7 +55,7 @@ export type TipoGuardado = "tip" | "logo" | "texto" | "producto" | "materia";
 // Solo se llama desde el servidor. "clave" es el emprendimiento elegido; el plan es de la cuenta (userId).
 export async function leerMisDatos(clave: string, userId: string) {
   const supabase = supabaseServidor();
-  const [emp, guard, logo, web, plan, prueba] = await Promise.all([
+  const [emp, guard, logo, web, plan, prueba, pagoDemo] = await Promise.all([
     supabase
       .from("emprendimientos")
       .select("nombre, tipo, necesidad, materias, tips_ia")
@@ -67,9 +67,10 @@ export async function leerMisDatos(clave: string, userId: string) {
       .select("nombre, estilo, color1, color2, icono, plantilla, tres_d, icono_3d")
       .eq("user_id", clave)
       .maybeSingle(),
-    supabase.from("paginas").select("slug, datos").eq("user_id", clave).maybeSingle(),
+    supabase.from("paginas").select("slug, datos, visitas, clics_whatsapp").eq("user_id", clave).maybeSingle(),
     supabase.from("planes").select("tipo, vence").eq("user_id", userId).maybeSingle(),
     supabase.from("pruebas_gratis").select("herramienta").eq("user_id", userId).maybeSingle(),
+    supabase.from("pagos_demo").select("plan").eq("user_id", userId).maybeSingle(),
   ]);
   if (emp.error) throw emp.error;
   if (guard.error) throw guard.error;
@@ -87,8 +88,16 @@ export async function leerMisDatos(clave: string, userId: string) {
       .filter((g) => g.titulo && g.texto)
       .map((g) => ({ id: g.item_id as string, titulo: g.titulo as string, texto: g.texto as string })),
     logo: logo.data ? aLogo(logo.data) : null,
-    web: web.data ? { slug: web.data.slug as string, config: web.data.datos as ConfigWeb } : null,
+    web: web.data
+      ? {
+          slug: web.data.slug as string,
+          config: web.data.datos as ConfigWeb,
+          numeros: { visitas: Number(web.data.visitas ?? 0), whatsapp: Number(web.data.clics_whatsapp ?? 0) },
+        }
+      : null,
     plan: calcularPlan(plan.data),
+    // ¿Ya usó su pago demo (1 hora de Pro o Business, una sola vez)?
+    pagoDemoUsado: !!pagoDemo.data,
     pruebaGratis: ((prueba.data?.herramienta as HerramientaPrueba | undefined) ?? null) as HerramientaPrueba | null,
   };
 }

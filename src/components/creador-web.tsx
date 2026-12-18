@@ -64,7 +64,7 @@ export function CreadorWeb({
 }: {
   nombreInicial: string;
   logo: ConfigLogo | null;
-  webGuardada: { slug: string; config: ConfigWeb } | null;
+  webGuardada: { slug: string; config: ConfigWeb; numeros?: { visitas: number; whatsapp: number } } | null;
   // Prueba gratis: puede diseñar su web, pero no publicarla.
   soloPrueba?: boolean;
 }) {
@@ -262,7 +262,41 @@ export function CreadorWeb({
             <a href={`/t/${slug}`} target="_blank" rel="noopener noreferrer" className="rounded-full px-5 py-2 font-bold text-white" style={{ background: secundario }}>
               Ver mi web ↗
             </a>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`¡Mira la página de ${nombre.trim() || nombreInicial}! Haz tu pedido aquí 👉 ${link}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => contar("web_compartida")}
+              className="rounded-full px-5 py-2 font-bold text-white"
+              style={{ background: "#25D366" }}
+            >
+              📲 Compartir por WhatsApp
+            </a>
           </div>
+        </div>
+      )}
+
+      {link && webGuardada?.numeros && (
+        <div className="mb-6 rounded-2xl border-2 bg-white p-5" style={{ borderColor: borde }}>
+          <p className="mb-3 font-extrabold">📊 Mis números</p>
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { n: webGuardada.numeros.visitas, t: "visitas a tu web", e: "👀" },
+              { n: webGuardada.numeros.whatsapp, t: "toques en Pedir por WhatsApp", e: "💬" },
+            ].map((x) => (
+              <div key={x.t} className="rounded-xl p-4" style={{ background: `${principal}22` }}>
+                <p className="text-3xl font-extrabold">
+                  {x.e} {x.n.toLocaleString("es-CO")}
+                </p>
+                <p className="text-sm text-muted">{x.t}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-sm text-muted">
+            {webGuardada.numeros.visitas === 0
+              ? "Comparte tu link para que lleguen tus primeras visitas 🚀"
+              : `De cada 10 visitas, ${Math.min(10, Math.round((webGuardada.numeros.whatsapp / webGuardada.numeros.visitas) * 10))} tocan Pedir por WhatsApp.`}
+          </p>
         </div>
       )}
 

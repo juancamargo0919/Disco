@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useState, useTransition, type CSSProperties, type MouseEvent } from "react";
 import type { ConfigLogo } from "@/content/logos";
 import { beneficiosPorDefecto, formatearMoneda, linkWhatsapp, precioANumero, type ConfigWeb } from "@/content/web";
 import { LogoSvg, dibujosIconos, estilos, luz } from "@/components/logo";
-import { alternarFavorito, salirCliente } from "@/app/t/acciones";
+import { alternarFavorito, contarEnWeb, salirCliente } from "@/app/t/acciones";
 
 
 // La página web de un emprendimiento. Se usa en la vista previa y en el link público (/t/...).
@@ -160,6 +160,18 @@ export function PaginaWeb({
   const sobre =
     config.sobre ||
     `Somos ${config.nombre}, un emprendimiento joven con muchas ganas de consentirte. Escríbenos y te atendemos rápido.`;
+
+  // "Mis números": cuenta la visita y cada toque en un botón de WhatsApp (solo en la web publicada).
+  useEffect(() => {
+    if (vistaPrevia || !slug) return;
+    contarEnWeb(slug, "visita");
+    const alTocar = (ev: Event) => {
+      const enlace = (ev.target as HTMLElement | null)?.closest?.("a");
+      if (enlace?.href.startsWith("https://wa.me/")) contarEnWeb(slug, "whatsapp");
+    };
+    document.addEventListener("click", alTocar);
+    return () => document.removeEventListener("click", alTocar);
+  }, [vistaPrevia, slug]);
 
   // En la vista previa los links no hacen nada.
   const bloquear = (ev: MouseEvent) => ev.preventDefault();

@@ -104,6 +104,7 @@ export function MiEspacio({
   webInicial,
   planInicial,
   pruebaInicial = null,
+  pagoDemoUsado = false,
   materiasIniciales,
 }: {
   emprendimientoInicial: Emprendimiento | null;
@@ -114,6 +115,7 @@ export function MiEspacio({
   webInicial: { slug: string; config: ConfigWeb } | null;
   planInicial: MiPlan;
   pruebaInicial?: HerramientaPrueba | null;
+  pagoDemoUsado?: boolean;
   materiasIniciales: string[];
   seccion: Seccion;
 }) {
@@ -134,7 +136,7 @@ export function MiEspacio({
   const [aviso, setAviso] = useState<string | null>(null);
   const [miLogo, setMiLogo] = useState<ConfigLogo | null>(logoInicial);
   const logoRef = useRef<SVGSVGElement>(null);
-  const [plan] = useState<MiPlan>(planInicial);
+  const [plan, setPlan] = useState<MiPlan>(planInicial);
   // Sin Pro: qué herramienta eligió para probar gratis (logo o web). Solo puede una.
   const [prueba, setPrueba] = useState<HerramientaPrueba | null>(pruebaInicial);
   const puedeUsar = (h: HerramientaPrueba) => plan.esPro || prueba === h;
@@ -310,7 +312,7 @@ export function MiEspacio({
       )}
 
       {/* Creador de logos */}
-      {seccion === "plan" && <PantallaPlan plan={plan} />}
+      {seccion === "plan" && <PantallaPlan plan={plan} pagoDemoUsado={pagoDemoUsado} alCambiar={setPlan} />}
 
       {seccion === "proyecto" && !plan.esPro && <CandadoPro que="Mi proyecto" />}
       {seccion === "proyecto" && plan.esPro &&
