@@ -5,6 +5,8 @@ import Link from "next/link";
 import { producto } from "@/content/producto";
 import { monedasWeb } from "@/content/web";
 import { claseApariencia, type Apariencia, type Preferencias } from "@/content/preferencias";
+import type { Idioma } from "@/content/idiomas";
+import { guardarIdioma } from "@/app/idioma";
 import { cerrarSesion, guardarPreferencia } from "@/app/mi-espacio/configuracion";
 
 const { principal, secundario, oscuro } = producto.colores;
@@ -15,6 +17,7 @@ type Props = {
   plan: { nombre: string; vence: string | null; esPro: boolean };
   emprendimientos: { actual: string; cantidad: number };
   inicial: Preferencias;
+  idioma: Idioma;
 };
 
 function Tarjeta({ icono, titulo, children }: { icono: string; titulo: string; children: ReactNode }) {
@@ -31,8 +34,9 @@ function Tarjeta({ icono, titulo, children }: { icono: string; titulo: string; c
 const botonSecundario = "inline-block rounded-full border-2 px-5 py-2.5 text-sm font-bold transition hover:scale-[1.03]";
 
 // Configuración: cuenta, plan, emprendimientos, correos, moneda, apariencia e idioma.
-export function Configuracion({ nombre, correo, plan, emprendimientos, inicial }: Props) {
+export function Configuracion({ nombre, correo, plan, emprendimientos, inicial, idioma }: Props) {
   const [prefs, setPrefs] = useState<Preferencias>(inicial);
+  const [lengua, setLengua] = useState<Idioma>(idioma);
   const [aviso, setAviso] = useState<string | null>(null);
   const [, iniciar] = useTransition();
 
@@ -49,6 +53,23 @@ export function Configuracion({ nombre, correo, plan, emprendimientos, inicial }
       } catch {
         setPrefs(antes);
         if (cambio.apariencia) pintar(antes.apariencia);
+        setAviso("No se pudo guardar. Intenta otra vez.");
+      }
+    });
+  }
+
+  // El idioma de la página de inicio de Disco.
+  function cambiarIdioma(nuevo: Idioma) {
+    if (nuevo === lengua) return;
+    const antes = lengua;
+    setLengua(nuevo);
+    iniciar(async () => {
+      try {
+        await guardarIdioma(nuevo);
+        setAviso("✅ Guardado");
+        setTimeout(() => setAviso(null), 2000);
+      } catch {
+        setLengua(antes);
         setAviso("No se pudo guardar. Intenta otra vez.");
       }
     });
@@ -168,17 +189,34 @@ export function Configuracion({ nombre, correo, plan, emprendimientos, inicial }
       </Tarjeta>
 
       <Tarjeta icono="🌍" titulo="Idioma">
-        <div className="flex flex-col gap-2">
-          <span
-            className="flex items-center justify-between rounded-2xl border-2 px-4 py-3 font-bold"
-            style={{ borderColor: principal }}
-          >
-            🇪🇸 Español <span>✓</span>
-          </span>
-          <span className="flex items-center justify-between rounded-2xl border-2 border-border px-4 py-3 font-bold opacity-50">
-            🇺🇸 English <span className="text-xs font-semibold">Próximamente</span>
-          </span>
+        <p className="mb-3 text-sm text-muted">El idioma de la página de inicio de Disco.</p>
+        <div className="flex flex-col gap-2" role="radiogroup" aria-label="Idioma">
+          {(
+            [
+              ["es", "🇪🇸", "Español"],
+              ["en", "🇺🇸", "English"],
+            ] as [Idioma, string, string][]
+          ).map(([id, bandera, texto]) => {
+            const activo = lengua === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={activo}
+                onClick={() => cambiarIdioma(id)}
+                className="flex items-center justify-between rounded-2xl border-2 px-4 py-3 font-bold transition"
+                style={activo ? { borderColor: principal } : { borderColor: "var(--border)" }}
+              >
+                <span>
+                  {bandera} {texto}
+                </span>
+                {activo && <span>✓</span>}
+              </button>
+            );
+          })}
         </div>
+        <p className="mt-3 text-xs text-muted">Mi espacio sigue en español por ahora.</p>
       </Tarjeta>
     </div>
   );

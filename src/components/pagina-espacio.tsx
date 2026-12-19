@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { after, connection } from "next/server";
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { producto } from "@/content/producto";
@@ -15,10 +16,12 @@ import { MiContador } from "@/components/mi-contador";
 import { leerPreferencias } from "@/lib/preferencias";
 import { claseApariencia } from "@/content/preferencias";
 import { Configuracion } from "@/components/configuracion";
+import { COOKIE_IDIOMA, elegirIdioma } from "@/content/idiomas";
 
 // Configuración: la cuenta, el plan, los emprendimientos y las preferencias de la persona.
 async function ConfiguracionConDatos({ user }: { user: { id: string; email: string; firstName: string | null; lastName: string | null } }) {
   await connection();
+  const galletas = await cookies();
   const [prefs, plan, lista, activa] = await Promise.all([
     leerPreferencias(user.id),
     leerPlan(user.id),
@@ -46,6 +49,7 @@ async function ConfiguracionConDatos({ user }: { user: { id: string; email: stri
         cantidad: Math.max(1, lista.length),
       }}
       inicial={prefs}
+      idioma={elegirIdioma(galletas.get(COOKIE_IDIOMA)?.value, null)}
     />
   );
 }
