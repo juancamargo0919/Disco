@@ -10,6 +10,7 @@ export type EventoDisco =
   | "web_compartida"
   | "movimiento_anotado"
   | "llego_desde_web_cliente"
+  | "idioma_cambiado"
   | "foto_producto_subida"
   | "logo_elegido"
   | "logo_descargado"
